@@ -66,7 +66,7 @@ const mock = `
 <script>
 (function(){
   try{
-    localStorage.setItem('ps-platinum-psnid', 'skyfantasyhong');
+    localStorage.setItem('ps-platinum-psnid', 'example_user');
     localStorage.removeItem('ps-platinum-user-v1');
     localStorage.removeItem('ps-platinum-progress-v1');
     localStorage.removeItem('ps-platinum-reco-v1');

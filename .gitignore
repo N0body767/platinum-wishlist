@@ -24,6 +24,7 @@
 
 # ---------- 本地工作区 ----------
 /push.bat
+/push_log.txt
 /.workbuddy/
 .idea/
 .vscode/
