@@ -23,6 +23,7 @@
 /*.html
 
 # ---------- 本地工作区 ----------
+/push.bat
 /.workbuddy/
 .idea/
 .vscode/
