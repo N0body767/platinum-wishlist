@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+<title>《刺客信条 奥德赛》中文奖杯列表</title>
+<link rel="stylesheet" href="https://www.psnine.com/View/v2/css/style.css">
+<!-- 老页面结构:默认挂旧版样式;重做成 v2 的页面在 assign 里声明 'dataPage' => 'v2' 即跳过 -->
+<link rel="stylesheet" href="https://www.psnine.com/View/afile/p9base100801.css" />
+<link rel="stylesheet" href="https://www.psnine.com/View/afile/p9icon111001.css" />
+<link rel="stylesheet" href="https://www.psnine.com/View/afile/layer111201.css" />
+<script src="https://www.psnine.com/View/afile/jquery-1.12.4.min.js"></script>
+<script src="https://www.psnine.com/View/afile/jquery.md5.js"></script>
+<script>var u = 'https://www.psnine.com';</script>
+<link rel="apple-touch-icon" href="https://www.psnine.com/View/aimage/p9.png">
+</head>
+<body class="bg" data-page="common">
+<div id="outerdiv" style="position:fixed;top:0;left:0;background:rgba(0,0,0,0.7);z-index:2;width:100%;height:100%;display:none;">
+    <div id="innerdiv" style="position:absolute;">
+        <img id="bigimg" referrerpolicy="no-referrer" style="border:5px solid #fff;" src="" />
+    </div>
+</div>
+
+<!-- ============ ① 顶栏 ============ -->
+<header class="site-nav">
+  <div class="inner">
+    <a class="logo" href="https://www.psnine.com">
+      <img class="brand-mark" src="https://www.psnine.com/View/v2/images/image-01.svg" alt="" width="20" height="24">
+      <span>PSNINE</span>
+    </a>
+    <nav class="nav-menu">
+      <a href="https://www.psnine.com">首页</a>
+      <a href="https://www.psnine.com/psngame">游戏</a>
+      <a href="https://www.psnine.com/gene">机因</a>
+      <a href="https://www.psnine.com/qa">问答</a>
+      <a href="https://www.psnine.com/battle">约战</a>
+      <a href="https://www.psnine.com/trade">闲游</a>
+<!--      <a href="#" class="member">会员</a>-->
+    </nav>
+    <button class="nav-toggle" type="button" aria-label="打开主菜单" aria-expanded="false" aria-controls="mobile-nav-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="nav-search-btn" type="button" aria-label="打开搜索" aria-expanded="false" aria-controls="mobile-search-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+    <div class="search-box" role="search">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input class="desktop-search-input" type="search" placeholder="搜索 PSN ID" aria-label="搜索 PSN ID">
+      <button class="desktop-search-clear" type="button" aria-label="清空搜索" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    </div>
+    <div class="nav-user">
+                <!-- 未登录态(示例): -->
+        <a class="login-link" href="https://www.psnine.com/auth/user/login">登录</a> / <a class="login-link" href="https://www.psnine.com/auth/user/register">注册</a>
+            </div>
+  </div>
+  <div class="mobile-search-panel" id="mobile-search-panel" hidden>
+    <div class="mobile-search-inner">
+      <div class="mobile-search-field">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input class="mobile-search-input" type="search" placeholder="搜索 PSN ID" aria-label="搜索 PSN ID">
+      </div>
+      <button class="mobile-search-cancel" type="button" aria-label="关闭搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" hidden>
+    <nav aria-label="移动端主菜单">
+      <a href="https://www.psnine.com/psngame">游戏</a>
+      <a href="https://www.psnine.com/gene">机因</a>
+      <a href="https://www.psnine.com/qa">问答</a>
+      <a href="https://www.psnine.com/battle">约战</a>
+      <a href="https://www.psnine.com/trade">闲游</a>
+<!--      <a class="member" href="#">会员</a>-->
+    </nav>
+  </div>
+</header>
+<script>
+(function(){
+  var root = 'https://www.psnine.com';
+  var path = location.pathname.replace(/\/+$/,'');
+  if(root && path.indexOf(root) === 0) path = path.slice(root.length);
+  var seg = path.split('/')[1] || '';
+  ['header .nav-menu', '.mobile-nav-panel nav'].forEach(function(sel){
+    var box = document.querySelector(sel);
+    if(!box) return;
+    box.querySelectorAll('a').forEach(function(a){
+      var href = a.getAttribute('href') || '';
+      var h = href.replace(/\/+$/,'');
+      if(h.indexOf(root) === 0) h = h.slice(root.length);
+      var hs = h.split('/')[1] || '';
+      if(!hs){ // 首页链接:仅当前页面就是首页(seg为空)时高亮
+        if(!seg) a.classList.add('active');
+        return;
+      }
+      if(hs === seg) a.classList.add('active');
+    });
+  });
+})();
+</script>
+<div class="inner mt40">
+<div class="main">
+
+
+<div class="box pd10" style="height: auto;overflow: hidden;">
+            <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/DEE0D4E5A10A52EA06309E73E38FDA92B759C1DC.PNG" width="91" height="50" class="imgbgnb mr10 l h-p" alt="Assassin's Creed® Odyssey" />
+    
+<h1>
+<span class="pf_ps4">PS4</span>《刺客信条 奥德赛》中文奖杯列表</h1>
+<em>
+<span class="text-platinum">白1</span>
+<span class="text-gold">金3</span>
+<span class="text-silver">银15</span>
+<span class="text-bronze">铜75</span>
+<span class="text-strong">总94</span>
+点数2025　17904人玩过　</em><span class="text-warning">麻烦</span>　　<em>21.54%完美</em></div>
+
+
+
+<ul class="inav">
+		<li class="current"><a href="https://www.psnine.com/psngame/13822/trophy"><span class="icon icon-trophy" style="font-size:32px; color:#3890ff"></span>奖杯</a></li>
+		<li><a href="https://www.psnine.com/psngame/13822/rank"><span class="icon icon-rank" style="font-size:32px; color:#3890ff"></span>排行</a></li>
+		<li><a href="https://www.psnine.com/psngame/13822/comment"><span class="icon icon-comment" style="font-size:32px; color:#3890ff"></span>评论</a></li>
+		<li><a href="https://www.psnine.com/psngame/13822/qa"><span class="icon icon-qa" style="font-size:32px; color:#3890ff"></span>问答</a></li>
+		<li><a href="https://www.psnine.com/psngame/13822/topic"><span class="icon icon-topic" style="font-size:32px; color:#3890ff"></span>主题</a></li>
+		<li><a href="https://www.psnine.com/psngame/13822/battle"><span class="icon icon-battle" style="font-size:32px; color:#3890ff"></span>约战</a></li>
+		<li><a href="https://www.psnine.com/psngame/13822/gamelist"><span class="icon icon-gamelist" style="font-size:32px; color:#3890ff"></span>游列</a></li>
+	</ul>
+
+<div class="box">
+<table cellpadding="10" cellspacing="0" border="0" width="100%">
+<tr>
+<td>
+<p><a href="https://www.psnine.com/psnid/skyfantasyhong">skyfantasyhong</a></p>
+<em>完成度 <span class="text-strong">32/94</span></em>
+</td>
+<td class="twoge">11月2日<em tips="2026年11月2日 08:49">首个杯</em></td>
+<td class="twoge">11月19日<em tips="2026年11月19日 00:22">最后杯</em></td>
+
+<!--    --><!--        <td class="twoge">--><!--<em>游玩次数</em></td>-->
+<!--    -->
+<td class="twoge">16.6天<em>总耗时</em></td>
+</tr>
+</table>
+</div>
+
+
+<div class="box">
+
+<ul class="dropmenu">
+		<li><em>排序</em></li>
+	<li class="dropdown"><a href="javascript:void(0)" class="arr-down">XMB</a>
+	<ul>
+		<li><a href="?psnid=skyfantasyhong&ob=trophyid&psngamelang=zh-Hans" class="current">XMB</a></li>
+		<li><a href="?psnid=skyfantasyhong&ob=type&psngamelang=zh-Hans">类型</a></li>
+		<li><a href="?psnid=skyfantasyhong&ob=rarity&psngamelang=zh-Hans">完美率</a></li>
+		</ul>
+	</li>
+       	
+    	</ul>
+<style>
+    .o_btn{
+        display:inline-block;
+        margin:8px -12px 5px 16px;
+        padding:2px 4px;
+        font-size:12px;
+        outline:none;
+        text-align:center;
+        width:52px;
+        line-height:17px;
+        cursor: pointer;
+        border:1px solid darkslategray;
+        border-radius:15px;
+    }
+    .select{
+        color:white;
+        background-color:rgba(0,64,156,.8);
+    }
+</style>
+<table cellpadding="12" cellspacing="0" border="0" width="100%" class="list">
+			
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/DEE0D4E5A10A52EA06309E73E38FDA92B759C1DC.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>Assassin's Creed® Odyssey</p>
+		<em>
+			<span class="text-platinum">白1</span>
+			<span class="text-gold">金2</span>
+			<span class="text-silver">银10</span>
+			<span class="text-bronze">铜38</span>
+			<span class="text-strong">总51</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="1" class="trophy">
+	<td class="t1" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822001"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/B5B878FE7C5CBEE4A4139DD84633B106B105EF85.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#1</em>
+		<a href="https://www.psnine.com/trophy/13822001" class="text-platinum">史诗循环</a>
+				<em class="alert-success pd5"><b>65</b> Tips</em>	</p>
+			<em class="text-gray">获得所有奖杯。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t1 h-p">
+                    4.20%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="2" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822002"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/4A3C36EBE6C1854AA323054BCFAD74DC35A1E8AA.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#2</em>
+		<a href="https://www.psnine.com/trophy/13822002" class="text-bronze">这就是斯巴达！</a>
+				<em class="alert-success pd5"><b>7</b> Tips</em>	</p>
+			<em class="text-gray">完成 300 壮士之战。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-02<br />08:49			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    93.50%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="3" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822003"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/01201C79A470ABD1098F2B97659CD4D09B0D6A2D.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#3</em>
+		<a href="https://www.psnine.com/trophy/13822003" class="text-bronze">撰写中的奥德赛故事</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 1。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-03<br />08:58			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    66.70%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="4" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822004"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/BAC48203F70EF9703D7CA688CE740FE08EA6E8DE.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#4</em>
+		<a href="https://www.psnine.com/trophy/13822004" class="text-bronze">过去的错误</a>
+				<em class="alert-success pd5"><b>3</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 2。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-05<br />23:55			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    60.30%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="5" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822005"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/CBC2F28F0E8492C6F2B098230FAD6384BE4E4797.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#5</em>
+		<a href="https://www.psnine.com/trophy/13822005" class="text-bronze">挖掘出的邪恶</a>
+				<em class="alert-success pd5"><b>3</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 3。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-07<br />12:22			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    56.00%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="6" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822006"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/327C624CD277EEE3D1857FF9888D8558BECC93C5.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#6</em>
+		<a href="https://www.psnine.com/trophy/13822006" class="text-bronze">聪明的头脑</a>
+				<em class="alert-success pd5"><b>5</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 4。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-08<br />17:31			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    46.90%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="7" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822007"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/048D6C1E88ABB1F1ADD19518D601BF9AE32E98B8.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#7</em>
+		<a href="https://www.psnine.com/trophy/13822007" class="text-bronze">死灰复燃</a>
+				<em class="alert-success pd5"><b>3</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 5。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-11<br />23:01			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    40.50%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="8" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822008"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/ABE1BB368849685EF3E420B70346081B91AD23FD.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#8</em>
+		<a href="https://www.psnine.com/trophy/13822008" class="text-bronze">民主殒落</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 6。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-11<br />23:31			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    40.20%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="9" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822009"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/C37310EEA0FF80F0BCE90A36965A1D8C826A60E4.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#9</em>
+		<a href="https://www.psnine.com/trophy/13822009" class="text-bronze">创造中的传奇</a>
+				<em class="alert-success pd5"><b>15</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 7。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-17<br />23:20			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    32.40%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="10" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822010"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/DA784EAF85B12BFEBEF3ADB376DE016310B75B55.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#10</em>
+		<a href="https://www.psnine.com/trophy/13822010" class="text-silver">夺回雅典</a>
+					</p>
+			<em class="text-gray">完成章节 8。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    31.60%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="11" class="trophy">
+	<td class="t2" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822011"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/5F71E90B1C46998E52792CEEE08D54E59BFA9576.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#11</em>
+		<a href="https://www.psnine.com/trophy/13822011" class="text-gold">奥德赛之终</a>
+				<em class="alert-success pd5"><b>39</b> Tips</em>	</p>
+			<em class="text-gray">完成章节 9 + 终章。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t2 h-p">
+                    31.20%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="12" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822012"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/8E6FEF81862096398743630491F7A9F5FEB37349.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#12</em>
+		<a href="https://www.psnine.com/trophy/13822012" class="text-silver">波塞冬之子</a>
+				<em class="alert-success pd5"><b>44</b> Tips</em>	</p>
+			<em class="text-gray">完成所有水下地点目标。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    5.50%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="13" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822013"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/6B1BA4B4052E3F63840648E927029E713DE5C99E.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#13</em>
+		<a href="https://www.psnine.com/trophy/13822013" class="text-bronze">个人专属</a>
+					</p>
+			<em class="text-gray">铭刻你的第一件物品。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-11<br />23:48			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    57.60%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="14" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822014"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/F1B5B26E376D6EDE5AFA0DE01B83D549F2C80072.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#14</em>
+		<a href="https://www.psnine.com/trophy/13822014" class="text-bronze">你现在为我做事了</a>
+				<em class="alert-success pd5"><b>10</b> Tips</em>	</p>
+			<em class="text-gray">为你的船只招募并指派一名传奇 NPC。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-04<br />08:37			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    52.30%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="15" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822015"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/B2EE087DAE4A77345EB9101CDD397B829A5DD00B.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#15</em>
+		<a href="https://www.psnine.com/trophy/13822015" class="text-bronze">亮晶晶！</a>
+				<em class="alert-success pd5"><b>1</b> Tips</em>	</p>
+			<em class="text-gray">取得并装备你的第一件传奇物品。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-02<br />09:00			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    73.40%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="16" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822016"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/E4CF402924FF2E4F0F5C2B295B57D70E09D98ED2.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#16</em>
+		<a href="https://www.psnine.com/trophy/13822016" class="text-silver">我是传奇</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">装备一把传奇近战武器以及五件传奇护甲。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-02<br />09:03			</em>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    58.70%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="17" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822017"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/67C58BF98468DDA3127FE27F3BAF23CE662CBDC8.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#17</em>
+		<a href="https://www.psnine.com/trophy/13822017" class="text-silver">你们开心了吧？</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">成为竞技场的冠军。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    26.50%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="18" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822018"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/54B1FE2AAC070ED6F42DB1E63C20312DECDC54CF.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#18</em>
+		<a href="https://www.psnine.com/trophy/13822018" class="text-bronze">半神半人</a>
+				<em class="alert-success pd5"><b>10</b> Tips</em>	</p>
+			<em class="text-gray">达到等级 50。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    29.60%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="19" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822019"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/4147D4521479C7A6BBDC353411DC579C18BB170C.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#19</em>
+		<a href="https://www.psnine.com/trophy/13822019" class="text-bronze">神威力量</a>
+				<em class="alert-success pd5"><b>4</b> Tips</em>	</p>
+			<em class="text-gray">取得阶层 3 的主动能力。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-18<br />23:36			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    34.50%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="20" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822020"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/3CFFCB3DF3BC9480CF14B676ACBB0B37241F331A.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#20</em>
+		<a href="https://www.psnine.com/trophy/13822020" class="text-silver">修复遗产</a>
+				<em class="alert-success pd5"><b>5</b> Tips</em>	</p>
+			<em class="text-gray">将你的长矛升级到阶层 6。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    22.70%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="21" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822021"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/5D474BB6100BE3632A23EA807B8AC107FFA31CD3.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#21</em>
+		<a href="https://www.psnine.com/trophy/13822021" class="text-bronze">食物链顶端</a>
+				<em class="alert-success pd5"><b>14</b> Tips</em>	</p>
+			<em class="text-gray">成为第一名的佣兵。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    24.70%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="22" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822022"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/227DE62BA3AA54F420A6925774839E49737BF97C.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#22</em>
+		<a href="https://www.psnine.com/trophy/13822022" class="text-silver">揭开面具的神教</a>
+				<em class="alert-success pd5"><b>27</b> Tips</em>	</p>
+			<em class="text-gray">打败所有秩序神教的成员。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    22.90%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="23" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822023"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/1AA3EE57652980FC9C5C698685E50201BC461684.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#23</em>
+		<a href="https://www.psnine.com/trophy/13822023" class="text-bronze">恶臭之眼</a>
+				<em class="alert-success pd5"><b>42</b> Tips</em>	</p>
+			<em class="text-gray">在凯法隆尼亚岛从山羊身上找回独眼人的眼睛。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-04<br />08:22			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    12.90%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="24" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822024"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/C1C30480855A9ADD10A024040666450C90110135.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#24</em>
+		<a href="https://www.psnine.com/trophy/13822024" class="text-bronze">赫尔墨斯的伙伴</a>
+				<em class="alert-success pd5"><b>111</b> Tips</em>	</p>
+			<em class="text-gray">揭露希腊的每个地区。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    5.40%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="25" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822025"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/4BE1E3B8B66330ADFB861413F7936E7ABC0A4313.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#25</em>
+		<a href="https://www.psnine.com/trophy/13822025" class="text-bronze">珀尔修斯的样貌</a>
+				<em class="alert-success pd5"><b>36</b> Tips</em>	</p>
+			<em class="text-gray">打败梅杜莎。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    25.90%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="26" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822026"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/6F01895141A0E90EDC934FA4347990F53867D886.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#26</em>
+		<a href="https://www.psnine.com/trophy/13822026" class="text-bronze">迷人的胜利啊！</a>
+				<em class="alert-success pd5"><b>12</b> Tips</em>	</p>
+			<em class="text-gray">打败米诺陶洛斯。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    30.30%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="27" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822027"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/ADAF764C73A5E654D3E489088F56445C70C57F16.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#27</em>
+		<a href="https://www.psnine.com/trophy/13822027" class="text-bronze">心无旁鹜</a>
+				<em class="alert-success pd5"><b>7</b> Tips</em>	</p>
+			<em class="text-gray">打败独眼巨人。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    29.50%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="28" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822028"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/969F6ACD830E9FDF163F252E55E8F85BB140942D.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#28</em>
+		<a href="https://www.psnine.com/trophy/13822028" class="text-bronze">猜个谜语</a>
+				<em class="alert-success pd5"><b>25</b> Tips</em>	</p>
+			<em class="text-gray">智取斯芬克斯。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-17<br />08:25			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    32.40%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="29" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822029"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/C3B86CD1DEF52EF2C0DE76250A1A1952B4BCD003.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#29</em>
+		<a href="https://www.psnine.com/trophy/13822029" class="text-silver">众海之王</a>
+				<em class="alert-success pd5"><b>30</b> Tips</em>	</p>
+			<em class="text-gray">将阿德瑞斯提亚号升级至传奇状态。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    13.50%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="30" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822030"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/62B0ABE8584FB4212560B2A0D454ACC33CE361D4.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#30</em>
+		<a href="https://www.psnine.com/trophy/13822030" class="text-silver">阿尔戈英雄</a>
+				<em class="alert-success pd5"><b>10</b> Tips</em>	</p>
+			<em class="text-gray">阿德瑞斯提亚号上的船员全为传奇副手。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-15<br />13:39			</em>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    28.20%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="31" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822031"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/220141095CF418556304E7A0BD938C0887B6C029.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#31</em>
+		<a href="https://www.psnine.com/trophy/13822031" class="text-bronze">狩猎大师</a>
+				<em class="alert-success pd5"><b>27</b> Tips</em>	</p>
+			<em class="text-gray">完成阿尔忒弥斯之女任务线。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    21.10%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="32" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822032"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/F0F2BC1F92FC4A81FEA8796D463A462987A1BF00.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#32</em>
+		<a href="https://www.psnine.com/trophy/13822032" class="text-bronze">互利双赢嘛</a>
+				<em class="alert-success pd5"><b>8</b> Tips</em>	</p>
+			<em class="text-gray">完成马可斯的任务线。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    16.20%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="33" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822033"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/070E2D5A6701F74D5CC1551397B2A0C8B1EBA514.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#33</em>
+		<a href="https://www.psnine.com/trophy/13822033" class="text-bronze">相信我，我是医生</a>
+				<em class="alert-success pd5"><b>37</b> Tips</em>	</p>
+			<em class="text-gray">完成希波克拉底的任务线。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    11.90%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="34" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822034"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/FE25C46D956407DC0E83A71C743BCB36CC8F02D6.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#34</em>
+		<a href="https://www.psnine.com/trophy/13822034" class="text-bronze">适合我的海盗生活</a>
+				<em class="alert-success pd5"><b>21</b> Tips</em>	</p>
+			<em class="text-gray">完成赞妮亚的任务线。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    8.90%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="35" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822035"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/E6F6E49BD766F9C771D74DD322B77EBC8581395B.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#35</em>
+		<a href="https://www.psnine.com/trophy/13822035" class="text-silver">为了金牌</a>
+				<em class="alert-success pd5"><b>9</b> Tips</em>	</p>
+			<em class="text-gray">完成奥林匹克任务线。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-15<br />13:52			</em>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    34.00%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="36" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822036"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/6160F263B9A256A4E2376D56B83ACB92FFFC70C9.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#36</em>
+		<a href="https://www.psnine.com/trophy/13822036" class="text-bronze">爱琴海的灾厄</a>
+				<em class="alert-success pd5"><b>9</b> Tips</em>	</p>
+			<em class="text-gray">击沉第一艘史诗船舰。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-07<br />12:56			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    50.10%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="37" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822037"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/50559F9B1E342FAA32810F4CFEBFC6C68A778266.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#37</em>
+		<a href="https://www.psnine.com/trophy/13822037" class="text-bronze">血腥的运动</a>
+				<em class="alert-success pd5"><b>2</b> Tips</em>	</p>
+			<em class="text-gray">在竞技场打败一名佣兵。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    29.60%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="38" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822038"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/1D3191BABD1D9FC5A660304C93EADF4457EDD748.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#38</em>
+		<a href="https://www.psnine.com/trophy/13822038" class="text-bronze">更坚强，更好，更快，更强悍</a>
+				<em class="alert-success pd5"><b>2</b> Tips</em>	</p>
+			<em class="text-gray">首次升级阿德瑞斯提亚号。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-05<br />08:55			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    58.70%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="39" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822039"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/094C961EBFDE70B6EA61664C410FE0E452E0B3AB.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#39</em>
+		<a href="https://www.psnine.com/trophy/13822039" class="text-bronze">时尚教条</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">装备一套传奇盔甲套组。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-02<br />09:03			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    53.20%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="40" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822040"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/BD769915762280E5519F832DF23301B98B05C548.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#40</em>
+		<a href="https://www.psnine.com/trophy/13822040" class="text-bronze">阿佛洛狄忒的怀抱</a>
+				<em class="alert-success pd5"><b>19</b> Tips</em>	</p>
+			<em class="text-gray">与其他角色一起过夜。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-05<br />23:02			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    53.60%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="41" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822041"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/B8C6BED0214EEE4000376012C738DADFA0662CC6.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#41</em>
+		<a href="https://www.psnine.com/trophy/13822041" class="text-silver">先解决一颗头……</a>
+				<em class="alert-success pd5"><b>8</b> Tips</em>	</p>
+			<em class="text-gray">将一整个支部的秩序神教成员全部打败。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-17<br />22:26			</em>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    34.90%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="42" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822042"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/8DEB1DE5492784C21F544818B6D279BF2CF4CC1C.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#42</em>
+		<a href="https://www.psnine.com/trophy/13822042" class="text-bronze">继承权</a>
+				<em class="alert-success pd5"><b>7</b> Tips</em>	</p>
+			<em class="text-gray">发现亚特兰提斯并与毕达哥拉斯交谈。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-13<br />00:13			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    35.60%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="43" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822043"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/3429C9BA646BE2BF231D3BC7D5603A45A579E381.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#43</em>
+		<a href="https://www.psnine.com/trophy/13822043" class="text-bronze">冲撞速度</a>
+				<em class="alert-success pd5"><b>2</b> Tips</em>	</p>
+			<em class="text-gray">将一艘船撞成两半。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-04<br />08:30			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    59.20%
+            <em>
+            一般            </em>
+            </td>
+	</tr>
+			<tr id="44" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822044"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/45A9F79AC30CD9B790E30570BACB0F1C16125EDE.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#44</em>
+		<a href="https://www.psnine.com/trophy/13822044" class="text-bronze">神奇的力量</a>
+				<em class="alert-success pd5"><b>13</b> Tips</em>	</p>
+			<em class="text-gray">以所有类型的武器施展狂袭攻击。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    15.70%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="45" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822045"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/06C1AED493CD76683B18FD0F2383C36151C9E800.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#45</em>
+		<a href="https://www.psnine.com/trophy/13822045" class="text-bronze">战争大师</a>
+				<em class="alert-success pd5"><b>12</b> Tips</em>	</p>
+			<em class="text-gray">在任何地区国力脆弱时杀死领袖，墨伽里斯除外。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-07<br />13:52			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    46.30%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="46" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822046"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/8A0CF302425CCC7916092D3182F0A42B7FB5A23E.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#46</em>
+		<a href="https://www.psnine.com/trophy/13822046" class="text-bronze">训练中的雇佣兵</a>
+				<em class="alert-success pd5"><b>5</b> Tips</em>	</p>
+			<em class="text-gray">在消息板完成 20 次悬赏，战争合约或海军任务。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-08<br />20:18			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    18.40%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="47" class="trophy">
+	<td class="t2" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822047"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/8796C6659E378C4BA7B5C297301BE2B88559F8B6.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#47</em>
+		<a href="https://www.psnine.com/trophy/13822047" class="text-gold">跳岛作战</a>
+				<em class="alert-success pd5"><b>17</b> Tips</em>	</p>
+			<em class="text-gray">在佩夫卡，黑曜石以及阿班第斯群岛上完成 20 次任务。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t2 h-p">
+                    15.20%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="48" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822048"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/2C779BD822F234D3ECAEEE4A5AF3668C4DDCA63C.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#48</em>
+		<a href="https://www.psnine.com/trophy/13822048" class="text-bronze">恶名昭彰</a>
+				<em class="alert-success pd5"><b>14</b> Tips</em>	</p>
+			<em class="text-gray">将你的悬赏提升到最高等级。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-10<br />01:17			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    38.60%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="49" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822049"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/E304EBBE36E9A6BC28D96AE9F43B9643F3C24E7A.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#49</em>
+		<a href="https://www.psnine.com/trophy/13822049" class="text-bronze">待雇英雄</a>
+				<em class="alert-success pd5"><b>3</b> Tips</em>	</p>
+			<em class="text-gray">在任何地区赢得你在陆上的第一场征服战（英雄冒险旅程中的墨伽里斯除外）。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-09<br />23:20			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    47.10%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="50" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822050"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/410A5ADBEEFF9B384750312611BDB8886E3776F0.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#50</em>
+		<a href="https://www.psnine.com/trophy/13822050" class="text-bronze">亚马逊族之怒</a>
+				<em class="alert-success pd5"><b>12</b> Tips</em>	</p>
+			<em class="text-gray">在全体船员皆为女性的情况下将对方船只撞成两半。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-04<br />23:25			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    24.30%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="51" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822051"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/FE691ABA24A51463DE78CFE283FBB7BBCAD26830.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#51</em>
+		<a href="https://www.psnine.com/trophy/13822051" class="text-bronze">弥达斯之触</a>
+				<em class="alert-success pd5"><b>1</b> Tips</em>	</p>
+			<em class="text-gray">在传奇物品上铭刻传奇效果。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-11<br />23:48			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    35.60%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+				</table></div><div class="hd">第1个DLC</div><div class="box"><table cellpadding="15" cellspacing="0" border="0" width="100%" class="list">
+	
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/DE90C64D5C594FDC867E358F19BB0876A3FC6277.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>《Assassin's Creed® Odyssey：额外功勋》</p>
+		<em>
+			<span class="text-platinum">白0</span>
+			<span class="text-gold">金0</span>
+			<span class="text-silver">银0</span>
+			<span class="text-bronze">铜13</span>
+			<span class="text-strong">总13</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="52" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822052"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/46E0C65854C76F5B97A74FCE5A2DE49171D076A4.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#52</em>
+		<a href="https://www.psnine.com/trophy/13822052" class="text-bronze">戏总得继续演</a>
+				<em class="alert-success pd5"><b>24</b> Tips</em>	</p>
+			<em class="text-gray">完成戏总得继续演</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    14.20%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="53" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822053"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/B38289F08889C6DF4A25B4F63CEA894400740C79.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#53</em>
+		<a href="https://www.psnine.com/trophy/13822053" class="text-bronze">避雷针</a>
+				<em class="alert-success pd5"><b>32</b> Tips</em>	</p>
+			<em class="text-gray">击败带闪电者斯特洛普斯。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    25.40%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="54" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822054"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/E43D794846311481753F80675956A8790D570483.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#54</em>
+		<a href="https://www.psnine.com/trophy/13822054" class="text-bronze">神圣旨意</a>
+				<em class="alert-success pd5"><b>18</b> Tips</em>	</p>
+			<em class="text-gray">完成神圣旨意</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    18.80%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="55" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822055"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/1B70541A23B996296CFB005F89ED28DDA4535716.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#55</em>
+		<a href="https://www.psnine.com/trophy/13822055" class="text-bronze">火山防晒乳</a>
+				<em class="alert-success pd5"><b>32</b> Tips</em>	</p>
+			<em class="text-gray">击败“光明者”阿尔杰斯</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    18.50%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="56" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822056"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/F2FD39AB21FF1889CD99279FAA38C55032B19992.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#56</em>
+		<a href="https://www.psnine.com/trophy/13822056" class="text-bronze">信仰化身</a>
+				<em class="alert-success pd5"><b>8</b> Tips</em>	</p>
+			<em class="text-gray">完成信仰化身</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    14.40%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="57" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822057"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/2657A409074EC63207D110A4A1D8DC80AA6E35FF.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#57</em>
+		<a href="https://www.psnine.com/trophy/13822057" class="text-bronze">莱拉伊亚之女</a>
+				<em class="alert-success pd5"><b>16</b> Tips</em>	</p>
+			<em class="text-gray">完成莱拉伊亚之女</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    18.10%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="58" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822058"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/1358EB4996533D8D05A5B3BF27BFD983EC1F98A2.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#58</em>
+		<a href="https://www.psnine.com/trophy/13822058" class="text-bronze">诗人的成就</a>
+				<em class="alert-success pd5"><b>21</b> Tips</em>	</p>
+			<em class="text-gray">完成诗人的成就</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    13.00%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="59" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822059"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/A6D95501AB05D28D9E7248735D3267335E2B7501.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#59</em>
+		<a href="https://www.psnine.com/trophy/13822059" class="text-bronze">兄弟情诱</a>
+				<em class="alert-success pd5"><b>24</b> Tips</em>	</p>
+			<em class="text-gray">完成兄弟情诱</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    18.10%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="60" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822060"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/9F539938602DD077A26FEF76759BB11D5EA667A6.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#60</em>
+		<a href="https://www.psnine.com/trophy/13822060" class="text-bronze">两肋插刀</a>
+				<em class="alert-success pd5"><b>24</b> Tips</em>	</p>
+			<em class="text-gray">完成两肋插刀</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    17.80%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="61" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822061"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/3F792C6F08A96D5DEF4C87EDFEA467F8228E8B55.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#61</em>
+		<a href="https://www.psnine.com/trophy/13822061" class="text-bronze">记忆继承者</a>
+				<em class="alert-success pd5"><b>27</b> Tips</em>	</p>
+			<em class="text-gray">完成记忆继承者</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    17.10%
+            <em>
+            珍贵            </em>
+            </td>
+	</tr>
+			<tr id="62" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822062"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/74DB0F05F04FD8C6AA62AF00B4ED2BC37CBCE795.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#62</em>
+		<a href="https://www.psnine.com/trophy/13822062" class="text-bronze">倒霉透顶的一天</a>
+				<em class="alert-success pd5"><b>35</b> Tips</em>	</p>
+			<em class="text-gray">完成倒霉透顶的一天</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    13.80%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="63" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822063"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/1D2256EACBA215F474157CBEB528BF51406471B6.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#63</em>
+		<a href="https://www.psnine.com/trophy/13822063" class="text-bronze">天下无不散的筵席</a>
+				<em class="alert-success pd5"><b>30</b> Tips</em>	</p>
+			<em class="text-gray">完成天下无不散的筵席</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    13.50%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="64" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822064"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/E4CA28B6E59A65FD87846074E01E7638E0C89CFE.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#64</em>
+		<a href="https://www.psnine.com/trophy/13822064" class="text-bronze">旧情复燃</a>
+				<em class="alert-success pd5"><b>72</b> Tips</em>	</p>
+			<em class="text-gray">完成旧情复燃</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    11.10%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+				</table></div><div class="hd">第2个DLC</div><div class="box"><table cellpadding="15" cellspacing="0" border="0" width="100%" class="list">
+	
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/18D874A2452A919404A1BF61A8AB4CBD92B1BCDD.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>第一把袖剑的传承：第 1 集</p>
+		<em>
+			<span class="text-platinum">白0</span>
+			<span class="text-gold">金0</span>
+			<span class="text-silver">银1</span>
+			<span class="text-bronze">铜4</span>
+			<span class="text-strong">总5</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="65" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822065"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/53D0C1BBA0552F8192964F4F494BF47E4E7FB2A9.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#65</em>
+		<a href="https://www.psnine.com/trophy/13822065" class="text-bronze">孤寂之狮</a>
+				<em class="alert-success pd5"><b>21</b> Tips</em>	</p>
+			<em class="text-gray">杀死马其顿狮。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    3.00%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="66" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822066"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/DA590CDF54851CFE4748E52EAAAE9D333A304728.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#66</em>
+		<a href="https://www.psnine.com/trophy/13822066" class="text-bronze">毫无踪迹</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">使用死亡面纱能力击杀 10 名敌人。</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-07<br />18:35			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    9.90%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="67" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822067"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/9A1EEED5246BE9D0A870AF465D11399F57FEDD02.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#67</em>
+		<a href="https://www.psnine.com/trophy/13822067" class="text-bronze">传承起点</a>
+				<em class="alert-success pd5"><b>2</b> Tips</em>	</p>
+			<em class="text-gray">探索大流士过去的真相。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    8.60%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="68" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822068"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/BA84866AEB6FDE22BBE4D4A07B94040D31149D9D.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#68</em>
+		<a href="https://www.psnine.com/trophy/13822068" class="text-bronze">突破极限</a>
+				<em class="alert-success pd5"><b>13</b> Tips</em>	</p>
+			<em class="text-gray">使用狮子的骄傲发动急速刺杀，连续进行 4 次攻击。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    3.10%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="69" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822069"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/C531BE87DCC2A4BBDABE380475262942B8F12063.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#69</em>
+		<a href="https://www.psnine.com/trophy/13822069" class="text-silver">掠食者与猎物</a>
+				<em class="alert-success pd5"><b>17</b> Tips</em>	</p>
+			<em class="text-gray">杀死所有位在马其顿的上古猎人维序者。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    7.70%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+				</table></div><div class="hd">第3个DLC</div><div class="box"><table cellpadding="15" cellspacing="0" border="0" width="100%" class="list">
+	
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/C0C5048D009EBD9685054898655C4C971C7EFEE5.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>第一把袖剑的传承：第 2 集</p>
+		<em>
+			<span class="text-platinum">白0</span>
+			<span class="text-gold">金0</span>
+			<span class="text-silver">银1</span>
+			<span class="text-bronze">铜4</span>
+			<span class="text-strong">总5</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="70" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822070"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/6E3EF7647417C9D26259DCFA46C0B559277B0F32.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#70</em>
+		<a href="https://www.psnine.com/trophy/13822070" class="text-bronze">箭雨</a>
+				<em class="alert-success pd5"><b>9</b> Tips</em>	</p>
+			<em class="text-gray">使用迅速射击能力击杀 10 名敌人</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    1.90%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="71" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822071"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/2F0C27B1CE741CB56344AA5C6C628E91E22AED52.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#71</em>
+		<a href="https://www.psnine.com/trophy/13822071" class="text-bronze">水面烈火</a>
+				<em class="alert-success pd5"><b>17</b> Tips</em>	</p>
+			<em class="text-gray">让 10 艘敌方船只着火</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    4.90%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="72" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822072"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/0864A3BD091BBFA9C3695CECAD406C2E4FDDC96E.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#72</em>
+		<a href="https://www.psnine.com/trophy/13822072" class="text-bronze">招架以支撑下去</a>
+				<em class="alert-success pd5"><b>7</b> Tips</em>	</p>
+			<em class="text-gray">使用狮子的审判招架 10 次来疗伤。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    2.10%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="73" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822073"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/F6423805202FA4D4BF2FE5B176BF149F80A726A7.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#73</em>
+		<a href="https://www.psnine.com/trophy/13822073" class="text-bronze">列奥尼达斯之血</a>
+				<em class="alert-success pd5"><b>36</b> Tips</em>	</p>
+			<em class="text-gray">延续血脉。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    7.30%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="74" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822074"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/B8A66C0B07B0C08E80FDBB69412E9B5A507784B0.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#74</em>
+		<a href="https://www.psnine.com/trophy/13822074" class="text-silver">暴风筛选者</a>
+				<em class="alert-success pd5"><b>11</b> Tips</em>	</p>
+			<em class="text-gray">杀死所有位在亚该亚的上古暴风维序者。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    6.60%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+				</table></div><div class="hd">第4个DLC</div><div class="box"><table cellpadding="15" cellspacing="0" border="0" width="100%" class="list">
+	
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/B025F897BAEC6ABDD3DE9CD5CE2BE79C2BA1A98F.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>第一把袖剑的传承：第 3 集</p>
+		<em>
+			<span class="text-platinum">白0</span>
+			<span class="text-gold">金1</span>
+			<span class="text-silver">银0</span>
+			<span class="text-bronze">铜4</span>
+			<span class="text-strong">总5</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="75" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822075"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/BD0CDF285A5A7CF217DA1C3D442606A5B43537FA.PNG" width="54" height="54" class="imgbg earned" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#75</em>
+		<a href="https://www.psnine.com/trophy/13822075" class="text-bronze">暴怒</a>
+				<em class="alert-success pd5"><b>15</b> Tips</em>	</p>
+			<em class="text-gray">使用血脉之怒能力杀死 10 名敌人</em>
+		</td>
+		<td>
+		<em class="lh180 alert-success pd5 r" style="text-align:center;white-space:nowrap;" tips="2026年">
+				11-19<br />00:22			</em>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    6.00%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="76" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822076"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/402947A4E5AC79861BF95AA7F435C22AF79863CF.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#76</em>
+		<a href="https://www.psnine.com/trophy/13822076" class="text-bronze">苦涩又甜美的开端</a>
+				<em class="alert-success pd5"><b>17</b> Tips</em>	</p>
+			<em class="text-gray">保护你的血脉</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    6.70%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="77" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822077"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/4E2E42EBB3140D0AE27BADBFAAD548DF13060F75.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#77</em>
+		<a href="https://www.psnine.com/trophy/13822077" class="text-bronze">精准狙击手</a>
+				<em class="alert-success pd5"><b>14</b> Tips</em>	</p>
+			<em class="text-gray">装备黄金先锋时，使用弓箭取得 10 次爆头击杀可以获得治疗效果。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    1.60%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="78" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822078"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/6E77F9776FEFD068BA866B273ADDB5090A804BBC.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#78</em>
+		<a href="https://www.psnine.com/trophy/13822078" class="text-bronze">造王者</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">取得王者之剑</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    6.00%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="79" class="trophy">
+	<td class="t2" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822079"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/03D598349111E4B2648886C6842DF2C87FC34138.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#79</em>
+		<a href="https://www.psnine.com/trophy/13822079" class="text-gold">为了对波斯的爱</a>
+				<em class="alert-success pd5"><b>20</b> Tips</em>	</p>
+			<em class="text-gray">杀死所有位于墨塞尼亚的上古主宰维序者</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t2 h-p">
+                    6.10%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+				</table></div><div class="hd">第5个DLC</div><div class="box"><table cellpadding="15" cellspacing="0" border="0" width="100%" class="list">
+	
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/F1EA9FF6D9A0E20FB2978002531419852F7EFC0C.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>亚特兰提斯之命运：第 1 集</p>
+		<em>
+			<span class="text-platinum">白0</span>
+			<span class="text-gold">金0</span>
+			<span class="text-silver">银1</span>
+			<span class="text-bronze">铜4</span>
+			<span class="text-strong">总5</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="80" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822080"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/8757C3B159F3F66CFC1CF5D9F5E260D599AD3EE9.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#80</em>
+		<a href="https://www.psnine.com/trophy/13822080" class="text-bronze">再无统治者</a>
+				<em class="alert-success pd5"><b>20</b> Tips</em>	</p>
+			<em class="text-gray">杀光极乐世界所有的监督者。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    7.40%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="81" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822081"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/C49A0D09A2264C5FC535D4DE4DA4A0D5D8915942.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#81</em>
+		<a href="https://www.psnine.com/trophy/13822081" class="text-bronze">在众神面前</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">记住你的身份。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    7.30%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="82" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822082"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/51B6F9B6B4E82D605644A640F9608F66349843E5.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#82</em>
+		<a href="https://www.psnine.com/trophy/13822082" class="text-bronze">亵渎者</a>
+				<em class="alert-success pd5"><b>10</b> Tips</em>	</p>
+			<em class="text-gray">摧毁所有大理石女神像。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    4.30%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="83" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822083"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/8A6648D74CCBEE9B7D7F29E667945A32CBCF930B.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#83</em>
+		<a href="https://www.psnine.com/trophy/13822083" class="text-bronze">累积力量</a>
+				<em class="alert-success pd5"><b>7</b> Tips</em>	</p>
+			<em class="text-gray">收集到第 1 章全部的“看守者的洞察”。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    7.40%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="84" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822084"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/D0BD9908E2AA003566B808958CAC6BA89EF6EA87.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#84</em>
+		<a href="https://www.psnine.com/trophy/13822084" class="text-silver">征服者</a>
+				<em class="alert-success pd5"><b>27</b> Tips</em>	</p>
+			<em class="text-gray">利用从 3 个主要地区中解放的凡人在极乐世界征服战中取得胜利。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    5.20%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+				</table></div><div class="hd">第6个DLC</div><div class="box"><table cellpadding="15" cellspacing="0" border="0" width="100%" class="list">
+	
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/7D4320EEA95D299DFB6D4C98A788459798FB5CFD.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>亚特兰提斯之命运：第 2 集</p>
+		<em>
+			<span class="text-platinum">白0</span>
+			<span class="text-gold">金0</span>
+			<span class="text-silver">银1</span>
+			<span class="text-bronze">铜4</span>
+			<span class="text-strong">总5</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="85" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822085"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/10035FF5364F5999A860B18DFEF3283C0FEA8E94.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#85</em>
+		<a href="https://www.psnine.com/trophy/13822085" class="text-bronze">坏狗狗！</a>
+				<em class="alert-success pd5"><b>12</b> Tips</em>	</p>
+			<em class="text-gray">击败地狱三头犬。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    6.60%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="86" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822086"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/23D704149FEE143853534C5815048D3416DDD0C1.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#86</em>
+		<a href="https://www.psnine.com/trophy/13822086" class="text-bronze">冥界的守护者</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">封闭塔尔塔罗斯所有的裂缝。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    3.30%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="87" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822087"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/02591C161488E843E13AAC1E2A90FB33AA6105C0.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#87</em>
+		<a href="https://www.psnine.com/trophy/13822087" class="text-bronze">救世主</a>
+				<em class="alert-success pd5"><b>7</b> Tips</em>	</p>
+			<em class="text-gray">打败所有的殒落者。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    5.20%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="88" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822088"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/DE25428FD3FE54A77878D2855CB89FFEE2C21D62.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#88</em>
+		<a href="https://www.psnine.com/trophy/13822088" class="text-bronze">累积更多力量</a>
+				<em class="alert-success pd5"><b>3</b> Tips</em>	</p>
+			<em class="text-gray">收集到第 2 章全部的“看守者的洞察”。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    6.20%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="89" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822089"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/5011566AFB365E8382FDC8F6A1294758362674E9.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#89</em>
+		<a href="https://www.psnine.com/trophy/13822089" class="text-silver">真正的统治者</a>
+				<em class="alert-success pd5"><b>15</b> Tips</em>	</p>
+			<em class="text-gray">推翻该地之王。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    6.10%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+				</table></div><div class="hd">第7个DLC</div><div class="box"><table cellpadding="15" cellspacing="0" border="0" width="100%" class="list">
+	
+		<tr>
+		<td colspan="4">
+            <!--                <img src="--><!--" width="91" height="50" class="imgbgnb l">-->
+                <img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/894A0F6F91C7833A5DBF872380B07585B4995BEA.PNG" width="91" height="50" class="imgbgnb l">
+            
+		<div class="ml100">
+		<p>亚特兰提斯之命运：第 3 集</p>
+		<em>
+			<span class="text-platinum">白0</span>
+			<span class="text-gold">金0</span>
+			<span class="text-silver">银1</span>
+			<span class="text-bronze">铜4</span>
+			<span class="text-strong">总5</span>
+		</em>
+		</div>
+		</td>
+	</tr>
+	
+		<tr id="90" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822090"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/97463FA3980E2FDA794D48DD9FDB6809BD3240BD.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#90</em>
+		<a href="https://www.psnine.com/trophy/13822090" class="text-bronze">以牙还牙</a>
+				<em class="alert-success pd5"><b>16</b> Tips</em>	</p>
+			<em class="text-gray">使用“克洛诺斯的祝福”进化能力时杀死 10 名伊述士兵。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    1.60%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="91" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822091"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/488921CE6A9C42CB88117369E707388E96386209.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#91</em>
+		<a href="https://www.psnine.com/trophy/13822091" class="text-bronze">伊述血脉</a>
+				<em class="alert-success pd5"><b>6</b> Tips</em>	</p>
+			<em class="text-gray">知识序列完全补满。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    5.30%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="92" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822092"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/AED08AA7E9C3D80074CD6B559DA9D6247CA9E0D6.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#92</em>
+		<a href="https://www.psnine.com/trophy/13822092" class="text-bronze">赫菲斯托斯的学徒</a>
+				<em class="alert-success pd5"><b>11</b> Tips</em>	</p>
+			<em class="text-gray">铸造 3 把传奇武器。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    4.30%
+            <em>
+            极为珍贵            </em>
+            </td>
+	</tr>
+			<tr id="93" class="trophy">
+	<td class="t4" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822093"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/790F8E9643540D0417E31F1FA168AB96F176C9F5.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#93</em>
+		<a href="https://www.psnine.com/trophy/13822093" class="text-bronze">累积全力</a>
+				<em class="alert-success pd5"><b>3</b> Tips</em>	</p>
+			<em class="text-gray">收集到第 3 章全部的“看守者的洞察”。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t4 h-p">
+                    5.30%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+			<tr id="94" class="trophy">
+	<td class="t3" width="54" valign="top" align="center"><a href="https://www.psnine.com/trophy/13822094"><img src="https://image.api.playstation.com/trophy/np/NPWR13822_00_00E63FD8AB71E35431D284C875D26290C020A6ED1A/1E8259EA97CD22BC6F34B57B4B62D32DD3F35CD3.PNG" width="54" height="54" class="imgbg" /></a></td>
+	<td>
+	<p>
+		<em class="h-p r">#94</em>
+		<a href="https://www.psnine.com/trophy/13822094" class="text-silver">以一挡百</a>
+				<em class="alert-success pd5"><b>18</b> Tips</em>	</p>
+			<em class="text-gray">打败百臂巨人。</em>
+		</td>
+		<td>
+		</td>
+		<td width="12%" class="twoge t3 h-p">
+                    5.10%
+            <em>
+            非常珍贵            </em>
+            </td>
+	</tr>
+	</table>
+        <div class="pd10"><div class="none un_get" style="display: none">暂未获得任何奖杯</div></div>
+
+</div>
+
+</div>
+<div class="side">
+		<div class="hd3">关联游戏</div>
+	<ul class="darklist pd10">
+		<center>
+		<p><a href="https://www.psnine.com/game/11220"><img src="https://www.psnine.com/Upload/game/11220.png" width="150" height="150" /></a></p>
+		<a href="https://www.psnine.com/game/11220">刺客信条 奥德赛</a>
+		</center>
+	</ul>
+	    	<div class="hd3"><a href="https://www.psnine.com/psngame/13822/topic">查看全部</a>相关讨论</div>
+	<ul class="darklist pd10">
+					<li><a href="https://www.psnine.com/topic/34217">《刺客信条：奥德赛》美杜莎版简易开箱</a></li>
+				<li><a href="https://www.psnine.com/topic/34210">《刺客信条：奥德赛》白金攻略（含剧透）（谢绝一切转载）</a></li>
+				<li><a href="https://www.psnine.com/topic/34192">这是老爷您订购的《刺客信条 奥德赛》万神殿版，请允许我为您展示</a></li>
+				<li><a href="https://www.psnine.com/topic/34190">《刺客信条 奥德赛》体验心得文</a></li>
+				<li><a href="https://www.psnine.com/topic/34098">《刺客信条 奥德赛》发售前解析-海战操作与雇佣兵系统</a></li>
+				<li><a href="https://www.psnine.com/topic/33989">《刺客信条 奥德赛》发售前解析-装备系统 技能及其他杂项</a></li>
+				</ul>
+
+	<div class="hd3"><a href="https://www.psnine.com/psngame/13822/gamelist">查看全部</a>相关游列</div>
+	<ul class="darklist pd10">
+						<li>
+			<a href="https://www.psnine.com/topic/39331">SBI参与及剧情相关要素游戏参考清单</a>
+			<div style="padding:6px 10px;word-break:break-all;">情报类（可选）</div>			</li>
+					<li>
+			<a href="https://www.psnine.com/topic/38991">育碧经典游戏库终极汇总表</a>
+						</li>
+					<li>
+			<a href="https://www.psnine.com/topic/37721">《游戏机实用技术》专属攻略索引（2018-2019年）</a>
+			<div style="padding:6px 10px;word-break:break-all;">Tot.462，第66页<br /></div>			</li>
+					<li>
+			<a href="https://www.psnine.com/topic/37292">PlayStation Plus二档会员游戏阵容（已删12月出库游戏，更新11月17日）</a>
+			<div style="padding:6px 10px;word-break:break-all;">2022年10月18日入库</div>			</li>
+					<li>
+			<a href="https://www.psnine.com/topic/36757">PlayStation Plus港服二档会员游戏阵容（上篇）2024.8.26更新</a>
+						</li>
+					<li>
+			<a href="https://www.psnine.com/topic/36572">历年TGA年度游戏决赛选手</a>
+			<div style="padding:6px 10px;word-break:break-all;">TGA 2018年度游戏【提名】，MC评分83</div>			</li>
+					<li>
+			<a href="https://www.psnine.com/topic/36329">那些可以随时保存的非avg ps4游戏</a>
+						</li>
+					<li>
+			<a href="https://www.psnine.com/topic/36002">PS4PRO升级至PS5 帧数有显著提升的游戏列表</a>
+			<div style="padding:6px 10px;word-break:break-all;">更新最新补丁后PS5可实现60FPS</div>			</li>
+				</ul>
+
+	<div class="hd3"><a href="https://www.psnine.com/psngame/13822/rank?ob=date">查看全部</a>最近玩过的</div>
+	<ul class="darklist pd10">
+					<li>
+		<a href="https://www.psnine.com/psnid/nonocandy95" class="mr10 l"><img src="https://psn-rsc.prod.dl.playstation.net/psn-rsc/avatar/UP9000/CUSA02299_00-SPIDERMANAVATAR1_7BFBCC8CD9157D0D21F8_l.png" width="50" height="50" alt="nonocandy95的头像" /></a>
+		<div class="oh">
+		<p><a href="https://www.psnine.com/psnid/nonocandy95">nonocandy95</a></p>
+		<div class="progress pg-error mb10"><div style="width:1%">1%</div></div>
+		昨天 23:33		</div>
+		</li>
+				<li>
+		<a href="https://www.psnine.com/psnid/cragra21" class="mr10 l"><img src="https://psn-rsc.prod.dl.playstation.net/psn-rsc/avatar/HP9000/PPSA01971_00-DEATHSDCAVATAR03_F1AA9D9E902C4BA69EA9_l.png" width="50" height="50" alt="naaneater_hk的头像" /></a>
+		<div class="oh">
+		<p><a href="https://www.psnine.com/psnid/cragra21">naaneater_hk</a></p>
+		<div class="progress pg-info mb10"><div style="width:88%">88%</div></div>
+		昨天 02:02		</div>
+		</li>
+				<li>
+		<a href="https://www.psnine.com/psnid/king-messi-goal" class="mr10 l"><img src="https://static-resource.np.community.playstation.net/avatar/WWS_J/J2037_l.png" width="50" height="50" alt="king-messi-goal的头像" /></a>
+		<div class="oh">
+		<p><a href="https://www.psnine.com/psnid/king-messi-goal">king-messi-goal</a></p>
+		<div class="progress pg-warning mb10"><div style="width:41%">41%</div></div>
+		前天 22:32		</div>
+		</li>
+				<li>
+		<a href="https://www.psnine.com/psnid/caaastle_t" class="mr10 l"><img src="https://static-resource.np.community.playstation.net/avatar/WWS_J/J0036.png" width="50" height="50" alt="caaastle_t的头像" /></a>
+		<div class="oh">
+		<p><a href="https://www.psnine.com/psnid/caaastle_t">caaastle_t</a></p>
+		<div class="progress pg-warning mb10"><div style="width:26%">26%</div></div>
+		前天 20:00		</div>
+		</li>
+				<li>
+		<a href="https://www.psnine.com/psnid/wjfffff-hk" class="mr10 l"><img src="https://static-resource.np.community.playstation.net/avatar/WWS_J/J2059_l.png" width="50" height="50" alt="wjfffff-hk的头像" /></a>
+		<div class="oh">
+		<p><a href="https://www.psnine.com/psnid/wjfffff-hk">wjfffff-hk</a></p>
+		<div class="progress pg-error mb10"><div style="width:19%">19%</div></div>
+		前天 11:09		</div>
+		</li>
+				<li>
+		<a href="https://www.psnine.com/psnid/melvinxie" class="mr10 l"><img src="https://psn-rsc.prod.dl.playstation.net/psn-rsc/avatar/HP9008/CUSA03605_00-ASIAREADA0000000_A504B9ECE758A26C22D9_l.png" width="50" height="50" alt="melvinxie的头像" /></a>
+		<div class="oh">
+		<p><a href="https://www.psnine.com/psnid/melvinxie">melvinxie</a></p>
+		<div class="progress pg-warning mb10"><div style="width:36%">36%</div></div>
+		3天前 20:32		</div>
+		</li>
+				</ul>
+</div>
+</div>
+
+<script>
+    function getOwn() {
+        var flag = true;
+        if($('.own').hasClass('select')){
+            $('.own').removeClass('select');
+            showAll();
+            flag = false;
+        }else{
+            $('.own').addClass('select');
+            $('.unown').removeClass('select');
+            $('.trophy').each(function () {
+                if($(this).find('.earned').length<=0){
+                    $(this).hide();
+                }else {
+                    flag = false;
+                    $(this).show();
+                }
+            });
+        }
+        if(flag){
+            $('.un_get').show();
+        }else{
+            $('.un_get').hide();
+        }
+    }
+
+    function getUnOwn() {
+        $('.un_get').hide();
+        if($('.unown').hasClass('select')){
+            $('.unown').removeClass('select');
+            showAll();
+        }else{
+            $('.unown').addClass('select');
+            $('.own').removeClass('select');
+            $('.trophy').each(function () {
+                if($(this).find('.earned').length>0){
+                    $(this).hide();
+                }else {
+                    $(this).show();
+                }
+            });
+        }
+    }
+    function showAll() {
+        $('.un_get').hide();
+        $('.trophy').each(function () {
+            $(this).show();
+        });
+    }
+</script><div class="h-p" style="height:20px; clear:both;"></div>
+
+<div class="bottombar" style="margin-bottom: auto">
+<a href="#top" id="scrolltop" class="yuan mt10" style="margin-top: 8px">T</a>
+</div>
+<!--页脚弹窗提示-->
+<script>
+    function myFunction()
+    {
+        alert("本辣鸡弹窗提示：\n\n★有问题找LY快乐无敌\n\n★进群请搜:143432847");
+    }
+</script>
+
+<script src="https://www.psnine.com/View/afile/p9base081704.js?t=1794787200"></script>
+<script src="https://www.psnine.com/View/afile/layer111201.js"></script>
+<!-- 新版顶栏(搜索/用户菜单/移动端面板)的交互脚本,老页面也共用同一 header,必须加载 -->
+<script src="https://www.psnine.com/View/v2/js/main.js?t=1782890002"></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?c483288ea7ed09ac2ca3af3e0c401baa";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script type="text/javascript">
+    var _paq = window._paq = window._paq || [];
+    _paq.push(['setCookieDomain', '*.psnine.com']);
+    _paq.push(['setCustomDimension', 1, 'guest']);
+        _paq.push(['trackPageView']);
+    _paq.push(['enableLinkTracking']);
+    (function() {
+        var u = "//tongjidy.stargame.com/";
+        _paq.push(['setTrackerUrl', u + 'matomo.php']);
+        _paq.push(['setSiteId', '4']);
+        var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+        g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+    })();
+</script>
+
+</body>
+</html>

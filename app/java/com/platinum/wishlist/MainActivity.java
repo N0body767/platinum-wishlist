@@ -1,0 +1,566 @@
+package com.platinum.wishlist;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.Intent;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Window;
+import android.view.WindowManager;
+import android.net.Uri;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class MainActivity extends Activity {
+
+    private static final String HOST = "appassets.local";
+    private static final String HOME_URL = "https://" + HOST + "/index.html";
+    private static final String UA =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+          + "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
+
+    private static final int REQ_SYNC = 1001;
+
+    private WebView web;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        Window w = getWindow();
+        w.setStatusBarColor(Color.parseColor("#F4F6F9"));
+        w.setNavigationBarColor(Color.WHITE);
+        if (Build.VERSION.SDK_INT >= 23) {
+            android.view.View dv = w.getDecorView();
+            int flags = dv.getSystemUiVisibility() | android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) {
+                flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            dv.setSystemUiVisibility(flags);
+        }
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = w.getAttributes();
+            lp.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            w.setAttributes(lp);
+        }
+
+        CookieManager.getInstance().setAcceptCookie(true);
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.WHITE);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return serveAsset(request.getUrl());
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Bridge(), "Android");
+
+        setContentView(web);
+        web.loadUrl(HOME_URL);
+    }
+
+    /**
+     * 用 https://appassets.local/ 这个虚拟域名提供本地资源。
+     * 相比 file:// ，https 源能正常使用 localStorage（清单持久化）。
+     */
+    private WebResourceResponse serveAsset(android.net.Uri uri) {
+        if (uri == null || !HOST.equals(uri.getHost())) return null;
+        String path = uri.getPath();
+        if (path == null || path.equals("/")) path = "/index.html";
+        String assetPath = "www" + path;
+        try {
+            java.io.InputStream in = getAssets().open(assetPath);
+            String mime = "text/plain";
+            if (assetPath.endsWith(".html")) mime = "text/html";
+            else if (assetPath.endsWith(".css")) mime = "text/css";
+            else if (assetPath.endsWith(".js")) mime = "application/javascript";
+            else if (assetPath.endsWith(".png")) mime = "image/png";
+            else if (assetPath.endsWith(".jpg") || assetPath.endsWith(".jpeg")) mime = "image/jpeg";
+            else if (assetPath.endsWith(".svg")) mime = "image/svg+xml";
+
+            java.util.Map<String, String> headers = new java.util.HashMap<String, String>();
+            headers.put("Cache-Control", "no-store");
+            return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, in);
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                    new java.util.HashMap<String, String>(),
+                    new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript(
+                "(function(){try{return !!(window.__onBack && window.__onBack())}catch(e){return false}})()",
+                new android.webkit.ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (!"true".equals(value)) {
+                            finish();
+                        }
+                    }
+                });
+    }
+
+    /* ------------------------- JS bridge ------------------------- */
+
+    private class Bridge {
+
+        @JavascriptInterface
+        public void search(final String keyword, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload;
+                    try {
+                        HttpResult r = httpGet(PsnineParser.searchUrl(keyword));
+                        if (r.code != 200) {
+                            throw new Exception("PSNINE 返回 " + r.code + "，请稍后重试");
+                        }
+                        payload = PsnineParser.parse(r.body);
+                    } catch (Exception e) {
+                        payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";
+                    }
+                    final String js = "window.__onResults&&window.__onResults("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void user(final String psnId, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload;
+                    try {
+                        HttpResult r = httpGet(PsnineUserParser.userUrl(psnId));
+                        if (r.code == 404) {
+                            payload = "{\"ok\":false,\"msg\":\"未找到该 PSN ID，请检查拼写\"}";
+                        } else if (r.code != 200) {
+                            payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(
+                                    "PSNINE 返回 " + r.code + "，请稍后重试") + "}";
+                        } else {
+                            payload = PsnineUserParser.parse(r.body);
+                        }
+                    } catch (Exception e) {
+                        payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";
+                    }
+                    final String js = "window.__onUser&&window.__onUser("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void games(final String psnId, final String pageStr, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload;
+                    int page = 1;
+                    try {
+                        page = Integer.parseInt(pageStr.trim());
+                    } catch (Exception ignored) { }
+                    try {
+                        HttpResult r = httpGet(PsnineGamesParser.listUrl(psnId, page));
+                        if (r.code == 404) {
+                            payload = "{\"ok\":false,\"msg\":\"未找到该 PSN ID 的游戏记录\"}";
+                        } else if (r.code != 200) {
+                            payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(
+                                    "PSNINE 返回 " + r.code + "，请稍后重试") + "}";
+                        } else {
+                            payload = PsnineGamesParser.parse(r.body, page);
+                        }
+                    } catch (Exception e) {
+                        payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";
+                    }
+                    final String js = "window.__onGames&&window.__onGames("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        /**
+         * 扫 psnine 全部游戏记录，只留下已白金（白 ≥ 1）的条目。
+         * 主页「已白金」区用它，最多翻 12 页；遇到非 200 就带着已拿到的数据返回。
+         */
+        @JavascriptInterface
+        public void platGames(final String psnId, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload;
+                    try {
+                        org.json.JSONArray items = new org.json.JSONArray();
+                        int pages = 0, total = 0;
+                        for (int page = 1; page <= 12; page++) {
+                            HttpResult r = httpGet(PsnineGamesParser.listUrl(psnId, page));
+                            if (r.code != 200) break;
+                            org.json.JSONObject res = new org.json.JSONObject(
+                                    PsnineGamesParser.parse(r.body, page));
+                            org.json.JSONArray arr = res.optJSONArray("items");
+                            if (arr == null || arr.length() == 0) break;
+                            pages = page;
+                            total += arr.length();
+                            for (int i = 0; i < arr.length(); i++) {
+                                org.json.JSONObject it = arr.optJSONObject(i);
+                                if (it == null) continue;
+                                if (it.optInt("white", 0) > 0) items.put(it);
+                            }
+                            if (!res.optBoolean("hasMore", false)) break;
+                        }
+                        payload = "{\"ok\":true,\"items\":" + items.toString()
+                                + ",\"pages\":" + pages + ",\"total\":" + total + "}";
+                    } catch (Exception e) {
+                        payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";
+                    }
+                    final String js = "window.__onPlat&&window.__onPlat("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void trophies(final String pid, final String psnId, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload;
+                    try {
+                        // 带 psnid 抓取，psnine 才会标出每个奖杯是否获得、什么时候获得
+                        HttpResult r = httpGet(PsnineTrophies.url(pid, psnId));
+                        if (r.code != 200) {
+                            payload = "{\"ok\":false,\"msg\":\"PSNINE 返回 " + r.code + "\"}";
+                        } else {
+                            payload = PsnineTrophies.parse(r.body);
+                        }
+                    } catch (Exception e) {
+                        payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";
+                    }
+                    final String js = "window.__onTrophies&&window.__onTrophies("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        /** 按 pid 反查“我的完成度 + 已获得的四色奖杯数”，逐页扫到全部命中为止 */
+        @JavascriptInterface
+        public void progress(final String psnId, final String idCsv, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload;
+                    try {
+                        java.util.HashSet<String> want = new java.util.HashSet<String>();
+                        for (String s : idCsv.split(",")) {
+                            String v = s.trim();
+                            if (v.length() > 0) want.add(v);
+                        }
+                        org.json.JSONObject map = new org.json.JSONObject();
+                        int found = 0;
+                        for (int page = 1; page <= 9 && found < want.size(); page++) {
+                            HttpResult r = httpGet(PsnineGamesParser.listUrl(psnId, page));
+                            if (r.code != 200) break;
+                            org.json.JSONObject res = new org.json.JSONObject(
+                                    PsnineGamesParser.parse(r.body, page));
+                            org.json.JSONArray arr = res.optJSONArray("items");
+                            if (arr == null || arr.length() == 0) break;
+                            for (int i = 0; i < arr.length(); i++) {
+                                org.json.JSONObject it = arr.optJSONObject(i);
+                                if (it == null) continue;
+                                String id = it.optString("id", "");
+                                if (!want.contains(id) || map.has(id)) continue;
+                                map.put(id, it);
+                                found++;
+                            }
+                            if (!res.optBoolean("hasMore", false)) break;
+                        }
+                        payload = "{\"ok\":true,\"map\":" + map.toString() + "}";
+                    } catch (Exception e) {
+                        payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";
+                    }
+                    final String js = "window.__onProgress&&window.__onProgress("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        /** 读取 PSN 官方游玩时长（NPSSO 换取令牌后拉 gamelist） */
+        @JavascriptInterface
+        public void psn(final String npsso, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload = PsnPlaytime.fetch(MainActivity.this, npsso);
+                    final String js = "window.__onPsn&&window.__onPsn("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void psnForget() {
+            try {
+                PsnPlaytime.forget(MainActivity.this);
+            } catch (Exception ignored) { }
+        }
+
+        /** 按 psnine 游戏 id 批量取英文原名 + NPWR，用于把中文清单对齐到 PSN 记录 */
+        @JavascriptInterface
+        public void psnineAlias(final String pidsCsv, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload = PsnineAlias.fetch(pidsCsv);
+                    final String js = "window.__onAlias&&window.__onAlias("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void syncProfile(final String psnId) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent it = new Intent(MainActivity.this, SyncActivity.class);
+                        it.putExtra("url", PsnineUserParser.userUrl(psnId));
+                        startActivityForResult(it, REQ_SYNC);
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "打不开同步页",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        android.content.Intent it = new android.content.Intent(
+                                android.content.Intent.ACTION_VIEW, Uri.parse(url));
+                        it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(it);
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "打不开链接，请检查是否安装了浏览器",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(final String text) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        ClipboardManager cm =
+                                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("platinum", text));
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        /** 把前端工作日志写成 txt，交给系统分享（微信/邮件/文件管理器都行） */
+        @JavascriptInterface
+        public void saveLog(final String text) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        java.io.File f = LogProvider.file(MainActivity.this);
+                        java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+                        fos.write((text == null ? "" : text).getBytes("UTF-8"));
+                        fos.close();
+
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("text/plain");
+                        send.putExtra(Intent.EXTRA_STREAM, LogProvider.uri());
+                        send.putExtra(Intent.EXTRA_SUBJECT, "白金鹅 工作日志");
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(send, "导出工作日志"));
+                    } catch (Exception e) {
+                        try {
+                            ClipboardManager cm =
+                                    (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                            if (cm != null) {
+                                cm.setPrimaryClip(ClipData.newPlainText("platinum-log",
+                                        text == null ? "" : text));
+                            }
+                        } catch (Exception ignored) { }
+                        Toast.makeText(MainActivity.this, "已复制到剪贴板（分享失败: "
+                                + e.getClass().getSimpleName() + "）", Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void toast(final String msg) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SYNC) return;
+        try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
+        final boolean ok = resultCode == RESULT_OK;
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) {
+                    web.evaluateJavascript("window.__onSyncDone&&window.__onSyncDone(" + ok + ")", null);
+                }
+            }
+        });
+    }
+
+    private static String msgOf(Exception e) {
+        String m = e.getMessage();
+        if (m == null || m.isEmpty()) return "网络请求失败，请稍后重试";
+        if (m.contains("Unable to resolve host") || m.contains("UnknownHost")) {
+            return "无法连接网络，请检查网络设置";
+        }
+        if (m.contains("timeout") || m.contains("timed out")) {
+            return "请求超时，PSNINE 响应较慢";
+        }
+        return m;
+    }
+
+    private static class HttpResult {
+        int code;
+        String body;
+    }
+
+    private HttpResult httpGet(String urlStr) throws Exception {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(urlStr).openConnection();
+            c.setRequestMethod("GET");
+            c.setConnectTimeout(12000);
+            c.setReadTimeout(18000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", UA);
+            c.setRequestProperty("Accept", "text/html,application/xhtml+xml");
+            c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+            c.setRequestProperty("Referer", "https://www.psnine.com/");
+            try {
+                String ck = CookieManager.getInstance().getCookie(urlStr);
+                if (ck != null && ck.length() > 0) c.setRequestProperty("Cookie", ck);
+            } catch (Exception ignored) { }
+
+            HttpResult r = new HttpResult();
+            r.code = c.getResponseCode();
+            if (r.code == 200) {
+                InputStream in = c.getInputStream();
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                in.close();
+                r.body = new String(bos.toByteArray(), "UTF-8");
+            } else {
+                r.body = "";
+            }
+            return r;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+}

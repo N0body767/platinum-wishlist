@@ -1,0 +1,91 @@
+<!-- ============ 我的 ============ -->
+<div class="page" id="page-me">
+  <div class="appbar">
+    <div class="tt"><h1>我的</h1><p>PSN PROFILE</p></div>
+    <button class="iconbtn" id="refreshBtn" aria-label="刷新">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></svg>
+    </button>
+  </div>
+
+  <div class="scroll">
+    <!-- PSNINE 资料卡 -->
+    <div class="hero" id="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-main">
+        <div class="hava" id="hAvatar"><span id="hAvatarTxt">P</span><img id="hAvatarImg" alt="" hidden></div>
+        <div class="hinfo">
+          <div class="hrow">
+            <span class="hname" id="mName">未设置 PSN ID</span>
+            <span class="hlv" id="mLv" hidden>Lv</span>
+          </div>
+          <div class="hsub" id="mSub">填写 PSN ID 后自动同步 PSNINE 资料</div>
+        </div>
+      </div>
+
+      <div class="tbar" id="mTrophies" hidden>
+        <span class="tchip p"><i></i>白 <b id="tP">0</b></span>
+        <span class="tchip g"><i></i>金 <b id="tG">0</b></span>
+        <span class="tchip s"><i></i>银 <b id="tS">0</b></span>
+        <span class="tchip b"><i></i>铜 <b id="tB">0</b></span>
+      </div>
+
+      <div class="hstats" id="mHStats" hidden>
+        <div class="hstat"><b id="hGames">0</b><span>总游戏</span></div>
+        <div class="hstat"><b id="hPerfect">0</b><span>完美数</span></div>
+        <div class="hstat"><b id="hRate">0<i>%</i></b><span>完成率</span></div>
+        <div class="hstat"><b id="hTrophies">0</b><span>总奖杯</span></div>
+      </div>
+    </div>
+
+    <!-- 最近游玩 -->
+    <div id="recentWrap" hidden>
+      <div class="sechead">最近游玩</div>
+      <div class="card" style="margin-top:0" id="recentList"></div>
+    </div>
+
+    <!-- PSN ID 设置 -->
+    <div class="pidbox">
+      <input id="psnId" placeholder="填写 PSN ID，例如 skyfantasyhong" autocomplete="off" spellcheck="false">
+      <button id="saveId">同步</button>
+    </div>
+
+    <div class="sechead">本地清单</div>
+    <div class="card" style="margin-top:0">
+      <div class="grid4">
+        <div class="g4"><b id="mCount">0</b><span>目标游戏</span></div>
+        <div class="g4"><b id="mHours">0<i>h</i></b><span>预计总时长</span></div>
+        <div class="g4"><b id="mDiff">0</b><span>平均难度</span></div>
+        <div class="g4"><b id="mHard">0</b><span>困难及以上</span></div>
+      </div>
+    </div>
+
+    <div class="sechead">数据</div>
+    <div class="card" style="margin-top:0">
+      <div class="item" id="exportBtn">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 18h14"/></svg></span>
+        <span class="t">导出清单</span><span class="v">复制为 JSON</span>
+      </div>
+      <div class="item danger" id="clearBtn">
+        <span class="ic" style="color:#FF6B78"><svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M7 7l1 12.5h8L17 7"/></svg></span>
+        <span class="t">清空清单</span><span class="v">不可恢复</span>
+      </div>
+    </div>
+
+    <div class="sechead">关于</div>
+    <div class="card" style="margin-top:0">
+      <div class="item">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></span>
+        <span class="t">数据来源</span><span class="v">psnine.com</span>
+      </div>
+      <div class="item">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7L12 4Z"/></svg></span>
+        <span class="t">版本</span><span class="v">1.1.0</span>
+      </div>
+    </div>
+    <div class="note">
+      资料、奖杯与最近游玩均来自 PSNINE 个人主页实时抓取，仅供个人查询使用。<br>
+      未登录状态只能读取公开信息；若主页设置为私密，部分数据会缺失。
+    </div>
+  </div>
+</div>
+

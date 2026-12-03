@@ -1,0 +1,3713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>白金鹅</title>
+<style>
+  :root{
+    --bg:#F4F6F9; --surface:#FFFFFF; --surface2:#F2F4F7;
+    --line:rgba(15,23,42,.08); --text:#0F172A; --muted:#6B7280; --dim:#9AA1AB;
+    --ps:#0070D1; --ps2:#0B6FD0; --blue-soft:#E8F1FD;
+    --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px -12px rgba(15,23,42,.18);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  [hidden]{display:none !important}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+  body{
+    background:var(--bg);color:var(--text);display:flex;flex-direction:column;
+    font-family:-apple-system,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  input{-webkit-user-select:text;user-select:text}
+  .statusbar{height:26px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:11px;font-weight:600;color:var(--text);opacity:.55}
+  .appbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:56px;padding:14px 18px 14px}
+  .avatar{width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+    background:linear-gradient(140deg,#0070D1,#2E8BFF 55%,#6FD3FF);
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;
+    box-shadow:0 4px 12px -6px rgba(0,112,209,.8);overflow:hidden;position:relative}
+  .avatar img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
+  .appbar .tt{flex:1;min-width:0}
+  .appbar .iconbtn{width:34px;height:34px}
+  .appbar .iconbtn svg{width:16px;height:16px}
+  #platCount.warn{color:#B45309}
+  .appbar h1.brand{font-size:16px;font-weight:800;letter-spacing:1.2px;line-height:1.25;
+    color:var(--text);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appbar h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.2px;line-height:1.2;color:var(--text)}
+  .appbar p{margin:2px 0 0;font-size:11px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+  .brandsub{margin:3px 0 0;font-size:9px;color:var(--dim);letter-spacing:2px;font-weight:600;text-transform:uppercase}
+  .addbtn{width:38px;height:38px;border-radius:50%;border:none;flex:0 0 auto;cursor:pointer;
+    background:var(--ps);color:#fff;font-size:24px;font-weight:300;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 16px -6px rgba(0,112,209,.85);transition:transform .15s var(--ease)}
+  .addbtn:active{transform:scale(.9)}
+  .stats{flex:0 0 auto;margin:0 18px 12px;background:var(--surface);border:1px solid var(--line);
+    border-radius:16px;display:flex;padding:13px 4px;box-shadow:var(--shadow)}
+  .stat{flex:1;text-align:center;position:relative}
+  .stat + .stat::before{content:"";position:absolute;left:0;top:12%;height:76%;width:1px;background:var(--line)}
+  .stat b{display:block;font-size:18px;font-weight:650;color:var(--text)}
+  .stat b i{font-style:normal;font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
+  .stat span{display:block;font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap}
+  .stat.hl b{color:var(--ps)}
+  .stat.pl b{color:var(--ps)}
+  .stat.pl b i{color:rgba(0,112,209,.55)}
+
+  /* 主页：从账号导入 */
+  .importbar{flex:0 0 auto;margin:0 0 12px;display:flex;align-items:center;gap:10px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+    cursor:pointer;box-shadow:var(--shadow);transition:transform .15s var(--ease)}
+  .importbar:active{transform:scale(.985);background:#FAFBFD}
+  .importbar .ib-ic{width:28px;height:28px;border-radius:9px;background:var(--blue-soft);color:var(--ps);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .importbar .ib-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  .importbar .ib-t{flex:1;min-width:0}
+  .importbar .ib-t b{display:block;font-size:12.5px;font-weight:650;color:var(--text)}
+  .importbar .ib-t span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .importbar .ib-arrow{color:#C2C8D0;font-size:17px;line-height:1}
+
+  .listhead{flex:0 0 auto;display:grid;align-items:end;gap:8px;
+    grid-template-columns:18px 36px minmax(0,1fr) 50px 46px 20px;
+    padding:0 26px 8px 18px;font-size:10.5px;color:var(--dim);letter-spacing:.8px}
+  .listhead .gh{grid-column:2 / span 2;padding-left:44px}
+  .listhead .th{font-size:9px;line-height:1.45;letter-spacing:0;text-align:right;white-space:nowrap}
+  .scroll{flex:1 1 auto;overflow-y:auto;scrollbar-width:none;padding:0 18px 14px;-webkit-overflow-scrolling:touch}
+  .scroll::-webkit-scrollbar{display:none}
+  .row{display:grid;align-items:center;gap:9px;row-gap:3px;
+    grid-template-columns:44px minmax(0,1fr) auto 50px 16px;
+    padding:9px 9px 10px 10px;margin-bottom:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+    cursor:pointer;transition:background .18s var(--ease),transform .15s var(--ease);
+    animation:pop .28s var(--ease) both}
+  .row:active{background:#F7FAFE;transform:scale(.99)}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .idx{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;font-weight:600;text-align:center}
+  .cover{width:44px;height:58px;border-radius:9px;overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;
+    text-shadow:0 1px 4px rgba(0,0,0,.45);
+    box-shadow:0 4px 10px -6px rgba(15,23,42,.55),0 0 0 1px rgba(15,23,42,.06) inset}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .meta{min-width:0}
+  .name{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .sub{font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;
+    font-variant-numeric:tabular-nums;line-height:1.15}
+  .tm b{display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:650;color:#334155;
+    white-space:nowrap}
+  .tm b svg{width:10px;height:10px;stroke:#A8B0BA;fill:none;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round}
+  .tm b em{font-style:normal;font-size:9px;color:var(--muted);font-weight:500;margin-left:1px}
+  .tm b.played{font-size:9.5px;font-weight:600;color:var(--ps);letter-spacing:0}
+  .tm b.na{color:#BFC6CF;font-weight:600}
+  .diff{display:flex;flex-direction:column;gap:4px}
+  .bars{display:flex;gap:2px}
+  .bars i{width:6px;height:9px;border-radius:2px;background:rgba(15,23,42,.1);display:block}
+  .dlabel{font-size:9.5px;font-weight:600}
+  .chev{color:#AEB7C2;font-size:19px;line-height:1;text-align:right;padding:8px 0 8px 4px;
+    border-radius:8px;transition:color .15s,background .15s}
+  .chev:active{color:var(--ps);background:var(--blue-soft)}
+  .empty{text-align:center;color:var(--dim);font-size:12.5px;padding:46px 20px;line-height:1.9}
+  /* ---------- 主页：白金目标卡 ---------- */
+  .goalcard{position:relative;flex:0 0 auto;margin:2px 0 12px;border-radius:18px;
+    padding:13px 16px 14px;overflow:hidden;
+    background:linear-gradient(152deg,#FFFFFF 0%,#F6F9FD 52%,#EBF3FF 100%);
+    border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.05),0 10px 26px -18px rgba(15,23,42,.5)}
+  .goalcard::after{content:"";position:absolute;right:-46px;top:-58px;width:164px;height:164px;
+    border-radius:50%;background:radial-gradient(circle,rgba(0,112,209,.17),rgba(0,112,209,0) 68%)}
+  .ghead{display:flex;align-items:center;gap:8px;position:relative}
+  .ghead .gi{width:23px;height:23px;border-radius:8px;background:var(--blue-soft);color:var(--ps);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+    box-shadow:0 2px 6px -3px rgba(0,112,209,.6)}
+  .ghead .gi svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+  .ghead .gt{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:.3px}
+  .ghead .gd{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ps);
+    font-variant-numeric:tabular-nums;letter-spacing:.4px}
+  .gstats{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+  .gstat{flex:1;min-width:0;position:relative}
+  .gstat + .gstat::before{content:"";position:absolute;left:0;top:4px;height:28px;width:1px;
+    background:linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,.1),rgba(15,23,42,0))}
+  .gstat + .gstat{padding-left:10px}
+  .gstat b{display:block;font-size:20px;font-weight:700;color:var(--text);line-height:1.15;
+    font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+  .gstat b i{font-style:normal;font-size:10px;font-weight:600;color:var(--muted);margin-left:1px}
+  .gstat b.blue{color:var(--ps)}
+  .gstat.tap span{display:inline-block;border-bottom:1px dashed rgba(0,112,209,.45);padding-bottom:1px}
+
+  /* 已玩时长明细 */
+  .cpsum{padding:0 2px 10px;font-size:11.5px;line-height:1.85;color:var(--muted)}
+  .cpsum b{color:var(--text);font-weight:650}
+  .cprow{display:flex;align-items:center;gap:10px;padding:10px 2px;
+    border-bottom:1px solid var(--line);font-size:12.5px}
+  .cprow:last-of-type{border-bottom:none}
+  .cprow .pn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .cprow .pt{flex:0 0 auto;font-size:9.5px;padding:2px 6px;border-radius:6px;
+    background:var(--surface2);color:var(--muted);white-space:nowrap}
+  .cprow b{flex:0 0 auto;font-size:12.5px;font-weight:650;color:var(--ps)}
+  .cprow.miss b{color:var(--dim);font-weight:500}
+  .cprow .pn em{display:block;font-style:normal;font-size:9.5px;color:var(--dim);
+    margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cpbind{flex:0 0 auto;font-size:10px;font-weight:650;color:var(--ps);padding:4px 8px;
+    border-radius:8px;background:rgba(0,112,209,.09);cursor:pointer}
+  .cpbind:active{background:rgba(0,112,209,.18)}
+  .gstat span{display:block;margin-top:4px;font-size:9px;color:var(--muted);white-space:nowrap;
+    letter-spacing:.2px}
+  .gprog{display:flex;align-items:center;justify-content:space-between;margin-top:14px;
+    font-size:9.5px;color:var(--muted);letter-spacing:.3px}
+  .gprog b{font-weight:700;color:#4B5563;font-variant-numeric:tabular-nums}
+  .gbar{height:5px;border-radius:99px;background:rgba(15,23,42,.075);overflow:hidden;margin-top:6px}
+  .gbar i{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#0070D1,#4FA8FF);transition:width .45s var(--ease)}
+  /* 清单区 */
+  .hsec{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;
+    margin:2px 2px 9px}
+  .hsec span{font-size:13.5px;font-weight:700;color:var(--text);letter-spacing:.2px}
+  .hsec em{font-style:normal;font-size:10px;color:var(--muted);font-weight:500}
+  .hchips{flex:0 0 auto;display:flex;gap:7px;padding:0 0 10px;overflow-x:auto;
+    scrollbar-width:none}
+  .hchips::-webkit-scrollbar{display:none}
+  .hchip{flex:0 0 auto;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;
+    color:#5B6472;background:var(--surface);border:1px solid var(--line);cursor:pointer;
+    transition:background .18s,color .18s,border-color .18s}
+  .hchip.on{background:var(--ps);border-color:var(--ps);color:#fff;
+    box-shadow:0 4px 10px -6px rgba(0,112,209,.9)}
+  .hchip:active{transform:scale(.97)}
+  .hnote{flex:0 0 auto;font-size:10px;color:var(--dim);margin:-2px 2px 10px;line-height:1.5}
+  /* 已白金：横向封面条 */
+  .platwrap{flex:0 0 auto;min-height:0}
+  .platrail{display:flex;gap:10px;margin:0 -18px;padding:0 18px 12px;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .platrail::-webkit-scrollbar{display:none}
+  .platcard{flex:0 0 auto;width:66px;cursor:pointer;animation:pop .26s var(--ease) both}
+  .platcard:active{transform:scale(.96)}
+  .platcard .pcc{position:relative;width:66px;height:88px;border-radius:10px;overflow:hidden;
+    background:#EEF1F5;
+    box-shadow:0 6px 14px -10px rgba(15,23,42,.7),0 0 0 1px rgba(15,23,42,.06) inset}
+  .platcard .pcc img{width:100%;height:100%;object-fit:cover;display:block}
+  .platcard .pcc em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .platcard .pcb{position:absolute;left:4px;bottom:4px;display:flex;align-items:center;gap:2px;
+    padding:1px 4px 1px 3px;border-radius:99px;background:rgba(255,255,255,.94);
+    font-size:7.5px;font-weight:800;color:#4C6076;letter-spacing:.2px;
+    box-shadow:0 2px 6px -2px rgba(15,23,42,.45)}
+  .platcard .pcb svg{width:8px;height:8px;stroke:#4C6076;fill:none;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round}
+  .platcard .pcn{margin-top:5px;font-size:9px;line-height:1.32;color:#4B5563;
+    height:24px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    word-break:break-word}
+  .platcard .pct{position:absolute;right:4px;bottom:4px;padding:1px 4px;border-radius:99px;
+    background:rgba(255,255,255,.94);font-size:7.5px;font-weight:800;color:var(--ps);
+    letter-spacing:.2px;box-shadow:0 2px 6px -2px rgba(15,23,42,.45)}
+  .platempty{font-size:11px;color:var(--dim);padding:2px 0 14px}
+  /* tabs */
+  .tabbar{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-around;
+    padding:10px 8px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+    background:var(--surface);box-shadow:0 -6px 18px -14px rgba(15,23,42,.35)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:5px;width:88px;
+    color:var(--dim);font-size:9.5px;letter-spacing:.3px;cursor:pointer;transition:color .2s}
+  .tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6;
+    stroke-linecap:round;stroke-linejoin:round}
+  .tab.on{color:var(--ps)}
+  .tab.on svg{stroke:var(--ps)}
+  /* pages */
+  .page{display:none;flex:1 1 auto;flex-direction:column;min-height:0}
+  .page.on{display:flex}
+  .page{overflow:hidden}
+  /* search */
+  .searchbar{flex:0 0 auto;display:flex;gap:9px;padding:0 18px 14px}
+  .searchbar input{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none;
+    box-shadow:var(--shadow)}
+  .searchbar input:focus{border-color:rgba(0,112,209,.55);box-shadow:0 0 0 3px rgba(0,112,209,.12)}
+  .searchbar input::placeholder{color:#AEB6C0}
+  .sbtn{flex:0 0 auto;border:none;background:var(--ps);color:#fff;border-radius:12px;
+    padding:0 16px;font-size:13px;font-weight:650;font-family:inherit;cursor:pointer}
+  .sbtn:active{filter:brightness(.92)}
+  .srchint{color:var(--dim);font-size:11px;padding:0 20px;line-height:1.9}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 4px}
+  .chip{background:var(--surface);border:1px solid var(--line);color:#4B5563;
+    border-radius:99px;padding:7px 13px;font-size:11.5px;cursor:pointer}
+  .chip:active{background:var(--blue-soft);color:var(--ps);border-color:rgba(0,112,209,.25)}
+  .res{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .res:last-child{border-bottom:none}
+  .res .cover{width:44px;height:44px;border-radius:8px;flex:0 0 auto}
+  .res .meta{flex:1;min-width:0}
+  .res .name{font-size:13px;white-space:normal;line-height:1.35}
+  .res .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .tag{font-size:9.5px;color:var(--muted);background:rgba(15,23,42,.05);
+    border-radius:5px;padding:2px 6px;white-space:nowrap}
+  .tag.pct{color:#0B6FD0;background:rgba(11,111,208,.1)}
+  .tag.plat{color:#6D3FD1;background:rgba(109,63,209,.1)}
+  .addmini{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,112,209,.3);
+    background:rgba(0,112,209,.07);color:var(--ps);font-size:19px;line-height:1;display:flex;
+    align-items:center;justify-content:center;cursor:pointer;transition:transform .15s var(--ease)}
+  .addmini:active{transform:scale(.88)}
+  .addmini.done{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12);color:#0E9F6E;font-size:15px}
+  .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:50px 0;
+    color:var(--muted);font-size:12px}
+  .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(15,23,42,.12);
+    border-top-color:var(--ps);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  /* profile */
+  .card{margin:0 18px 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;box-shadow:var(--shadow)}
+  .pcard{display:flex;align-items:center;gap:14px;padding:16px}
+  .pavatar{width:54px;height:54px;border-radius:50%;flex:0 0 auto;
+    background:linear-gradient(140deg,#0070D1,#2E8BFF 55%,#6FD3FF);
+    display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff}
+  .pcard .pn{font-size:15px;font-weight:650}
+  .pcard .ps{font-size:11px;color:var(--muted);margin-top:4px}
+  .pidline{display:flex;gap:8px;padding:0 16px 16px}
+  .pidline input{flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;color:var(--text);font-size:12.5px;font-family:inherit;outline:none}
+  .pidline button{border:none;background:var(--blue-soft);color:var(--ps);border-radius:10px;
+    padding:0 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+  .g4{background:var(--surface);padding:15px 16px}
+  .g4 b{display:block;font-size:18px;font-weight:650;color:var(--text)}
+  .g4 b i{font-style:normal;font-size:11px;color:var(--muted);margin-left:2px;font-weight:500}
+  .g4 span{display:block;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .item{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);
+    font-size:13px;cursor:pointer}
+  .item:last-child{border-bottom:none}
+  .item:active{background:#F7F9FC}
+  .item .ic{width:16px;color:var(--ps);display:flex;justify-content:center}
+  .item .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+  .item .t{flex:1}
+  .item .v{font-size:11.5px;color:var(--dim)}
+  .item.danger .t{color:#D92D3C}
+  .sechead{font-size:10.5px;color:var(--dim);letter-spacing:.8px;padding:4px 22px 8px}
+  .note{font-size:11px;color:var(--dim);line-height:1.9;padding:10px 22px 18px}
+  /* ---------- profile hero (psnine) ---------- */
+  .iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);display:flex;align-items:center;justify-content:center;
+    color:#4B5563;cursor:pointer;transition:transform .12s var(--ease);box-shadow:var(--shadow)}
+  .iconbtn:active{transform:scale(.9)}
+  .iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .iconbtn.spin svg{animation:sp .9s linear infinite}
+
+  .hero{position:relative;margin:0 18px 14px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(150deg,#DDEBFF 0%,#E8F1FD 42%,#F7FAFF 100%);
+    border:1px solid rgba(0,112,209,.14);box-shadow:var(--shadow)}
+  .hero-glow{position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-110px;
+    background:radial-gradient(circle,rgba(46,139,255,.38),rgba(46,139,255,0) 70%);filter:blur(6px)}
+  .hero-main{position:relative;display:flex;align-items:center;gap:13px;padding:16px 16px 12px}
+  .hava{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:0 0 auto;position:relative;
+    background:linear-gradient(140deg,#0070D1,#2E8BFF 60%,#6FD3FF);
+    display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;
+    box-shadow:0 0 0 2px rgba(255,255,255,.9),0 6px 16px -8px rgba(0,90,170,.55)}
+  .hava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hinfo{flex:1;min-width:0}
+  .hrow{display:flex;align-items:center;gap:7px}
+  .hname{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;color:#0B2545;
+    overflow:hidden;text-overflow:ellipsis}
+  .hlv{flex:0 0 auto;font-size:9.5px;font-weight:700;color:#0B6FD0;background:rgba(255,255,255,.85);
+    border:1px solid rgba(0,112,209,.22);border-radius:5px;padding:2px 5px;white-space:nowrap}
+  .hsub{font-size:11px;color:#5B7797;margin-top:5px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .tbar{position:relative;display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 14px}
+  .tchip{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#3F5D7D;
+    background:rgba(255,255,255,.78);border-radius:6px;padding:4px 8px;white-space:nowrap}
+  .tchip i{width:6px;height:6px;border-radius:50%;display:block}
+  .tchip b{font-weight:700}
+  .tchip.p i{background:#7E96B8}.tchip.p b{color:#334E6E}
+  .tchip.g i{background:#C99400}.tchip.g b{color:#8A6600}
+  .tchip.s i{background:#8A94A3}.tchip.s b{color:#5C6675}
+  .tchip.b i{background:#B4703F}.tchip.b b{color:#8A5128}
+  .hstats{position:relative;display:grid;grid-template-columns:repeat(4,1fr);
+    border-top:1px solid rgba(0,112,209,.12);background:rgba(255,255,255,.62)}
+  .hstat{padding:11px 2px 12px;text-align:center;position:relative}
+  .hstat+.hstat::before{content:"";position:absolute;left:0;top:22%;height:56%;width:1px;
+    background:rgba(0,112,209,.12)}
+  .hstat b{display:block;font-size:15px;font-weight:650;color:#0B2545}
+  .hstat b i{font-style:normal;font-size:10px;color:#5B7797;margin-left:1px;font-weight:500}
+  .hstat span{display:block;font-size:9.5px;color:#6B87A6;margin-top:3px}
+
+  /* ---------- PSN 已玩时长 ---------- */
+  .psnrow{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer}
+  .psnrow:active{background:#F7F9FC}
+  .psnrow .pic{width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:flex;
+    align-items:center;justify-content:center;background:var(--blue-soft);color:var(--ps)}
+  .psnrow .pic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .psnrow .pt{flex:1;min-width:0}
+  .psnrow .pt b{display:block;font-size:12.5px;font-weight:650;color:var(--text)}
+  .psnrow .pt em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .psnrow .pv{flex:0 0 auto;font-size:11px;font-weight:650;color:var(--ps);
+    background:var(--blue-soft);border-radius:7px;padding:4px 8px;white-space:nowrap}
+  .psnrow .pv.off{background:#F2F4F7;color:#8A929D}
+  .psnhelp{background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+    padding:11px 13px;font-size:11px;line-height:1.85;color:var(--muted);margin-bottom:14px}
+  .psnhelp b{display:block;font-size:11px;color:var(--text);margin-bottom:4px}
+  .psnhelp em{font-style:normal;color:var(--ps);word-break:break-all}
+  .psnstat{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+    background:var(--surface2)}
+  .psline{font-size:11.5px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word}
+  .psline.err{color:#C42434}
+  .psline.ok{color:#0B6FD0}
+  .psline.warn{color:#B45309}
+  .psmatch{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);
+    font-size:10.5px;line-height:1.7;color:#6B7280;word-break:break-word}
+  .psmatch b{color:#B45309;font-weight:650}
+  .psdbg{margin-top:8px;font-size:9.5px;line-height:1.65;color:#8A929D;
+    font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+  .psacts{display:flex;gap:8px;flex-wrap:wrap}
+  .pscopy{margin-top:9px;border:1px solid var(--line);background:var(--surface);border-radius:8px;
+    padding:6px 10px;font-size:10.5px;color:#4B5563;font-family:inherit;cursor:pointer}
+  .psnfoot{display:flex;gap:10px;margin-bottom:12px}
+  .psnfoot .btn{flex:1}
+  .psnfoot .btn.ghost{background:var(--surface2);color:#4B5563}
+
+  .field label .lnk{float:right;color:var(--ps);font-weight:650;letter-spacing:0}
+  .pkrow{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);
+    cursor:pointer}
+  .pkrow:last-child{border-bottom:none}
+  .pkrow.sel .pkn{color:var(--ps)}
+  .pkrow .pki{flex:1;min-width:0}
+  .pkrow .pkn{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .pkrow .pks{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .pkrow .pkh{flex:0 0 auto;font-size:11.5px;font-weight:650;color:var(--ps);
+    font-variant-numeric:tabular-nums}
+  .pkrow .pkh.none{color:#C2C8D0}
+  .pidbox{display:flex;gap:9px;margin:0 18px 8px}
+  .pidtip{margin:0 20px 16px;font-size:10.5px;line-height:1.55;color:var(--muted);letter-spacing:.1px}
+  .pidtip b{color:var(--ps);font-weight:700}
+  .pidbox input{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;color:var(--text);font-size:13px;font-family:inherit;outline:none;min-width:0;
+    box-shadow:var(--shadow)}
+  .pidbox input:focus{border-color:rgba(0,112,209,.55);box-shadow:0 0 0 3px rgba(0,112,209,.12)}
+  .pidbox input::placeholder{color:#AEB6C0}
+  .pidbox button{flex:0 0 auto;border:none;background:var(--ps);color:#fff;border-radius:12px;
+    padding:0 18px;font-size:13px;font-weight:650;font-family:inherit;cursor:pointer}
+  .pidbox button:active{filter:brightness(.92)}
+
+  .rrow{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--line)}
+  .rrow:last-child{border-bottom:none}
+  .rcover{width:34px;height:34px;border-radius:7px;overflow:hidden;flex:0 0 auto;background:#EEF1F5}
+  .rcover img{width:100%;height:100%;object-fit:cover;display:block}
+  .rmeta{flex:1;min-width:0}
+  .rname{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rsub{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .rprog{flex:0 0 62px}
+  .rbar{height:4px;border-radius:99px;background:rgba(15,23,42,.08);overflow:hidden}
+  .rbar i{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#0070D1,#2E8BFF)}
+  .rpct{font-size:9.5px;color:var(--muted);margin-top:5px;text-align:right;
+    font-variant-numeric:tabular-nums}
+
+  /* ---------- pick list (从账号导入) ---------- */
+  .prow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .prow:last-child{border-bottom:none}
+  .prow .rcover{width:40px;height:40px;border-radius:8px}
+  .prow .rname{font-size:12.5px}
+  .pmeta{flex:1;min-width:0}
+  .psub{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .pbar{height:3px;border-radius:99px;background:rgba(15,23,42,.08);overflow:hidden;margin-top:6px}
+  .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0070D1,#2E8BFF)}
+  .padd{flex:0 0 auto}
+  .morebtn{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ps);
+    border-radius:12px;padding:12px;font-size:12.5px;font-weight:600;font-family:inherit;
+    cursor:pointer;margin-top:12px}
+  .morebtn:active{background:var(--blue-soft)}
+  .morebtn[disabled]{color:var(--dim);background:var(--surface2);border-color:transparent}
+
+  /* ---------- action sheet ---------- */
+  .actlist{padding:2px 0 4px}
+  .actitem{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line);
+    cursor:pointer}
+  .actitem:last-child{border-bottom:none}
+  .actitem:active{background:#F7F9FC}
+  .actitem .aic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;
+    justify-content:center;flex:0 0 auto}
+  .actitem .aic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+  .actitem.blue .aic{background:var(--blue-soft);color:var(--ps)}
+  .actitem.gray .aic{background:#F1F3F6;color:#4B5563}
+  .actitem .at{flex:1;min-width:0}
+  .actitem .at b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}
+  .actitem .at span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .actitem .ar{color:#C2C8D0;font-size:16px}
+
+  /* sheet */
+  .scrim{position:fixed;inset:0;background:rgba(15,23,42,.38);opacity:0;pointer-events:none;
+    transition:opacity .26s var(--ease);z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);
+    border-top:1px solid var(--line);border-radius:22px 22px 0 0;
+    padding:8px 18px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(102%);transition:transform .34s var(--ease);
+    max-height:88%;display:flex;flex-direction:column}
+  /* 收起时不带阴影：否则阴影会从屏幕底部漏上来，像一条黑色模糊带 */
+  .sheet.on{transform:translateY(0);box-shadow:0 -20px 44px -18px rgba(15,23,42,.4)}
+  .grab{width:38px;height:4px;border-radius:99px;background:#DDE2E9;margin:0 auto 12px;flex:0 0 auto}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;margin-bottom:14px}
+  .sheethead h3{margin:0;font-size:15.5px;font-weight:650;color:var(--text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+  .sheethead button{border:none;background:var(--surface2);color:var(--muted);border-radius:99px;
+    font-size:11.5px;padding:6px 12px;font-family:inherit;cursor:pointer;flex:0 0 auto}
+  .sheetbody{overflow-y:auto;scrollbar-width:none;flex:1 1 auto}
+  .sheetbody::-webkit-scrollbar{display:none}
+  .toprow{display:flex;gap:14px;margin-bottom:16px}
+  .preview{width:70px;height:92px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:24px;font-weight:700;color:#fff;overflow:hidden;
+    box-shadow:0 8px 18px -10px rgba(15,23,42,.6),0 0 0 1px rgba(15,23,42,.06) inset;
+    text-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .preview img{width:100%;height:100%;object-fit:cover}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.5px;margin-bottom:6px}
+  .field input[type=text]{width:100%;background:var(--surface2);border:1px solid var(--line);
+    border-radius:11px;padding:11px 13px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none}
+  .field input:focus{border-color:rgba(0,112,209,.55);box-shadow:0 0 0 3px rgba(0,112,209,.12)}
+  .field input::placeholder{color:#AEB6C0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rangehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .rangehead label{margin:0}
+  .rangehead output{font-size:12px;font-weight:700}
+  .rangebox{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:13px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:99px;
+    background:#DDE3EA;outline:none;margin:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#fff;border:3px solid var(--ps);box-shadow:0 2px 5px rgba(15,23,42,.25)}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;padding:4px 4px 2px}
+  .sw{width:34px;height:42px;border-radius:8px;cursor:pointer;position:relative;
+    box-shadow:0 0 0 1px rgba(15,23,42,.08) inset;transition:transform .16s var(--ease)}
+  .sw:active{transform:scale(.94)}
+  .sw.on::after{content:"";position:absolute;inset:-4px;border-radius:11px;border:2px solid var(--ps)}
+  .sheetfoot{display:flex;gap:10px;flex:0 0 auto;padding-top:12px;border-top:1px solid var(--line)}
+  .btn{flex:1;border:none;border-radius:13px;padding:14px;font-size:13.5px;font-weight:650;
+    font-family:inherit;cursor:pointer;transition:transform .12s var(--ease)}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--ps);color:#fff;box-shadow:0 8px 20px -10px rgba(0,112,209,.9)}
+  .btn.danger{flex:0 0 92px;background:rgba(217,45,60,.08);color:#D92D3C}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:60;
+    background:rgba(17,24,39,.92);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 行内进度 / 奖杯 ---------- */
+  .rowprog{grid-column:1 / -1;display:flex;align-items:center;gap:7px;margin:6px 0 0 53px;padding-right:2px}
+  .pbar{flex:1 1 auto;min-width:40px;height:5px;border-radius:99px;background:rgba(15,23,42,.08);overflow:hidden}
+  .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0070D1,#4FA8FF)}
+  .ppct{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--ps);font-variant-numeric:tabular-nums}
+  .mine{flex:0 0 auto;display:flex;gap:4px;padding:2px 3px;border-radius:8px}
+  .mine:active{background:rgba(0,112,209,.1)}
+  .mine b{font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:5px;line-height:1.5;
+    background:#F2F4F7;color:#59616D;font-variant-numeric:tabular-nums}
+  .mine b.p{background:#EDF2F8;color:#4A5568}
+  .mine b.g{background:#FDF3D7;color:#8A6A11}
+  .mine b.s{background:#EEF1F5;color:#66707C}
+  .mine b.b{background:#FBEDE2;color:#8E5B33}
+  .mine b.z{background:transparent;color:#B9C0C9;font-weight:600}
+  .noprog{color:#B9C0C9}
+
+  /* ---------- 同类推荐 ---------- */
+  .rechead{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 9px}
+  .rechead b{font-size:12.5px;font-weight:700;color:var(--text)}
+  .rechead span{font-size:10.5px;color:var(--muted)}
+  .recrow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+  .recrow::-webkit-scrollbar{display:none}
+  .rec{flex:0 0 auto;width:132px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:8px;box-shadow:var(--shadow);position:relative;cursor:pointer;
+    transition:transform .15s var(--ease)}
+  .rec:active{transform:scale(.97)}
+  .rec img,.rec .ph{width:116px;height:64px;border-radius:9px;object-fit:cover;display:block;background:#EEF1F5}
+  .rec .ph{display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff}
+  .rec .rn{font-size:11.5px;font-weight:600;color:var(--text);margin-top:7px;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:31px}
+  .rec .rm{font-size:9.5px;color:var(--muted);margin-top:4px;display:flex;gap:5px;align-items:center}
+  .rec .rm i{font-style:normal;color:#8A6A11;background:#FDF3D7;padding:1px 4px;border-radius:4px;font-weight:700}
+  .rec .why{font-size:9px;color:var(--ps);background:var(--blue-soft);border-radius:5px;
+    padding:1px 5px;margin-top:5px;display:inline-block;font-weight:600}
+  .rec .add{position:absolute;right:7px;top:46px;width:24px;height:24px;border-radius:50%;
+    background:var(--ps);color:#fff;font-size:16px;line-height:22px;text-align:center;
+    box-shadow:0 4px 10px -4px rgba(0,112,209,.9)}
+
+  /* ---------- 奖杯详情 ---------- */
+  .sheet.tall{max-height:82vh}
+  .logbar{display:flex;gap:8px;padding:0 0 10px}
+  .lbtn{flex:1;border:1px solid var(--line);background:var(--surface2);color:var(--text);
+    border-radius:10px;padding:9px 0;font-size:12px;font-family:inherit;cursor:pointer}
+  .lbtn.pri{background:var(--ps);border-color:var(--ps);color:#fff;font-weight:600}
+  .lbtn:active{transform:scale(.97)}
+  .logbody{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
+    margin:0;padding:10px 12px;border-radius:12px;background:#0F172A;color:#D6E2F0;
+    font-size:10.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .trsum{font-size:10.5px;color:var(--muted);margin-top:3px;display:flex;gap:7px;align-items:center}
+  .trsum b{font-weight:700}
+  .trrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .trrow:last-child{border-bottom:none}
+  .trdot{width:26px;height:26px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:11px;font-weight:800;color:#fff}
+  .trdot.platinum{background:linear-gradient(150deg,#7C8FA6,#4C6076)}
+  .trdot.gold{background:linear-gradient(150deg,#F0C24B,#C9982A)}
+  .trdot.silver{background:linear-gradient(150deg,#C3CBD6,#98A2AE)}
+  .trdot.bronze{background:linear-gradient(150deg,#D09A6B,#A9703F)}
+  .trmain{flex:1 1 auto;min-width:0}
+  .trn{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trd{font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trmeta{flex:0 0 auto;text-align:right}
+  .trtips{font-size:10px;font-weight:700;color:var(--ps)}
+  .trpct{font-size:9.5px;color:var(--dim);margin-top:2px}
+  .trend{text-align:center;font-size:10.5px;color:var(--dim);padding:12px 0 4px}
+  .trsum{flex-wrap:wrap}
+  .trgot{margin-left:auto;font-size:10px;font-weight:700;color:var(--ps);white-space:nowrap}
+  .trchips{display:flex;gap:7px;padding:2px 0 10px}
+  .trchip{font-size:11px;padding:5px 11px;border-radius:999px;background:var(--surface2);
+    color:var(--muted);border:1px solid transparent;cursor:pointer;white-space:nowrap}
+  .trchip.on{background:var(--ps);color:#fff;border-color:var(--ps)}
+  .trn{display:flex;align-items:baseline;gap:6px}
+  .trn .trr{flex:0 0 auto;font-size:9px;font-weight:500;color:var(--dim)}
+  .trmeta{min-width:54px}
+  .trwhen{font-size:10px;font-weight:700;color:var(--ps);line-height:1.3}
+  .trtime{font-size:9.5px;color:var(--muted);margin-top:1px}
+  .trmiss{font-size:10px;color:var(--dim)}
+  .trrow.dim .trn{color:#8A929D;font-weight:500}
+  .trrow.dim .trdot{opacity:.42}
+  .trrow.dim .trd{color:#B4BAC3}
+</style>
+<script>
+/* 启动看门狗：主脚本挂掉时不留白屏，至少能把错误交出去 */
+(function(){
+  var errs = [];
+  window.__bootErrs = errs;
+  window.addEventListener('error', function(e){
+    if(e && e.target && e.target.tagName){ return; }
+    errs.push((e.message || '') + ' @' + (e.lineno || '') + ':' + (e.colno || ''));
+  }, true);
+  setTimeout(function(){
+    if(window.__ready) return;
+    try{
+      if(document.getElementById('bootMask')) return;
+      var d = document.createElement('div');
+      d.id = 'bootMask';
+      d.style.cssText = 'position:fixed;inset:0;z-index:999;background:#F4F6F9;color:#1B2530;' +
+        'padding:48px 22px;font-family:system-ui,-apple-system,sans-serif;overflow:auto';
+      d.innerHTML =
+        '<div style="font-size:17px;font-weight:700;margin-bottom:8px">页面加载超时</div>' +
+        '<div style="font-size:12.5px;line-height:1.7;color:#5A6675">' +
+          '数据量过大或系统 WebView 版本过旧时可能发生。点下面按钮复制诊断信息发给开发者。' +
+        '</div>' +
+        '<div style="display:flex;gap:10px;margin:16px 0">' +
+          '<button id="bootCopy" style="flex:1;padding:12px;border:none;border-radius:10px;' +
+            'background:#0070D1;color:#fff;font-size:13px">复制诊断信息</button>' +
+          '<button id="bootReload" style="flex:1;padding:12px;border:1px solid #D8DEE7;' +
+            'border-radius:10px;background:#fff;color:#1B2530;font-size:13px">重新加载</button>' +
+        '</div>' +
+        '<pre id="bootErr" style="font-size:10px;color:#8A4B00;white-space:pre-wrap;' +
+          'background:#fff;border-radius:10px;padding:10px"></pre>';
+      document.body.appendChild(d);
+      document.getElementById('bootErr').textContent = errs.join('\n');
+      document.getElementById('bootCopy').onclick = function(){
+        var lg = '';
+        try{ lg = localStorage.getItem('ps-platinum-log-v1') || ''; }catch(e){}
+        var txt = '白金鹅 诊断\nUA: ' + navigator.userAgent + '\n\nboot-errors://n' +
+          errs.join('\n') + '\n\nlog://n' + lg;
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        document.body.removeChild(ta);
+        alert('已复制，请发给开发者');
+      };
+      document.getElementById('bootReload').onclick = function(){ location.reload(); };
+    }catch(e){}
+  }, 9000);
+})();
+</script>
+</head>
+<body>
+
+<!-- ============ 主页 ============ -->
+<div class="page on" id="page-home">
+  <div class="appbar">
+    <div class="tt">
+      <h1 class="brand">白金鹅</h1>
+      <p class="brandsub">Platinum Wishlist</p>
+    </div>
+    <div class="avatar" id="homeAvatar"><span id="homeAvatarTxt">MF</span><img id="homeAvatarImg" alt="" hidden></div>
+    <button class="iconbtn" id="homeSync" aria-label="同步 PSN 与 PSNINE">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></svg>
+    </button>
+    <button class="addbtn" id="addBtn">+</button>
+  </div>
+
+  <div class="scroll" id="list"><div id="listHead">
+  <!-- 我的白金目标 -->
+  <div class="goalcard">
+    <div class="ghead">
+      <span class="gi"><svg viewBox="0 0 24 24"><path d="M7.5 4h9v3.6a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 5.4H5.6a1.9 1.9 0 0 0 1.9 3.9"/><path d="M16.5 5.4h1.9a1.9 1.9 0 0 1-1.9 3.9"/><path d="M12 12.1V16"/><path d="M8.6 20h6.8"/><path d="M10.1 20v-2.2h3.8V20"/></svg></span>
+      <span class="gt">我的白金目标</span>
+      <span class="gd" id="sDone">0 / 0</span>
+    </div>
+    <div class="gstats">
+      <div class="gstat"><b id="sCount">0</b><span>目标游戏</span></div>
+      <div class="gstat"><b id="sHours">0<i>h</i></b><span>预计时长</span></div>
+      <div class="gstat tap" id="sPlayedCell"><b class="blue" id="sPlayed">—</b><span>已玩时长</span></div>
+      <div class="gstat"><b id="sDiff">0</b><span>平均难度</span></div>
+    </div>
+    <div class="gprog"><span>平均完成度</span><b id="sPct">0%</b></div>
+    <div class="gbar"><i id="sBar" style="width:0%"></i></div>
+  </div>
+
+  <!-- 从 PSN 账号导入 -->
+  <div class="importbar" id="importBtn">
+    <div class="ib-ic">
+      <svg viewBox="0 0 24 24"><path d="M12 4v9"/><path d="m8 9 4 4 4-4"/><path d="M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+    </div>
+    <div class="ib-t">
+      <b>从我的 PSN 账号挑游戏</b>
+      <span id="importSub">读取 PSNINE 游戏记录，一键加入未完成的</span>
+    </div>
+    <div class="ib-arrow">›</div>
+  </div>
+
+  <!-- 已白金（PSNINE + PSN） -->
+  <div class="platwrap" id="platWrap" hidden>
+    <div class="hsec"><span>已白金</span><em id="platCount">—</em></div>
+    <div class="platrail" id="platRail"></div>
+  </div>
+
+  <div class="hsec"><span>待白金清单</span><em id="hsecCount">0 款</em></div>
+  <div class="hchips" id="homeChips">
+    <span class="hchip on" data-f="all">全部</span>
+    <span class="hchip" data-f="ps5">PS5</span>
+    <span class="hchip" data-f="ps4">PS4</span>
+    <span class="hchip" data-f="hard">高难度</span>
+  </div>
+  <div class="hnote" id="hsecNote" hidden></div>
+  </div></div>
+</div>
+
+<!-- ============ 搜索 ============ -->
+<div class="page" id="page-search">
+  <div class="appbar">
+    <div class="tt"><h1>发现游戏</h1><p>数据来源 PSNINE</p></div>
+  </div>
+  <div class="searchbar">
+    <input id="kw" type="search" placeholder="搜索游戏名，如 艾尔登法环" autocomplete="off">
+    <button class="sbtn" id="goBtn">搜索</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="scroll" id="sres">
+    <div class="srchint">
+      输入游戏名，实时抓取 PSNINE 游戏库：<br>
+      · 自动带出封面、白金率、奖杯数量<br>
+      · 预计时长按奖杯数估算，可在详情中手动修改<br>
+      · 已玩时长读取 PSN 官方游玩记录
+    </div>
+  </div>
+</div>
+
+<!-- ============ 我的 ============ -->
+<div class="page" id="page-me">
+  <div class="appbar">
+    <div class="tt"><h1>我的</h1><p>PSN PROFILE</p></div>
+    <button class="iconbtn" id="refreshBtn" aria-label="刷新">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/></svg>
+    </button>
+  </div>
+
+  <div class="scroll">
+    <!-- PSNINE 资料卡 -->
+    <div class="hero" id="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-main">
+        <div class="hava" id="hAvatar"><span id="hAvatarTxt">P</span><img id="hAvatarImg" alt="" hidden></div>
+        <div class="hinfo">
+          <div class="hrow">
+            <span class="hname" id="mName">未设置 PSN ID</span>
+            <span class="hlv" id="mLv" hidden>Lv</span>
+          </div>
+          <div class="hsub" id="mSub">填写 PSN ID 后自动同步 PSNINE 资料</div>
+        </div>
+      </div>
+
+      <div class="tbar" id="mTrophies" hidden>
+        <span class="tchip p"><i></i>白 <b id="tP">0</b></span>
+        <span class="tchip g"><i></i>金 <b id="tG">0</b></span>
+        <span class="tchip s"><i></i>银 <b id="tS">0</b></span>
+        <span class="tchip b"><i></i>铜 <b id="tB">0</b></span>
+      </div>
+
+      <div class="hstats" id="mHStats" hidden>
+        <div class="hstat"><b id="hGames">0</b><span>总游戏</span></div>
+        <div class="hstat"><b id="hPerfect">0</b><span>完美数</span></div>
+        <div class="hstat"><b id="hRate">0<i>%</i></b><span>完成率</span></div>
+        <div class="hstat"><b id="hTrophies">0</b><span>总奖杯</span></div>
+      </div>
+    </div>
+
+    <!-- 已玩时长（PSN 官方） -->
+    <div class="card" id="psnCard" style="margin-top:0">
+      <div class="psnrow" id="psnRow">
+        <div class="pic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.8"/></svg></div>
+        <div class="pt">
+          <b>已玩时长</b>
+          <em id="psnDesc">未连接，点此填写 NPSSO</em>
+        </div>
+        <div class="pv off" id="psnBadge">未连接</div>
+      </div>
+    </div>
+
+    <!-- 最近游玩 -->
+    <div id="recentWrap" hidden>
+      <div class="sechead">最近游玩</div>
+      <div class="card" style="margin-top:0" id="recentList"></div>
+    </div>
+
+    <!-- PSN ID 设置 -->
+    <div class="pidbox">
+      <input id="psnId" placeholder="填写 PSN ID，例如 skyfantasyhong" autocomplete="off" spellcheck="false">
+      <button id="saveId">同步</button>
+    </div>
+    <div class="pidtip">PSNINE 每 <b>60 分钟</b>只允许同步一次。点「同步」会打开站内页面触发同步，返回后自动把最新数据回传到 App。</div>
+
+    <div class="sechead">本地清单</div>
+    <div class="card" style="margin-top:0">
+      <div class="grid4">
+        <div class="g4"><b id="mCount">0</b><span>目标游戏</span></div>
+        <div class="g4"><b id="mHours">0<i>h</i></b><span>预计总时长</span></div>
+        <div class="g4"><b id="mDiff">0</b><span>平均难度</span></div>
+        <div class="g4"><b id="mHard">0</b><span>困难及以上</span></div>
+      </div>
+    </div>
+
+    <div class="sechead">数据</div>
+    <div class="card" style="margin-top:0">
+      <div class="item" id="logBtn">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span>
+        <span class="t">工作日志</span><span class="v" id="logCount">查看 / 导出</span>
+      </div>
+      <div class="item" id="exportBtn">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 18h14"/></svg></span>
+        <span class="t">导出清单</span><span class="v">复制为 JSON</span>
+      </div>
+      <div class="item danger" id="clearBtn">
+        <span class="ic" style="color:#FF6B78"><svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M7 7l1 12.5h8L17 7"/></svg></span>
+        <span class="t">清空清单</span><span class="v">不可恢复</span>
+      </div>
+    </div>
+
+    <div class="sechead">关于</div>
+    <div class="card" style="margin-top:0">
+      <div class="item">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></span>
+        <span class="t">数据来源</span><span class="v">psnine + PSN</span>
+      </div>
+      <div class="item">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7L12 4Z"/></svg></span>
+        <span class="t">版本</span><span class="v">1.9.3</span>
+      </div>
+    </div>
+    <div class="note">
+      资料、奖杯与最近游玩来自 PSNINE 个人主页实时抓取；已玩时长由 PSN 官方接口按秒统计，比 PSNINE 的「总耗时」准确。<br>
+      未登录状态只能读取公开信息；若主页设置为私密，部分数据会缺失。
+    </div>
+  </div>
+</div>
+
+<!-- ============ 底部栏 ============ -->
+<div class="tabbar">
+  <div class="tab on" data-page="home">
+    <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/><path d="M9.5 20.5v-6h5v6"/></svg>
+    <span>清单</span>
+  </div>
+  <div class="tab" data-page="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+    <span>发现</span>
+  </div>
+  <div class="tab" data-page="me">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20.2c.7-3.6 3.7-5.6 7.2-5.6s6.5 2 7.2 5.6"/></svg>
+    <span>我的</span>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="sheetTitle">编辑目标</h3><button id="closeBtn">关闭</button></div>
+  <div class="sheetbody">
+    <div class="toprow">
+      <div class="preview" id="preview">A</div>
+      <div style="flex:1;min-width:0">
+        <div class="field" style="margin-bottom:10px">
+          <label>游戏名称</label>
+          <input type="text" id="fName" placeholder="例如：艾尔登法环" maxlength="30">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>平台 / 备注</label>
+          <input type="text" id="fSub" placeholder="PS5 · 白金率 66%" maxlength="26">
+        </div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label>预计时长（小时）</label>
+        <input type="text" id="fHours" placeholder="60" maxlength="9" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>已玩时长（小时）<span class="lnk" id="psnBind">PSN 匹配</span></label>
+        <input type="text" id="fPlayed" placeholder="留空自动读取" maxlength="9" inputmode="decimal">
+      </div>
+    </div>
+    <div class="field">
+      <div class="rangehead"><label>白金难度</label><output id="fDiffOut">6</output></div>
+      <div class="rangebox"><input type="range" id="fDiff" min="1" max="10" step="1" value="6"></div>
+    </div>
+    <div class="field">
+      <label>封面配色</label>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="field">
+      <label>封面图片链接（可选）</label>
+      <input type="text" id="fCover" placeholder="留空则使用配色封面">
+    </div>
+  </div>
+  <div class="sheetfoot">
+    <button class="btn danger" id="delBtn">删除</button>
+    <button class="btn primary" id="saveBtn">保存</button>
+  </div>
+</div>
+
+<!-- ============ 从账号挑选 ============ -->
+<div class="sheet" id="pickSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="pickTitle">选择要加入的游戏</h3><button id="pickClose">关闭</button></div>
+  <div class="sheetbody" id="pickList"></div>
+</div>
+
+<!-- ============ 已玩时长明细 ============ -->
+<div class="sheet" id="playSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3>已玩时长明细</h3><button id="playClose">关闭</button></div>
+  <div class="sheetbody" id="playBody"></div>
+</div>
+
+<!-- ============ PSN 已玩时长 ============ -->
+<div class="sheet" id="psnSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3>PSN 已玩时长</h3><button id="psnClose">关闭</button></div>
+  <div class="sheetbody">
+    <div class="note" style="padding:0 2px 12px;font-size:11px;line-height:1.8">
+      PSN 官方接口按秒记录每个游戏的实际游玩时长，比 PSNINE 的「总耗时」（首次到最近一次的跨度）准确。
+      填一次 NPSSO 即可，登录状态由 App 保存并自动续期。
+    </div>
+    <div class="field">
+      <label>NPSSO</label>
+      <input type="text" id="fNpsso" placeholder="64 位字符串" autocomplete="off" spellcheck="false" maxlength="100">
+    </div>
+    <div class="psnhelp">
+      <b>获取步骤</b>
+      1. 手机浏览器登录 <em>playstation.com</em><br>
+      2. 打开 <em>ca.account.sony.com/api/v1/ssocookie</em><br>
+      3. 复制页面里的 64 位字符串，粘贴到上面
+    </div>
+    <div class="psnstat" id="psnStatus" hidden>
+      <div class="psline" id="psnStatMain"></div>
+      <div class="psmatch" id="psnMatchList" hidden></div>
+      <div class="psdbg" id="psnStatDbg" hidden></div>
+      <div class="psacts">
+        <button class="pscopy" id="psnListBtn" hidden>查看 PSN 游戏列表</button>
+        <button class="pscopy" id="psnCopyDbg" hidden>复制诊断信息</button>
+      </div>
+    </div>
+    <div class="psnfoot">
+      <button class="btn ghost" id="psnOpen">打开获取页</button>
+      <button class="btn primary" id="psnSync">读取时长</button>
+    </div>
+    <div class="item" id="psnForget" style="border-radius:12px;justify-content:center;color:#8A929D">
+      断开并清除缓存
+    </div>
+    <div class="note" style="padding:12px 2px 4px;font-size:10.5px">
+      已玩时长优先用 PSN 官方数据；单个游戏也可在「编辑信息」里手填覆盖。没有 PSN 记录的游戏显示 —。
+    </div>
+  </div>
+</div>
+
+<!-- ============ PSN 游戏匹配 ============ -->
+<div class="sheet tall" id="psnPickSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="psnPickTitle">匹配 PSN 游戏</h3><button id="psnPickClose">关闭</button></div>
+  <div class="searchbar" style="padding:0 18px 10px">
+    <input id="psnPickKw" type="search" placeholder="搜索 PSN 里的名称" autocomplete="off">
+  </div>
+  <div class="sheetbody" id="psnPickList"></div>
+</div>
+
+<!-- ============ 行操作 ============ -->
+<div class="sheet" id="actSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="actTitle">操作</h3><button id="actClose">关闭</button></div>
+  <div class="actlist">
+    <div class="actitem blue" id="actGuide">
+      <div class="aic"><svg viewBox="0 0 24 24"><path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 1 6 17V4.5Z"/><path d="M9.5 8.5h5"/><path d="M9.5 12h5"/></svg></div>
+      <div class="at"><b>查看 PSNINE 攻略</b><span id="actGuideSub">psnine.com</span></div>
+      <div class="ar">›</div>
+    </div>
+    <div class="actitem gray" id="actEdit">
+      <div class="aic"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14.5 7.5 2 2"/></svg></div>
+      <div class="at"><b>编辑信息</b><span>修改名称、预计/已玩时长、难度</span></div>
+      <div class="ar">›</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ 奖杯详情 ============ -->
+<div class="sheet tall" id="trophySheet">
+  <div class="grab"></div>
+  <div class="sheethead">
+    <div style="min-width:0">
+      <h3 id="trTitle">奖杯</h3>
+      <div class="trsum" id="trSum"></div>
+    </div>
+    <button id="trClose">关闭</button>
+  </div>
+  <div class="sheetbody" id="trList"></div>
+</div>
+
+<div class="sheet tall" id="logSheet">
+  <div class="grab"></div>
+  <div class="sheethead">
+    <div style="min-width:0">
+      <h3>工作日志</h3>
+      <div class="trsum">记录启动、同步、渲染与报错，导出后发给开发者定位问题</div>
+    </div>
+    <button id="logClose">关闭</button>
+  </div>
+  <div class="logbar">
+    <button id="logCopy" class="lbtn">复制</button>
+    <button id="logExport" class="lbtn pri">导出文件</button>
+    <button id="logClear" class="lbtn">清空</button>
+  </div>
+  <pre class="logbody" id="logBody"></pre>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'ps-platinum-wishlist-v2';
+  var IDKEY = 'ps-platinum-psnid';
+
+  var GRADS = [
+    'linear-gradient(160deg,#1E3C72,#2A5298)',
+    'linear-gradient(160deg,#2B1055,#7597DE)',
+    'linear-gradient(160deg,#4E342E,#A1887F)',
+    'linear-gradient(160deg,#0F2027,#2C5364)',
+    'linear-gradient(160deg,#42275A,#734B6D)',
+    'linear-gradient(160deg,#1A2980,#26D0CE)',
+    'linear-gradient(160deg,#3A1C71,#D76D77)',
+    'linear-gradient(160deg,#0B486B,#F56217)',
+    'linear-gradient(160deg,#200122,#6F0000)',
+    'linear-gradient(160deg,#141E30,#243B55)'
+  ];
+
+  var DEFAULT = [
+    {name:'艾尔登法环', sub:'PS5 · 白金率 66%', hours:'80', diff:8, grad:0, cover:''},
+    {name:'只狼：影逝二度', sub:'PS5 · 动作', hours:'60', diff:9, grad:8, cover:''},
+    {name:'宇宙机器人', sub:'PS5 · 白金率 61%', hours:'20', diff:3, grad:5, cover:''},
+    {name:'战神：诸神黄昏', sub:'PS5 · 白金率 48%', hours:'50', diff:6, grad:1, cover:''},
+    {name:'地平线 西之绝境', sub:'PS5 · 开放世界', hours:'45', diff:5, grad:3, cover:''},
+    {name:'最后生还者 第二部', sub:'PS5 · 剧情', hours:'35', diff:7, grad:6, cover:''}
+  ];
+
+  var items, editing = -1, curGrad = 0, addedIds = {}, pendingPid = '', actIndex = -1;
+
+
+  /* ================= 工作日志 ================= */
+  var LOGKEY = 'ps-platinum-log-v1', LOGMAX = 500, logBuf = null, logTimer = 0;
+  function logLoad(){
+    if(logBuf) return logBuf;
+    try{
+      var v = JSON.parse(localStorage.getItem(LOGKEY) || '[]');
+      logBuf = (v && v.length !== undefined) ? v : [];
+    }catch(e){ logBuf = []; }
+    return logBuf;
+  }
+  function log(msg, extra){
+    try{
+      var b = logLoad();
+      var t = new Date();
+      var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2)
+             + ':' + ('0' + t.getSeconds()).slice(-2);
+      var tail = extra == null ? '' : (' ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)));
+      var line = hh + '  ' + msg + tail;
+      b.push(line);
+      if(b.length > LOGMAX) b.splice(0, b.length - LOGMAX);
+      var el = $('logBody');
+      if(el && el.getAttribute('data-live') === '1') el.textContent = b.join('\n');
+      if(!logTimer){ logTimer = setTimeout(logFlush, 600); }
+    }catch(e){}
+  }
+  function logFlush(){
+    logTimer = 0;
+    try{ localStorage.setItem(LOGKEY, JSON.stringify(logLoad())); }
+    catch(e){ /* 存储满了也不能让日志反过来搞崩应用 */ }
+    var c = $('logCount');
+    if(c) c.textContent = logLoad().length + ' 条 · 导出';
+  }
+  function logText(){
+    var b = logLoad();
+    return '白金鹅 ' + APPVER + ' · ' + (navigator.userAgent || '') + '\n' +
+      '屏幕 ' + screen.width + 'x' + screen.height + ' dpr' + (window.devicePixelRatio || 1) + '\n' +
+      '---- 共 ' + b.length + ' 条 ----\n' + b.join('\n');
+  }
+  var APPVER = '1.9.3';
+  function logEnv(){
+    var n = 0;
+    try{ for(var k in localStorage){ if(localStorage.hasOwnProperty(k)) n++; } }catch(e){}
+    log('启动 ' + APPVER + ' · ' + (navigator.userAgent || '').slice(0, 90));
+    log('屏幕 ' + screen.width + 'x' + screen.height + ' dpr' + (window.devicePixelRatio || 1) +
+        ' · localStorage ' + n + ' 项');
+  }
+  function openLogSheet(){
+    var el = $('logBody');
+    el.textContent = logLoad().join('\n');
+    el.setAttribute('data-live', '1');
+    el.scrollTop = el.scrollHeight;
+    $('scrim').classList.add('on');
+    $('logSheet').classList.add('on');
+    setTimeout(function(){ el.scrollTop = el.scrollHeight; }, 60);
+  }
+  function copyLog(){
+    var txt = logText();
+    try{
+      if(typeof Android !== 'undefined' && Android.copy){ Android.copy(txt); toast('日志已复制'); return; }
+    }catch(e){}
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      toast('日志已复制');
+    }catch(e){ log('复制日志失败: ' + e.message); toast('复制失败'); }
+  }
+  function exportLog(){
+    var txt = logText();
+    try{
+      if(typeof Android !== 'undefined' && Android.saveLog){
+        Android.saveLog(txt);
+        log('导出日志 ' + txt.length + ' 字符');
+        return;
+      }
+    }catch(e){ log('导出日志失败: ' + (e && e.message)); }
+    copyLog();
+  }
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var v = JSON.parse(raw); if(v && v.length !== undefined) return v; }
+    }catch(e){}
+    return DEFAULT.map(function(o){ return JSON.parse(JSON.stringify(o)); });
+  }
+  function persist(){
+    dataStamp = (dataStamp || 0) + 1;
+    try{ localStorage.setItem(KEY, JSON.stringify(items)); }
+    catch(e){ log('!! 清单写入失败: ' + e.message); }
+  }
+  window.addEventListener('error', function(e){
+    var t = e && e.target;
+    if(t && t.tagName === 'IMG'){ return; }   // 图片 404 不算崩溃
+    log('!! JS 错误: ' + ((e && e.message) || '') + ' @' +
+        ((e && e.lineno) || '') + ':' + ((e && e.colno) || ''));
+    logFlush();
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason;
+    log('!! Promise 未处理: ' + ((r && (r.message || r)) || ''));
+    logFlush();
+  });
+
+  function diffMeta(d){
+    if(d <= 3) return {c:'#3DD68C', t:'轻松'};
+    if(d <= 6) return {c:'#FFC043', t:'适中'};
+    if(d <= 8) return {c:'#FF8A3D', t:'困难'};
+    return {c:'#FF4D5E', t:'极限'};
+  }
+  function initial(n){ return (n || '?').trim().charAt(0).toUpperCase(); }
+
+  var toastTimer;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 1900);
+  }
+
+  /* ---------- 清单筛选 ---------- */
+  var homeFilter = 'all';
+  $('homeChips').addEventListener('click', function(e){
+    var c = e.target.closest ? e.target.closest('.hchip') : null;
+    if(!c) return;
+    homeFilter = c.getAttribute('data-f') || 'all';
+    var kids = this.children;
+    for(var i = 0; i < kids.length; i++){
+      kids[i].classList.toggle('on', kids[i] === c);
+    }
+    render();
+  });
+
+  /* ---------- 已白金（PSNINE 游戏记录 + PSN 奖杯组） ---------- */
+  var PLATKEY = 'ps-platinum-plat-v1';
+  var plats = [], platCache = null, platBusy = false, platSeq = 0, platCbs = {};
+  var platKeys = {}, platPids = {}, platTids = {};
+
+  function loadPlatCache(){
+    try{
+      var v = JSON.parse(localStorage.getItem(PLATKEY) || 'null');
+      var id = (localStorage.getItem(IDKEY) || '').trim();
+      if(v && v.items && (!id || !v.id || v.id === id)) return v;
+    }catch(e){}
+    return null;
+  }
+  function savePlatCache(){
+    try{ localStorage.setItem(PLATKEY, JSON.stringify(platCache || {ts: Date.now(), items: plats})); }catch(e){}
+  }
+
+  /**
+   * psnine 的「总耗时」是首次游玩到最近一次游玩的跨度（能到「1.1个月」），
+   * 不能当真实游玩时长用；这里只认 PSN 官方记录（复用 playedOf 的匹配链路）。
+   */
+  function autoPlayed(pid, name){
+    var r = playedOf({pid: pid || '', name: name || ''});
+    return (r && r.v > 0) ? r.v : 0;
+  }
+
+  /** 已白金条目手动绑定 PS App 记录：key → titleId */
+  var BINDKEY = 'ps-platinum-platbind-v1';
+  var bindCache = null;
+  function loadBinds(){
+    if(bindCache) return bindCache;
+    try{ bindCache = JSON.parse(localStorage.getItem(BINDKEY) || '{}'); }
+    catch(e){ bindCache = {}; }
+    return bindCache;
+  }
+  function saveBind(k, tid){
+    dataStamp++;
+    var b = loadBinds();
+    if(tid){ b[k] = tid; } else { delete b[k]; }
+    try{ localStorage.setItem(BINDKEY, JSON.stringify(b)); }catch(e){}
+  }
+
+  var platBuildSig = '', dataStamp = 0;
+  /** 把 psnine 条目 / PSN 奖杯组都归成同一种结构，去重后供 UI 用 */
+  function buildPlats(){
+    // 数据没变就不重建：render 会被频繁调用，重建一次要跑上百次名称匹配
+    var sig = [platCache && platCache.ts, psnCache && psnCache.ts,
+      items.length, dataStamp,
+      platCache && platCache.items ? platCache.items.length : 0].join('|');
+    if(sig === platBuildSig && plats.length) return;
+    platBuildSig = sig;
+    var t0 = (window.performance && performance.now) ? performance.now() : 0;
+    var out = [], seen = {}, keys = {}, pids = {}, tids = {};
+
+    /**
+     * 同一款游戏可能同时出现在 psnine（中文名）和 PSN（英文名）两侧：
+     * 名称归一相同 → 去掉；两边都连到同一条 PSN 记录 → 也去掉，避免数量和时长翻倍。
+     */
+    function addPlat(o){
+      // 去重键用 psnine pid：同一款游戏的 PS4 / PS5 双版本是两条独立记录，
+      // 名称相同也不能合并，否则数量会比 psnine 主页的白金数少。
+      var k = o.pid ? ('p' + o.pid) : (nmKey(o.name) || ('p' + (o.pid || '')));
+      if(!k || seen[k]) return false;
+      var pidKey = String(o.pidKey || o.pid || '');
+      if(pidKey && pids[pidKey]) return false;
+      var bkey = pidKey ? ('p' + pidKey) : (o.npwr ? ('k' + o.npwr) : ('n' + k));
+      var bindTid = loadBinds()[bkey] || '';
+      var list;
+      if(bindTid && psnIndex().tid[bindTid]){
+        // 手动绑定优先：用户点过名的就是它，不再猜
+        list = [psnIndex().tid[bindTid]];
+      }else{
+        list = psnTitlesFor(o.name, pidKey, o.npwr || '');
+        if(!list.length){
+          // 中英 / 简繁都对不上时，用英文原件、繁体名做一次宽松比对
+          var names = [o.name];
+          if(pidKey){
+            var al = aliasOf(pidKey);
+            if(al && al.en) names.push(al.en);
+            var g0 = npcOf('NPWR' + ('00000' + pidKey).slice(-5));
+            if(g0 && g0.n) names.push(g0.n);
+          }
+          if(o.npwr){
+            var g1 = npcOf(o.npwr);
+            if(g1 && g1.n) names.push(g1.n);
+          }
+          var loose = looseFindOne(names, tids);
+          if(loose) list = [loose];
+        }
+      }
+      var clash = false, mins = 0, ids = [];
+      // 优先挑还没被别的条目占用的 PSN 记录：双版本游戏各认一条，数量才对得上
+      var free = list.filter(function(t){
+        var fid = t.tid || t.n;
+        return !(fid && tids[fid]);
+      });
+      if(free.length) list = free;
+      list.forEach(function(t){
+        var id = t.tid || t.n;
+        if(id && tids[id]) clash = true;
+        if(id) ids.push(id);
+        mins += Number(t.min) || 0;
+      });
+      if(clash && bindTid){
+        // 用户显式绑定这条记录：把原来占用它的条目让出来，避免重复计入
+        for(var qi = out.length - 1; qi >= 0; qi--){
+          var op = out[qi], ov = false;
+          if(!op.tids || !op.tids.length) continue;
+          for(var qj = 0; qj < ids.length; qj++){
+            if(op.tids.indexOf(ids[qj]) >= 0){ ov = true; break; }
+          }
+          if(!ov) continue;
+          op.tids.forEach(function(x){ delete tids[x]; });
+          delete seen[op.pid ? ('p' + op.pid) : nmKey(op.name)];
+          delete keys[nmKey(op.name)];
+          if(op.pid) delete pids[String(op.pid)];
+          out.splice(qi, 1);
+        }
+        clash = false;
+      }
+      if(clash){
+        if(o.src === 'mine' || o.src === 'psnine'){
+          // psnine 的记录条数是权威数：PSN 侧同款只有一条记录时，
+          // 宁可这条先不计时长（可手动绑定），也不能让已白金数量少一款
+          list = []; ids = []; mins = 0; clash = false;
+        }else{
+          return false;
+        }
+      }
+      ids.forEach(function(id){ tids[id] = 1; });
+      seen[k] = 1;
+      if(o.name) keys[nmKey(o.name)] = 1;
+      if(pidKey) pids[pidKey] = 1;
+      var h = Number(o.manual) > 0 ? Number(o.manual) : mins / 60;
+      var hit = list[0];
+      out.push({
+        pid: o.pid || '', name: o.name, cover: o.cover || '', plat: o.plat || '',
+        day: o.day || '', prog: 100, white: o.white || 1, tids: ids,
+        played: (h > 0 ? Math.round(h * 10) / 10 : 0),
+        diff: Number(o.diff) || 0, hours: Number(o.hours) || 0,
+        bkey: bkey, bound: !!bindTid,
+        psnName: hit ? (hit.ln || hit.n || '') : '',
+        psnEn: hit ? (hit.n || '') : '',
+        src: o.src || 'psnine'
+      });
+      return true;
+    }
+
+    var src = (platCache && platCache.items) || [];
+    src.forEach(function(p){
+      if(!p || !p.name) return;
+      addPlat({
+        pid: p.pid || '', name: p.name, cover: p.cover || '', plat: p.plat || '',
+        day: p.day || '', white: p.white || 1, diff: Number(p.diff) || 0,
+        hours: Number(p.hours) || 0, src: p.src || 'psnine'
+      });
+    });
+
+    // PS App 侧：奖杯组里已拿到白金杯的，按 NPWR→pid 或名字补进来
+    ((psnCache && psnCache.npc) || []).forEach(function(n){
+      if(!n) return;
+      var white = (n.w === undefined || n.w === null) ? (Number(n.p) >= 100 ? 1 : 0) : Number(n.w);
+      if(!(white > 0)) return;
+      var pidKey = String(Number(String(n.k || '').replace(/\D/g, '')) || '');
+      // 清单里有同名条目时，借用它的 psnine 时长估算与难度
+      var ref = null;
+      (items || []).forEach(function(o){
+        if(ref || !o || !o.name) return;
+        if(nmKey(o.name) === nmKey(n.n)) ref = o;
+      });
+      addPlat({
+        pid: '', pidKey: pidKey, name: n.n || '', cover: n.img || '',
+        white: white, npwr: n.k || '',
+        diff: ref ? (Number(ref.diff) || 0) : 0,
+        hours: ref ? (Number(ref.hours) || 0) : 0,
+        src: 'psn'
+      });
+    });
+
+    // 清单里已经白金、但 psnine 列表还没覆盖到的（比如刚白金、缓存未刷新）
+    (items || []).forEach(function(o){
+      if(!o || !o.name) return;
+      var p = progOf(o);
+      if(!p || !((Number(p.white) || 0) > 0)) return;
+      addPlat({
+        pid: o.pid || '', name: o.name, cover: o.cover || '', plat: o.sub || '',
+        white: Number(p.white) || 1, diff: Number(o.diff) || 0,
+        hours: Number(o.hours) || 0, manual: o.played || 0, src: 'mine'
+      });
+    });
+
+    plats = out;
+    platKeys = keys;
+    platPids = pids;
+    platTids = tids;
+    if(t0){ log('构建已白金 ' + out.length + ' 款，用时 ' + Math.round(performance.now() - t0) + 'ms'); }
+  }
+
+  /** 这项是不是已经白金了（psnine 白 ≥ 1 / PSN 白金杯 ≥ 1 / 是否已白） */
+  function isPlatItem(it){
+    if(!it) return false;
+    if(it.pid && platPids[String(it.pid)]) return true;
+    var p = progOf(it);
+    if(p && (Number(p.white) || 0) > 0) return true;
+    var k = nmKey(it.name);
+    if(k && platKeys[k]) return true;
+    // PSN 那边已经白金（奖杯组白金杯）时，清单里同名/同记录的那款也算已白金
+    var list = psnTitlesFor(it.name, it.pid || '');
+    for(var i = 0; i < list.length; i++){
+      var id = list[i].tid || list[i].n;
+      if(id && platTids[id]) return true;
+    }
+    return false;
+  }
+
+  var platSig = '', platShown = 24, PLAT_STEP = 24;
+  function paintPlats(){
+    var wrap = $('platWrap'), rail = $('platRail');
+    if(!wrap || !rail) return;
+    var sig = (platBusy ? 'b' : '') + platShown + '#' + plats.length + '#' +
+      plats.slice(0, platShown).map(function(p){ return (p.pid || '') + ':' + p.name + ':' + p.played + ':' + (p.psnName || ''); }).join('|');
+    if(sig === platSig) return;
+    platSig = sig;
+    if(!plats.length){
+      if(platBusy){
+        wrap.hidden = false;
+        $('platCount').textContent = '读取中…';
+        rail.innerHTML = '<div class="platempty">正在读取 PSNINE 的白金记录…</div>';
+        return;
+      }
+      wrap.hidden = true;
+      rail.innerHTML = '';
+      $('platCount').textContent = '—';
+      return;
+    }
+    wrap.hidden = false;
+    var p9n = Number(((userCache || {}).user || {}).platinum) || 0;
+    var pcEl = $('platCount');
+    if(p9n && p9n !== plats.length){
+      pcEl.textContent = plats.length + ' 款 / PSNINE ' + p9n;
+      pcEl.className = 'warn';
+      pcEl.title = 'PSNINE 主页白 ' + p9n + '，本地合并后 ' + plats.length + ' 款';
+    }else{
+      pcEl.textContent = plats.length + ' 款';
+      pcEl.className = '';
+    }
+    if(platShown < PLAT_STEP) platShown = PLAT_STEP;
+    var html = '';
+    plats.slice(0, platShown).forEach(function(p, i){
+      var cover = p.cover
+        ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy" decoding="async">'
+        : '<em style="background:' + GRADS[i % GRADS.length] + '">' + esc(initial(p.name)) + '</em>';
+      var hrs = Number(p.played) || 0;
+      html += '<div class="platcard" data-pi="' + i + '" style="animation-delay:' + (i * 22) + 'ms">' +
+          '<div class="pcc">' + cover +
+            '<div class="pcb"><svg viewBox="0 0 24 24"><path d="M7.5 4h9v3.6a4.5 4.5 0 0 1-9 0V4Z"/>' +
+              '<path d="M12 12.1V16"/><path d="M8.6 20h6.8"/></svg>白</div>' +
+            (hrs > 0 ? '<div class="pct">' + fmtH(hrs) + 'h</div>' : '') +
+          '</div>' +
+          '<div class="pcn">' + esc(p.name) + '</div>' +
+        '</div>';
+    });
+    rail.innerHTML = html;
+  }
+
+  $('platRail').addEventListener('scroll', function(){
+    if(platShown >= plats.length) return;
+    if(this.scrollLeft + this.clientWidth >= this.scrollWidth - 260){
+      platShown += PLAT_STEP;
+      paintPlats();
+    }
+  }, {passive: true});
+
+  $('platRail').addEventListener('click', function(e){
+    var c = e.target.closest ? e.target.closest('.platcard') : null;
+    if(!c) return;
+    var p = plats[Number(c.getAttribute('data-pi'))];
+    if(!p) return;
+    if(p.pid){ openTrophies(p.pid, p.name); }
+    else { toast(p.name + ' 没有 psnine 奖杯页，可在「发现」里搜索'); }
+  });
+
+  function fetchPlats(force){
+    var id = (localStorage.getItem(IDKEY) || '').trim();
+    if(!id || platBusy) return;
+    platCache = platCache || loadPlatCache();
+    var fresh = !!(platCache && platCache.ts && Date.now() - platCache.ts < 43200000);
+    if(!force && fresh) return;
+    if(typeof Android === 'undefined' || !Android.platGames) return;
+    platBusy = true;
+    paintPlats();
+    var cid = 'g' + (++platSeq);
+    platCbs[cid] = true;
+    try{ Android.platGames(id, cid); }
+    catch(e){ delete platCbs[cid]; platBusy = false; paintPlats(); return; }
+    setTimeout(function(){
+      if(platCbs[cid]){ delete platCbs[cid]; platBusy = false; paintPlats(); }
+    }, 90000);
+  }
+
+  window.__onPlat = function(cid, json){
+    if(!platCbs[cid]) return;
+    delete platCbs[cid];
+    platBusy = false;
+    var d;
+    try{ d = JSON.parse(json); }catch(e){ return; }
+    if(!d.ok || !d.items){ log('!! 已白金列表失败: ' + (d && d.msg || '空数据')); return; }
+    var list = [];
+    d.items.forEach(function(it){
+      if(!it || !it.name) return;
+      list.push({
+        pid: String(it.id || ''),
+        name: it.name,
+        cover: it.cover || '',
+        plat: it.plat || '',
+        day: it.day || '',
+        prog: 100,
+        white: Math.max(1, Number(it.white) || 0),
+        played: 0,
+        diff: Number(it.diff) || 0,
+        hours: Number(it.hours) || 0,
+        src: 'psnine'
+      });
+    });
+    log('已白金列表 ok · ' + list.length + ' 款');
+    platCache = {ts: Date.now(), id: (localStorage.getItem(IDKEY) || '').trim(), items: list};
+    platShown = PLAT_STEP;
+    platSig = '';
+    savePlatCache();
+    buildPlats();
+    paintPlats();
+    render();
+    platAliasFill();
+  };
+
+  /* ---------- 一键同步：PSNINE 资料 + 已白金 + PSN 官方时长 ---------- */
+  var syncBusy = false;
+  function syncAll(){
+    if(syncBusy) return;
+    var id = (localStorage.getItem(IDKEY) || '').trim();
+    if(!id){ toast('先填写 PSN ID'); goPage('me'); return; }
+    if(typeof Android === 'undefined'){ toast('请在 App 内使用同步功能'); return; }
+    syncBusy = true;
+    var btns = [$('homeSync'), $('refreshBtn')];
+    btns.forEach(function(b){ if(b) b.classList.add('spin'); });
+    // 保留旧缓存：刷新失败也不至于白屏，成功回调会整份覆盖
+    showLoadingProfile();
+    fetchUser(true);
+    fetchPlats(true);
+    // PSN 官方：只在已连接过时静默刷新，避免突然要求填 NPSSO
+    psnCache = psnCache || loadPsn();
+    var psnOn = !!(psnCache && psnCache.on && psnCache.titles);
+    if(psnOn){ psnSync(''); }
+    var t0 = Date.now();
+    (function wait(){
+      var busy = loadingUser || platBusy || (psnOn && psnBusy);
+      if(busy && Date.now() - t0 < 60000){ setTimeout(wait, 500); return; }
+      syncBusy = false;
+      btns.forEach(function(b){ if(b) b.classList.remove('spin'); });
+      var u = (userCache && userCache.user) || {};
+      var n = plats.length;
+      var s = '已同步 · 白金 ' + n + ' 款';
+      if(u.platinum) s += (Number(u.platinum) === n ? '（与 PSNINE 一致）' : '（PSNINE ' + u.platinum + '）');
+      if(psnOn) s += ' · PSN 时长已更新';
+      toast(s);
+      render(); paintPlats();
+    })();
+  }
+  $('homeSync').addEventListener('click', syncAll);
+
+  /* ---------- render list ---------- */
+  function render(){
+    var rt0 = (window.performance && performance.now) ? performance.now() : 0;
+    buildPlats();
+    var listEl = $('list');
+    var head = $('listHead');
+    listEl.innerHTML = '';
+    if(head) listEl.appendChild(head);
+    // 已白金的不再算「待白」：它们挪到上面的「已白金」区
+    var pending = [];
+    items.forEach(function(o, i){ if(!isPlatItem(o)) pending.push(i); });
+
+    if(!items.length){
+      var e0 = document.createElement('div');
+      e0.className = 'empty';
+      e0.innerHTML = '还没有目标游戏<br>点右上角 + 添加，或去「搜索」抓取';
+      listEl.appendChild(e0);
+    }
+    // 排序：已玩的排前面 → 已获得奖杯数降序 → 已玩时长降序 → 原顺序（稳定）
+    var order = pending.slice();
+    if(homeFilter !== 'all'){
+      order = order.filter(function(i){
+        var o = items[i], sub = String(o.sub || '');
+        if(homeFilter === 'ps5') return /ps5/i.test(sub);
+        if(homeFilter === 'ps4') return /ps4/i.test(sub);
+        if(homeFilter === 'hard') return (Number(o.diff) || 0) >= 7;
+        return true;
+      });
+    }
+    order.sort(function(a, b){
+      var A = items[a], B = items[b];
+      var pa = playedOf(A), pb = playedOf(B);
+      if(!!pa !== !!pb) return pa ? -1 : 1;
+      var ta = trophyTotal(A), tb = trophyTotal(B);
+      if(ta !== tb) return tb - ta;
+      var va = pa ? pa.v : 0, vb = pb ? pb.v : 0;
+      if(va !== vb) return vb - va;
+      return a - b;
+    });
+    if(items.length && !order.length){
+      var e1 = document.createElement('div');
+      e1.className = 'empty';
+      e1.innerHTML = (homeFilter === 'all'
+        ? '清单里的游戏都已白金<br>都放在上面的「已白金」里了'
+        : '这个筛选下没有待白金游戏');
+      listEl.appendChild(e1);
+    }
+
+    order.forEach(function(oi, i){
+      var it = items[oi];
+      var m = diffMeta(it.diff);
+      var pl = playedOf(it);
+      var filled = Math.round(it.diff / 10 * 6);
+      var bars = '';
+      for(var k = 0; k < 6; k++){
+        bars += '<i style="background:' + (k < filled ? m.c : 'rgba(15,23,42,.1)') + '"></i>';
+      }
+      var cover = it.cover
+        ? (it.cover.charAt(0) === 'h'
+            ? '<img src="' + esc(it.cover) + '" alt="">'
+            : '<span style="background:' + esc(it.cover) + ';position:absolute;inset:0"></span>' + esc(initial(it.name)))
+        : esc(initial(it.name));
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.style.animationDelay = (i * 26) + 'ms';
+      row.dataset.i = oi;
+      row.innerHTML =
+        '<div class="cover" style="background:' + (it.cover && it.cover.charAt(0) === 'h' ? '#EEF1F5' : GRADS[it.grad % GRADS.length]) + '">' + cover + '</div>' +
+        '<div class="meta"><div class="name">' + esc(it.name) + '</div>' +
+          '<div class="sub">' + esc(it.sub || '未填写备注') + '</div></div>' +
+        '<div class="tm"><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.1 1.7"/></svg>' +
+          (it.hours && it.hours !== '—' ? esc(it.hours) + '<em>h</em>' : '—') + '</b>' +
+          '<b class="played' + (pl ? '' : ' na') + '">' + (pl ? '已玩 ' + fmtH(pl.v) + 'h' : '未开始') + '</b></div>' +
+        '<div class="diff"><div class="bars">' + bars + '</div>' +
+          '<div class="dlabel" style="color:' + m.c + '">' + m.t + '</div></div>' +
+        '<div class="chev">›</div>' + progHtml(it);
+      listEl.appendChild(row);
+    });
+    appendExtras(listEl);
+
+    // 统计口径：待白清单（不含已白金）+ 已白金区，一起算成「我的白金目标」
+    var nWish = items.length;
+    var nPlat = plats.length;
+    var nTotal = pending.length + nPlat;
+
+    var totalH = 0, sumD = 0, diffN = 0, hard = 0, playedH = 0, playedN = 0;
+    items.forEach(function(o){
+      if(isPlatItem(o)) return;                 // 已白金的时长不会再产生
+      var v = parseFloat(String(o.hours).replace(/[^\d.]/g, ''));
+      if(!isNaN(v)) totalH += v;
+      var dv = Number(o.diff) || 0;
+      if(dv > 0){ sumD += dv; diffN++; }
+      if(dv >= 7) hard++;
+      var p = playedOf(o);
+      if(p){ playedH += p.v; playedN++; }
+    });
+    plats.forEach(function(p){
+      var dv = Number(p.diff) || 0;
+      if(dv > 0){ sumD += dv; diffN++; }
+      // 已玩时长只累加 PS App 的真实记录；一款都匹配不上就别凑数
+      var real = Number(p.played) || 0;
+      if(real > 0){ playedH += real; playedN++; }
+      // 预计时长取 psnine 估算，没估算时用真实时长顶上（已通关）
+      var est = Number(p.hours) || 0;
+      if(est > 0) totalH += est;
+      else if(real > 0) totalH += real;
+    });
+    var avg = diffN ? sumD / diffN : 0;
+
+    var pSum = nPlat * 100, pN = nPlat;
+    items.forEach(function(o){
+      if(isPlatItem(o)) return;
+      var p = progOf(o);
+      if(!p) return;
+      pN++;
+      pSum += Number(p.prog) || 0;
+    });
+    var pct = pN ? Math.round(pSum / pN) : 0;
+
+    $('sCount').textContent = nTotal;
+    $('sHours').innerHTML = Math.round(totalH) + '<i>h</i>';
+    $('sPlayed').innerHTML = playedN ? Math.round(playedH) + '<i>h</i>' : '—';
+    $('sDiff').textContent = avg ? avg.toFixed(1) : '0';
+    $('sDone').textContent = '已白金 ' + nPlat + ' / ' + nTotal;
+    $('sPct').textContent = pct + '%';
+    $('sBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+    $('hsecCount').textContent = (document.querySelectorAll('#list .row').length) + ' 款';
+    var note = $('hsecNote'), moved = items.length - pending.length;
+    if(note){
+      if(moved > 0){
+        note.hidden = false;
+        note.textContent = '清单里有 ' + moved + ' 款已白金，已移到上方「已白金」';
+      }else{
+        note.hidden = true;
+      }
+    }
+    $('mCount').textContent = nTotal;
+    $('mHours').innerHTML = Math.round(totalH) + '<i>h</i>';
+    $('mDiff').textContent = avg ? avg.toFixed(1) : '0';
+    $('mHard').textContent = hard;
+    paintPlats();
+    updatePsnCard();
+    if(rt0 && performance.now() - rt0 > 120){
+      log('render 较慢 ' + Math.round(performance.now() - rt0) + 'ms · 清单 ' +
+          items.length + ' · 已白金 ' + plats.length);
+    }
+  }
+
+  /* ---------- swatches ---------- */
+  var swWrap = $('swatches');
+  GRADS.forEach(function(g, i){
+    var d = document.createElement('div');
+    d.className = 'sw';
+    d.style.background = g;
+    d.dataset.g = i;
+    d.addEventListener('click', function(){
+      curGrad = i;
+      markSwatch();
+      $('fCover').value = '';
+      updatePreview();
+    });
+    swWrap.appendChild(d);
+  });
+  function markSwatch(){
+    Array.prototype.forEach.call(swWrap.children, function(el, i){
+      el.classList.toggle('on', i === curGrad);
+    });
+  }
+  function updatePreview(){
+    var p = $('preview');
+    var url = $('fCover').value.trim();
+    p.style.background = url ? '#EEF1F5' : GRADS[curGrad % GRADS.length];
+    if(url) p.innerHTML = '<img src="' + esc(url) + '" alt="">';
+    else p.textContent = initial($('fName').value || 'A');
+  }
+  $('fName').addEventListener('input', function(){ if(!$('fCover').value.trim()) updatePreview(); });
+  $('fCover').addEventListener('input', updatePreview);
+
+  /* ---------- sheet ---------- */
+  function openSheet(i, preset){
+    editing = (i === undefined ? -1 : i);
+    pendingPid = '';
+    var it = (i >= 0) ? items[i] : (preset || {name:'', sub:'', hours:'', diff:6, grad:curGrad, cover:''});
+    $('sheetTitle').textContent = (i >= 0) ? '编辑目标' : '添加目标';
+    $('fName').value = it.name || '';
+    $('fSub').value = it.sub || '';
+    $('fHours').value = it.hours || '';
+    $('fPlayed').value = it.played || '';
+    pendingTid = (i >= 0 && items[i] && items[i].psnT) ? items[i].psnT : '';
+    var auto = (i >= 0) ? playedOf(items[i]) : null;
+    $('fPlayed').placeholder = auto
+      ? ('自动 ' + fmtH(auto.v) + 'h · ' + auto.src)
+      : '留空自动读取';
+    syncBindLabel();
+    $('fDiff').value = it.diff || 6;
+    $('fCover').value = it.cover || '';
+    curGrad = Number(it.grad) || 0;
+    $('delBtn').style.display = (i >= 0) ? 'block' : 'none';
+    markSwatch(); syncDiff(); updatePreview();
+    $('scrim').classList.add('on');
+    $('sheet').classList.add('on');
+  }
+  function closeSheet(){
+    $('scrim').classList.remove('on');
+    $('sheet').classList.remove('on');
+    $('actSheet').classList.remove('on');
+    $('pickSheet').classList.remove('on');
+    $('trophySheet').classList.remove('on');
+    $('psnSheet').classList.remove('on');
+    $('playSheet').classList.remove('on');
+    $('psnPickSheet').classList.remove('on');
+    $('logSheet').classList.remove('on');
+    var lb = $('logBody'); if(lb) lb.setAttribute('data-live', '0');
+    editing = -1;
+    actIndex = -1;
+  }
+  function syncDiff(){
+    var d = Number($('fDiff').value);
+    var m = diffMeta(d);
+    $('fDiffOut').textContent = d + ' · ' + m.t;
+    $('fDiffOut').style.color = m.c;
+    var p = ((d - 1) / 9 * 100).toFixed(0);
+    $('fDiff').style.background = 'linear-gradient(90deg,' + m.c + ' ' + p + '%,#DDE3EA ' + p + '%)';
+  }
+  $('fDiff').addEventListener('input', syncDiff);
+  $('addBtn').addEventListener('click', function(){ openSheet(-1); });
+  $('closeBtn').addEventListener('click', closeSheet);
+  $('scrim').addEventListener('click', closeSheet);
+
+  $('saveBtn').addEventListener('click', function(){
+    var name = $('fName').value.trim();
+    if(!name){ $('fName').focus(); toast('请填写游戏名称'); return; }
+    var wasEditing = editing >= 0;
+    var data = {
+      name: name,
+      sub: $('fSub').value.trim(),
+      hours: $('fHours').value.trim() || '—',
+      diff: Number($('fDiff').value),
+      grad: curGrad,
+      cover: $('fCover').value.trim()
+    };
+    var played = parseFloat($('fPlayed').value.replace(/[^\d.]/g, ''));
+    if(!isNaN(played) && played > 0) data.played = String(played);
+    if(pendingTid) data.psnT = pendingTid;
+    if(pendingPid) data.pid = pendingPid;
+    else if(wasEditing && items[editing] && items[editing].pid) data.pid = items[editing].pid;
+    pendingPid = '';
+
+    if(wasEditing) items[editing] = data;
+    else items.push(data);
+    persist(); render(); closeSheet();
+    toast(wasEditing ? '已保存' : '已添加');
+  });
+
+  $('delBtn').addEventListener('click', function(){
+    if(editing >= 0){
+      items.splice(editing, 1);
+      persist(); render(); closeSheet(); toast('已删除');
+    }
+  });
+
+  $('list').addEventListener('click', function(e){
+    var tr = e.target.closest('[data-tr]');
+    if(tr){
+      var pi = Number(tr.closest('.row').dataset.i);
+      if(items[pi]) openTrophies(items[pi].pid, items[pi].name);
+      return;
+    }
+    var rec = e.target.closest('[data-rec]');
+    if(rec){ addReco(Number(rec.dataset.rec)); return; }
+    var row = e.target.closest('.row');
+    if(!row) return;
+    var i = Number(row.dataset.i);
+    if(e.target.closest('.chev')){ openAct(i); return; }
+    // 点整行进「奖杯详情」：已获得/未获得、获得时间都在这里看
+    if(items[i] && items[i].pid){ openTrophies(items[i].pid, items[i].name); return; }
+    openSheet(i);
+  });
+
+  /* ---------- 行操作：攻略 / 编辑 ---------- */
+  function guideUrl(it){
+    if(it && it.pid) return 'https://www.psnine.com/psngame/' + it.pid + '/topic';
+    return 'https://www.psnine.com/psngame?title=' + encodeURIComponent((it && it.name) || '');
+  }
+  function openExternal(url){
+    if(typeof Android !== 'undefined' && Android.openUrl){
+      try{ Android.openUrl(url); return; }catch(e){}
+    }
+    window.open(url, '_blank');
+  }
+  function openAct(i){
+    var it = items[i];
+    if(!it) return;
+    actIndex = i;
+    $('actTitle').textContent = it.name;
+    $('actGuideSub').textContent = it.pid
+      ? 'psnine.com/psngame/' + it.pid + '/topic'
+      : '按游戏名在 PSNINE 搜索';
+    $('scrim').classList.add('on');
+    $('actSheet').classList.add('on');
+  }
+  $('actGuide').addEventListener('click', function(){
+    var it = items[actIndex];
+    if(!it) return;
+    openExternal(guideUrl(it));
+    closeSheet();
+  });
+  $('actEdit').addEventListener('click', function(){
+    var i = actIndex;
+    $('actSheet').classList.remove('on');
+    setTimeout(function(){ openSheet(i); }, 60);
+  });
+  $('actClose').addEventListener('click', closeSheet);
+
+  /* ---------- 从 PSN 账号导入未完成 ---------- */
+  var gSeq = 0, gCbs = {}, pickPage = 0, pickMore = false, pickBusy = false, pickAll = [];
+
+  function nativeGames(id, page){
+    return new Promise(function(resolve, reject){
+      if(typeof Android === 'undefined' || !Android.games){
+        reject(new Error('请在 App 内使用此功能'));
+        return;
+      }
+      var cid = 'g' + (++gSeq);
+      gCbs[cid] = {resolve: resolve, reject: reject};
+      try{ Android.games(id, String(page), cid); }
+      catch(e){ delete gCbs[cid]; reject(e); }
+      setTimeout(function(){
+        if(gCbs[cid]){ delete gCbs[cid]; reject(new Error('请求超时，请检查网络')); }
+      }, 34000);
+    });
+  }
+  window.__onGames = function(cid, json){
+    var cb = gCbs[cid];
+    if(!cb) return;
+    delete gCbs[cid];
+    var data;
+    try{ data = JSON.parse(json); }catch(e){ cb.reject(new Error('数据解析失败')); return; }
+    if(!data.ok){ cb.reject(new Error(data.msg || '读取失败')); return; }
+    cb.resolve(data);
+  };
+
+  function openPick(){
+    var id = (localStorage.getItem(IDKEY) || '').trim();
+    if(!id){
+      toast('请先在「我的」填写 PSN ID');
+      closeSheet();
+      goPage('me');
+      setTimeout(function(){ $('psnId').focus(); }, 340);
+      return;
+    }
+    pickPage = 0; pickMore = true; pickBusy = false; pickAll = [];
+    $('pickList').innerHTML = '<div class="loading"><span class="spin"></span>正在读取 PSNINE 游戏记录…</div>';
+    $('scrim').classList.add('on');
+    $('pickSheet').classList.add('on');
+    loadPick();
+  }
+
+  function loadPick(){
+    if(pickBusy) return;
+    pickBusy = true;
+    var id = (localStorage.getItem(IDKEY) || '').trim();
+    nativeGames(id, pickPage + 1).then(function(res){
+      pickBusy = false;
+      pickPage = res.page || (pickPage + 1);
+      pickMore = !!res.hasMore;
+      var fresh = (res.items || []).filter(function(g){ return (g.prog || 0) < 100; });
+      pickAll = pickAll.concat(fresh);
+      renderPick();
+    }).catch(function(err){
+      pickBusy = false;
+      if(!pickAll.length){
+        $('pickList').innerHTML = '<div class="empty">' + esc(err.message || '读取失败') +
+          '<br>点这里重试</div>';
+        $('pickList').querySelector('.empty').addEventListener('click', function(){ loadPick(); });
+      }else{
+        toast(err.message || '加载失败');
+      }
+    });
+  }
+
+  function renderPick(){
+    if(!pickAll.length){
+      $('pickList').innerHTML = '<div class="empty">没有未完成的游戏<br>你的游戏都白金了</div>';
+      return;
+    }
+    var html = '';
+    pickAll.forEach(function(g, i){
+      var added = items.some(function(o){ return o.pid === g.id; });
+      var bits = [];
+      if(g.plat) bits.push(g.plat);
+      if(g.pct) bits.push('完美率 ' + g.pct + '%');
+      bits.push('我的进度 ' + (g.prog || 0) + '%');
+      html += '<div class="prow">' +
+        '<div class="rcover">' + (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '') + '</div>' +
+        '<div class="pmeta"><div class="rname">' + esc(g.name) + '</div>' +
+          '<div class="psub">' + esc(bits.join(' · ')) + '</div>' +
+          '<div class="pbar"><i style="width:' + Math.max(2, g.prog || 0) + '%"></i></div>' +
+        '</div>' +
+        '<div class="padd"><div class="addmini' + (added ? ' done' : '') + '" data-pack="' + i + '">' +
+          (added ? '✓' : '+') + '</div></div>' +
+      '</div>';
+    });
+    html += pickMore
+      ? '<button class="morebtn" id="pickMoreBtn">加载更多（第 ' + (pickPage + 1) + ' 页）</button>'
+      : '<div class="note" style="text-align:center;padding:14px 0 6px">已经到底了</div>';
+    $('pickList').innerHTML = html;
+  }
+
+  $('pickList').addEventListener('click', function(e){
+    var more = e.target.closest('#pickMoreBtn');
+    if(more){
+      more.textContent = '加载中…';
+      more.disabled = true;
+      loadPick();
+      return;
+    }
+    var btn = e.target.closest('[data-pack]');
+    if(!btn || btn.classList.contains('done')) return;
+    var g = pickAll[Number(btn.dataset.pack)];
+    if(!g) return;
+    addFromPick(g, btn);
+  });
+
+  function addFromPick(g, btn){
+    items.push({
+      name: g.name,
+      sub: (g.plat ? g.plat + ' · ' : '') + (g.pct ? '白金率 ' + g.pct + '%' : 'PSNINE'),
+      hours: String(g.hours || ''),
+      diff: g.diff || 6,
+      grad: curGrad,
+      cover: g.cover || '',
+      pid: g.id
+    });
+    persist(); render();
+    btn.classList.add('done');
+    btn.textContent = '✓';
+    toast('已加入：' + g.name);
+  }
+
+  $('importBtn').addEventListener('click', openPick);
+  $('pickClose').addEventListener('click', closeSheet);
+
+  /* ---------- pages ---------- */
+  var tabs = document.querySelectorAll('.tab');
+  Array.prototype.forEach.call(tabs, function(t){
+    t.addEventListener('click', function(){
+      Array.prototype.forEach.call(tabs, function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      Array.prototype.forEach.call(document.querySelectorAll('.page'), function(p){ p.classList.remove('on'); });
+      $('page-' + t.dataset.page).classList.add('on');
+      closeSheet();
+      if(t.dataset.page === 'me' && localStorage.getItem(IDKEY) && !userCache){
+        showLoadingProfile();
+        fetchUser(false);
+      }
+    });
+  });
+  function goPage(name){
+    var t = document.querySelector('.tab[data-page="' + name + '"]');
+    if(t) t.click();
+  }
+
+  /* ---------- psnine search ---------- */
+  var cbSeq = 0, cbs = {};
+  function nativeSearch(kw){
+    return new Promise(function(resolve, reject){
+      if(typeof Android === 'undefined' || !Android.search){
+        reject(new Error('请在 App 内使用搜索功能'));
+        return;
+      }
+      var id = 'c' + (++cbSeq);
+      cbs[id] = {resolve: resolve, reject: reject};
+      try{ Android.search(kw, id); }catch(e){ delete cbs[id]; reject(e); }
+      setTimeout(function(){
+        if(cbs[id]){ delete cbs[id]; reject(new Error('请求超时，请检查网络')); }
+      }, 34000);
+    });
+  }
+  window.__onResults = function(id, json){
+    var cb = cbs[id];
+    if(!cb) return;
+    delete cbs[id];
+    try{
+      var data = JSON.parse(json);
+      if(data.ok) cb.resolve(data.items || []);
+      else cb.reject(new Error(data.msg || '抓取失败'));
+    }catch(e){ cb.reject(e); }
+  };
+
+  function renderResults(list){
+    var box = $('sres');
+    if(!list.length){
+      box.innerHTML = '<div class="empty">没有找到相关游戏<br>换个关键词试试</div>';
+      return;
+    }
+    var html = '';
+    list.forEach(function(g, i){
+      var added = addedIds[g.id] || items.some(function(o){ return o.pid === g.id; });
+      html += '<div class="res" data-i="' + i + '">' +
+        '<div class="cover" style="background:#EEF1F5">' +
+          (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : esc(initial(g.name))) + '</div>' +
+        '<div class="meta"><div class="name">' + esc(g.name) + '</div>' +
+        '<div class="tags">' +
+          (g.plat ? '<span class="tag plat">' + esc(g.plat) + '</span>' : '') +
+          (g.pct ? '<span class="tag pct">白金率 ' + esc(g.pct) + '%</span>' : '') +
+          (g.total ? '<span class="tag">' + g.total + ' 奖杯</span>' : '') +
+          (g.hours ? '<span class="tag">预计 ' + g.hours + 'h</span>' : '') +
+        '</div></div>' +
+        '<div class="addmini' + (added ? ' done' : '') + '" data-add="' + i + '">' + (added ? '✓' : '+') + '</div>' +
+      '</div>';
+    });
+    box.innerHTML = html;
+
+    box.querySelectorAll('[data-add]').forEach(function(btn){
+      btn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var g = list[Number(btn.dataset.add)];
+        if(btn.classList.contains('done')) return;
+        openSheet(-1, {
+          name: g.name,
+          sub: (g.plat ? g.plat + ' · ' : '') + (g.pct ? '白金率 ' + g.pct + '%' : 'PSNINE'),
+          hours: String(g.hours || ''),
+          diff: g.diff || 6,
+          grad: curGrad,
+          cover: g.cover || ''
+        });
+        pendingPid = g.id;
+      });
+    });
+  }
+
+  function doSearch(){
+    var kw = $('kw').value.trim();
+    if(!kw){ toast('请输入游戏名'); return; }
+    $('sres').innerHTML = '<div class="loading"><span class="spin"></span>正在从 PSNINE 抓取…</div>';
+    nativeSearch(kw).then(function(list){
+      renderResults(list);
+      if(!list.length) toast('没有匹配结果');
+    }).catch(function(err){
+      $('sres').innerHTML = '<div class="empty">' + esc(err.message || '抓取失败') +
+        '<br><span style="font-size:11px">可手动点右上角 + 添加游戏</span></div>';
+    });
+  }
+  $('goBtn').addEventListener('click', doSearch);
+  $('kw').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); doSearch(); } });
+
+  var HOT = ['艾尔登法环','只狼','宇宙机器人','战神','最终幻想','生化危机','怪物猎人','地平线'];
+  $('chips').innerHTML = HOT.map(function(k){ return '<span class="chip">' + k + '</span>'; }).join('');
+  $('chips').addEventListener('click', function(e){
+    var c = e.target.closest('.chip');
+    if(!c) return;
+    $('kw').value = c.textContent;
+    doSearch();
+  });
+
+  /* ---------- me / psnine profile ---------- */
+  var UKEY = 'ps-platinum-user-v1';
+  var userCache = null, loadingUser = false, uSeq = 0;
+  var cbUser = {};
+
+  function loadUCache(){
+    try{
+      var raw = localStorage.getItem(UKEY);
+      if(raw){ var v = JSON.parse(raw); if(v && v.id) return v; }
+    }catch(e){}
+    return null;
+  }
+  function saveUCache(o){
+    try{ localStorage.setItem(UKEY, JSON.stringify(o)); }catch(e){}
+  }
+
+  function showEmptyProfile(){
+    $('mName').textContent = '未设置 PSN ID';
+    $('importSub').textContent = '读取 PSNINE 游戏记录，一键加入未完成的';
+    $('mSub').textContent = '填写 PSN ID 后自动同步 PSNINE 资料';
+    $('mLv').hidden = true;
+    $('mTrophies').hidden = true;
+    $('mHStats').hidden = true;
+    $('recentWrap').hidden = true;
+    $('hAvatarImg').hidden = true;
+    $('hAvatarImg').removeAttribute('src');
+    $('hAvatarTxt').hidden = false;
+    $('hAvatarTxt').textContent = 'P';
+    $('refreshBtn').classList.remove('spin');
+    var hi = $('homeAvatarImg');
+    if(hi){ hi.hidden = true; hi.removeAttribute('src'); }
+    $('homeAvatarTxt').hidden = false;
+    $('homeAvatarTxt').textContent = 'MF';
+  }
+
+  function showLoadingProfile(){
+    $('mName').textContent = '正在同步…';
+    $('mSub').textContent = '读取 PSNINE 个人主页';
+    $('mLv').hidden = true;
+    $('mTrophies').hidden = true;
+    $('mHStats').hidden = true;
+    $('recentWrap').hidden = true;
+    $('hAvatarImg').hidden = true;
+    $('hAvatarTxt').hidden = false;
+    $('hAvatarTxt').textContent = '…';
+    $('refreshBtn').classList.add('spin');
+  }
+
+  /* 首页左上角头像与「我的」PSNINE 头像保持一致 */
+  function setHomeAvatar(url, name){
+    var img = $('homeAvatarImg'), txt = $('homeAvatarTxt');
+    if(!img || !txt) return;
+    if(url){
+      img.hidden = false;
+      img.onerror = function(){
+        img.hidden = true;
+        txt.hidden = false;
+        txt.textContent = initial(name || 'P');
+      };
+      img.src = url;
+      txt.hidden = true;
+    }else{
+      img.hidden = true;
+      img.removeAttribute('src');
+      txt.hidden = false;
+      txt.textContent = initial(name || 'P');
+    }
+  }
+
+  function paintUser(u, recent){
+    if(!u) return;
+    $('refreshBtn').classList.remove('spin');
+    $('mName').textContent = u.name || 'PSN 用户';
+    $('importSub').textContent = '已绑定 ' + (u.name || 'PSN') + ' · 挑选未完成的游戏';
+
+    var bits = [];
+    if(u.rank && u.rank !== '0') bits.push('排名 ' + u.rank);
+    if(u.exp) bits.push('经验 ' + u.exp + '%');
+    if(u.pit && u.pit !== '0') bits.push(u.pit + ' 个坑');
+    $('mSub').textContent = bits.length ? bits.join(' · ') : 'PSNINE 个人主页';
+
+    if(u.level){ $('mLv').hidden = false; $('mLv').textContent = u.level; }
+
+    if(u.avatar){
+      var img = $('hAvatarImg');
+      img.hidden = false;
+      img.onerror = function(){ img.hidden = true; $('hAvatarTxt').hidden = false; };
+      img.src = u.avatar;
+      $('hAvatarTxt').hidden = true;
+      setHomeAvatar(u.avatar, u.name);
+    }else{
+      $('hAvatarImg').hidden = true;
+      $('hAvatarTxt').hidden = false;
+      $('hAvatarTxt').textContent = initial(u.name || 'P');
+      setHomeAvatar('', u.name);
+    }
+
+    $('tP').textContent = u.platinum || 0;
+    $('tG').textContent = u.gold || 0;
+    $('tS').textContent = u.silver || 0;
+    $('tB').textContent = u.bronze || 0;
+    $('mTrophies').hidden = false;
+
+    $('hGames').textContent = u.games || 0;
+    $('hPerfect').textContent = u.perfect || 0;
+    $('hRate').innerHTML = (u.rate || '0') + '<i>%</i>';
+    $('hTrophies').textContent = u.trophies || 0;
+    $('mHStats').hidden = false;
+
+    var box = $('recentList');
+    if(recent && recent.length){
+      var html = '';
+      recent.slice(0, 4).forEach(function(g){
+        var sub = [];
+        if(g.plat) sub.push(g.plat);
+        if(g.pct) sub.push('完美 ' + g.pct + '%');
+        if(g.day) sub.push(g.day);
+        html += '<div class="rrow">' +
+          '<div class="rcover">' + (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '') + '</div>' +
+          '<div class="rmeta"><div class="rname">' + esc(g.name) + '</div>' +
+          '<div class="rsub">' + esc(sub.join(' · ')) + '</div></div>' +
+          '<div class="rprog"><div class="rbar"><i style="width:' + (g.prog || 0) + '%"></i></div>' +
+          '<div class="rpct">' + (g.prog || 0) + '%</div></div>' +
+        '</div>';
+      });
+      box.innerHTML = html;
+      $('recentWrap').hidden = false;
+    }else{
+      box.innerHTML = '<div class="rrow" style="color:var(--dim);font-size:11.5px">暂无公开的游玩记录</div>';
+      $('recentWrap').hidden = false;
+    }
+  }
+
+  function failUser(msg){
+    loadingUser = false;
+    $('refreshBtn').classList.remove('spin');
+    $('mName').textContent = localStorage.getItem(IDKEY) || '未设置 PSN ID';
+    $('mSub').textContent = msg || '同步失败，点右上角重试';
+  }
+
+  function fetchUser(force){
+    var id = (localStorage.getItem(IDKEY) || '').trim();
+    if(!id || loadingUser) return;
+    if(typeof Android === 'undefined' || !Android.user){
+      $('mSub').textContent = '请在 App 内使用同步功能';
+      return;
+    }
+    loadingUser = true;
+    $('refreshBtn').classList.add('spin');
+    if(!force && !(userCache && userCache.id === id)) showLoadingProfile();
+
+    var cid = 'u' + (++uSeq);
+    cbUser[cid] = true;
+    try{ Android.user(id, cid); }catch(e){ delete cbUser[cid]; loadingUser = false; failUser('调用失败'); return; }
+
+    setTimeout(function(){
+      if(cbUser[cid]){
+        delete cbUser[cid];
+        loadingUser = false;
+        failUser('请求超时，请检查网络');
+      }
+    }, 34000);
+  }
+
+  window.__onUser = function(cid, json){
+    if(!cbUser[cid]) return;
+    delete cbUser[cid];
+    loadingUser = false;
+    var data;
+    try{ data = JSON.parse(json); }catch(e){ failUser('数据解析失败'); return; }
+    if(!data.ok){ log('!! PSNINE 资料失败: ' + (data.msg || '')); failUser(data.msg || '同步失败'); return; }
+
+    var id = localStorage.getItem(IDKEY) || '';
+    userCache = {id: id, ts: Date.now(), user: data.user, recent: data.recent || []};
+    saveUCache(userCache);
+    paintUser(data.user, data.recent);
+    var uu = data.user || {};
+    log('PSNINE 资料 ok · 白' + (uu.platinum || 0) + ' 金' + (uu.gold || 0) +
+        ' 银' + (uu.silver || 0) + ' 铜' + (uu.bronze || 0) + ' · 总游戏 ' + (uu.games || 0));
+    toast('已同步 PSNINE 资料');
+  };
+
+  function renderProfile(){
+    var id = localStorage.getItem(IDKEY) || '';
+    $('psnId').value = id;
+    userCache = loadUCache();
+    if(!id){ showEmptyProfile(); return; }
+    if(userCache && userCache.id === id){
+      paintUser(userCache.user, userCache.recent);
+      if(Date.now() - userCache.ts > 600000) fetchUser(false);
+    }else{
+      showLoadingProfile();
+      fetchUser(false);
+    }
+  }
+
+  /* 打开 PSNINE 站内同步页：登录态在 WebView 里，同步完回传数据 */
+  function startP9Sync(){
+    var id = (localStorage.getItem(IDKEY) || '').trim();
+    if(!id){ toast('请先填写 PSN ID'); return; }
+    if(typeof Android !== 'undefined' && Android.syncProfile){
+      toast('正在打开 PSNINE 同步页…');
+      try{ Android.syncProfile(id); return; }catch(e){}
+    }
+    fetchUser(true);
+  }
+
+  window.__onSyncDone = function(ok){
+    loadingUser = false;
+    $('refreshBtn').classList.remove('spin');
+    if(!ok){ toast('已取消，数据未更新'); return; }
+    try{ localStorage.removeItem(UKEY); }catch(e){}
+    userCache = null;
+    progMap = null; recoData = null;
+    platCache = null;
+    try{
+      localStorage.removeItem(PROGKEY); localStorage.removeItem(RECOKEY);
+      localStorage.removeItem(PLATKEY);
+    }catch(e){}
+    pickAll = []; pickPage = 0; pickMore = true;
+    showLoadingProfile();
+    fetchUser(true);
+    fetchPlats(true);
+    toast('PSNINE 已同步，正在回传最新数据');
+  };
+
+  $('saveId').addEventListener('click', function(){
+    var v = $('psnId').value.trim().replace(/^@/, '');
+    var cur = localStorage.getItem(IDKEY) || '';
+    if(!v){
+      localStorage.removeItem(IDKEY);
+      try{ localStorage.removeItem(UKEY); localStorage.removeItem(PLATKEY); }catch(e){}
+      userCache = null; platCache = null;
+      showEmptyProfile(); render();
+      toast('已清除 PSN ID');
+      return;
+    }
+    if(v !== cur){
+      localStorage.setItem(IDKEY, v);
+      try{ localStorage.removeItem(UKEY); localStorage.removeItem(PLATKEY); }catch(e){}
+      userCache = null; platCache = null;
+      pickAll = []; pickPage = 0;
+      showLoadingProfile(); render();
+    }
+    startP9Sync();
+  });
+
+  $('refreshBtn').addEventListener('click', function(){ syncAll(); });
+
+
+  /* ---------- 我的进度（按 pid 反查账号游戏记录） ---------- */
+  var PROGKEY = 'ps-platinum-progress-v1';
+  var progMap = null, progBusy = false, progSeq = 0, progCbs = {};
+
+  function loadProgCache(){
+    try{
+      var v = JSON.parse(localStorage.getItem(PROGKEY) || 'null');
+      if(v && v.map && Date.now() - v.ts < 1800000) return v.map;
+    }catch(e){}
+    return null;
+  }
+  function saveProgCache(){
+    dataStamp++;
+    try{ localStorage.setItem(PROGKEY, JSON.stringify({ts: Date.now(), map: progMap || {}})); }catch(e){}
+  }
+
+  function progOf(it){
+    if(!it || !it.pid) return null;
+    if(!progMap) progMap = loadProgCache();
+    return progMap ? (progMap[it.pid] || null) : null;
+  }
+
+  function chip(cls, label, n){
+    return '<b class="' + cls + (n ? '' : ' z') + '">' + label + (n || 0) + '</b>';
+  }
+
+  /** 已获得的奖杯总数（白+金+银+铜）；没有进度数据时返回 -1 */
+  function trophyTotal(it){
+    var p = progOf(it);
+    if(!p) return -1;
+    return (Number(p.white) || 0) + (Number(p.gold) || 0)
+         + (Number(p.silver) || 0) + (Number(p.bronze) || 0);
+  }
+
+  function progHtml(it){
+    if(!it.pid) return '';
+    var p = progOf(it);
+    if(!p){
+      return progBusy ? '<div class="rowprog"><span class="noprog">同步我的进度…</span></div>' : '';
+    }
+    return '<div class="rowprog">' +
+      '<div class="pbar"><i style="width:' + Math.max(2, Math.min(100, p.prog || 0)) + '%"></i></div>' +
+      '<span class="ppct">' + (p.prog || 0) + '%</span>' +
+      '<span class="mine" data-tr="' + esc(it.pid) + '">' +
+        chip('p', '白', p.white) + chip('g', '金', p.gold) +
+        chip('s', '银', p.silver) + chip('b', '铜', p.bronze) +
+      '</span></div>';
+  }
+
+  function syncProgress(){
+    if(!progMap) progMap = loadProgCache();
+    var pids = [], seen = {};
+    items.forEach(function(o){
+      if(!o.pid || seen[o.pid]) return;
+      seen[o.pid] = 1;
+      if(!progMap || !progMap[o.pid]) pids.push(o.pid);
+    });
+    if(!pids.length || progBusy) return;
+    var id = (localStorage.getItem(IDKEY) || '').trim();
+    if(!id) return;
+    if(typeof Android === 'undefined' || !Android.progress){
+      if(!progMap) progMap = loadProgCache();
+      return;
+    }
+    progBusy = true;
+    var cid = 'p' + (++progSeq);
+    progCbs[cid] = true;
+    try{ Android.progress(id, pids.join(','), cid); }
+    catch(e){ delete progCbs[cid]; progBusy = false; return; }
+    setTimeout(function(){
+      if(progCbs[cid]){ delete progCbs[cid]; progBusy = false; }
+    }, 90000);
+  }
+
+  window.__onProgress = function(cid, json){
+    if(!progCbs[cid]) return;
+    delete progCbs[cid];
+    progBusy = false;
+    var data;
+    try{ data = JSON.parse(json); }catch(e){ return; }
+    if(!data.ok || !data.map) return;
+    progMap = progMap || {};
+    for(var k in data.map){ if(data.map.hasOwnProperty(k)) progMap[k] = data.map[k]; }
+    saveProgCache();
+    render();
+  };
+
+  /* ---------- PSN 官方已玩时长 ---------- */
+  var PSNKEY = 'ps-platinum-psn-v1';
+  var psnCache = null, psnIdx = null, npcIdx = null, psnSeq = 0, psnCbs = {},
+      titlesForCache = {}, looseIdx = null,
+      psnBusy = false, aliasCbs = {}, aliasCache = null;
+  var ALIASKEY = 'ps-platinum-alias-v1';
+
+  /* ---------- psnine 英文别名（pid → 英文名 + NPWR） ---------- */
+  function loadAlias(){
+    if(aliasCache) return aliasCache;
+    try{ aliasCache = JSON.parse(localStorage.getItem(ALIASKEY) || '{}'); }
+    catch(e){ aliasCache = {}; }
+    return aliasCache;
+  }
+  function aliasOf(pid){
+    if(!pid) return null;
+    var a = loadAlias()[String(pid)];
+    if(!a || !a.ts) return null;
+    var ttl = a.en ? 604800000 : 86400000;
+    return (Date.now() - a.ts > ttl) ? null : a;
+  }
+  function saveAlias(map){
+    if(!map) return;
+    dataStamp++;
+    var all = loadAlias();
+    for(var k in map){
+      if(!map.hasOwnProperty(k)) continue;
+      all[k] = {en: map[k].en || '', npwr: map[k].npwr || '', ts: Date.now()};
+    }
+    try{ localStorage.setItem(ALIASKEY, JSON.stringify(all)); }catch(e){}
+  }
+  var pendingTid = '', psnLastDbg = '', psnPickData = [];
+
+  function loadPsn(){
+    try{
+      var v = JSON.parse(localStorage.getItem(PSNKEY) || 'null');
+      if(v && v.titles) return v;
+    }catch(e){}
+    return null;
+  }
+  function savePsn(){
+    try{ localStorage.setItem(PSNKEY, JSON.stringify(psnCache)); }catch(e){}
+  }
+  function psnFresh(){
+    return !!(psnCache && psnCache.on && psnCache.titles
+              && Date.now() - (psnCache.ts || 0) < 21600000);
+  }
+
+  var EDITION = /重制版|复刻版|决定版|完全版|豪华版|终极版|年度版|导演剪辑版|高清版|remastered|remake|deluxe|ultimate|definitive|complete edition|goty/gi;
+
+  /** 名称归一：去商标符、版本后缀、标点、空格，用于中英混排的模糊匹配 */
+  function nmKey(s){
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[®™©]/g, '')
+      .replace(EDITION, '')
+      .replace(/[\s\u3000]+/g, '')
+      .replace(/[《》「」『』【】()（）\[\]{}<>:：;；·・.\-—_~"'!！?？,，。、\/\\|+]/g, '');
+  }
+
+  /* ---------- 简繁对照：只为多出一个比对写法，不影响原 key ---------- */
+  var S2T_SRC =
+    '枭梟|为為|与與|万萬|个個|丰豐|临臨|举舉|乌烏|乔喬|习習|乡鄉|书書|买買|乱亂|争爭|亏虧|云雲|产產|亲親|价價|众眾|伙夥|伞傘|侥僥|倾傾|兴興|养養|兽獸|写寫|农農|凉涼|刘劉|则則|厕廁|垦墾|够夠|幂冪|岳嶽|惩懲|惫憊|愤憤|慑懾|扑撲|抚撫|抛拋|抢搶|拣揀|拦攔|拧擰|拨撥|捡撿|捣搗|搀攙|撵攆|擞擻|盐鹽|为為|';
+  S2T_SRC +=
+    '战戰|剑劍|侠俠|盗盜|猎獵|车車|马馬|龙龍|凤鳳|岛島|国國|团團|队隊|军軍|华華|语語|说說|记記|传傳|纪紀|录錄|罗羅|兰蘭|萨薩|尔爾|达達|维維|亚亞|欧歐|联聯|义義|无無|双雙|对對|决決|击擊|斗鬥|术術|铁鐵|钢鋼|银銀|铜銅|钱錢|贝貝|页頁|风風|飞飛|鸟鳥|鱼魚|师師|医醫|乐樂|园園|门門|关關|开開|问問|间間|闻聞|阳陽|阴陰|陆陸|随隨|险險|隐隱|难難|变變|边邊|过過|还還|进進|远遠|连連|迟遲|适適|选選|逊遜|郑鄭|释釋|劳勞|胜勝|区區|协協|单單|卖賣|卫衛|历歷|厉厲|压壓|厌厭|厅廳|县縣|参參|叙敘|叶葉|号號|听聽|启啟|员員|围圍|图圖|圆圓|场場|坏壞|垒壘|墙牆|声聲|处處|备備|复復|亿億|仅僅|从從|仪儀|们們|优優|会會|伟偉|伤傷|伦倫|伪偽|体體|余餘|侦偵|侧側|侨僑|俩倆|债債|偿償|储儲|儿兒|内內|冈岡|册冊|冯馮|冲衝|况況|冻凍|净淨|减減|几幾|凭憑|凯凱|刚剛|创創|删刪|别別|剂劑|划劃|剧劇|劝勸|办辦|务務|动動|劲勁|势勢|勋勳|卢盧|卧臥|却卻|厂廠|厨廚|发發|叠疊|叹嘆|后後|吓嚇|吕呂|吗嗎|吨噸|吴吳|呐吶|呕嘔|呛嗆|呜嗚|咏詠|响響|哑啞|哗嘩|唤喚|啸嘯|喷噴|嘱囑|嚣囂|圣聖|壮壯|壳殼|壶壺|头頭|夹夾|夺奪|奖獎|妆妝|妇婦|妈媽|娱娛|孙孫|学學|宁寧|宝寶|实實|宠寵|审審|宪憲|宫宮|宽寬|宾賓|寻尋|导導|将將|尘塵|尽盡|层層|属屬|岁歲|岗崗|峡峽|币幣|帅帥|帐帳|带帶|帮幫|广廣|庆慶|库庫|应應|废廢|异異|弃棄|张張|弥彌|弯彎|弹彈|强強|归歸|当當|彻徹|径徑|忆憶|忧憂|怀懷|态態|怜憐|总總|恋戀|恶惡|恼惱|悦悅|悬懸|惊驚|惧懼|惨慘|愿願|懒懶|戏戲|户戶|执執|扩擴|扫掃|扬揚|扰擾|护護|报報|担擔|拟擬|拥擁|择擇|挂掛|挡擋|挤擠|挥揮|损損|换換|据據|掷擲|揽攬|搁擱|搂摟|搅攪|携攜|摄攝|摆擺|摇搖|摊攤|撑撐|敌敵|数數|斋齋|断斷|旧舊|时時|显顯|晋晉|晒曬|晓曉|晕暈|暂暫|杀殺|杂雜|权權|条條|来來|杨楊|杰傑|极極|构構|枪槍|枫楓|柜櫃|标標|栏欄|树樹|样樣|梦夢|检檢|楼樓|欢歡|歼殲|残殘|殴毆|毁毀|毕畢|毙斃|气氣|汉漢|汤湯|沟溝|没沒|沥瀝|沦淪|沧滄|泪淚|泞濘|泽澤|洁潔|洒灑|浅淺|浆漿|浇澆|浊濁|测測|济濟|浏瀏|浑渾|浓濃|涂塗|涨漲|涩澀|渊淵|渍漬|渐漸|渔漁|渗滲|温溫|湾灣|湿濕|溃潰|溅濺|滚滾|滞滯|满滿|滤濾|滥濫|滨濱|滩灘|潜潛|澜瀾|濒瀕|灭滅|灯燈|灵靈|灾災|灿燦|炉爐|点點|炼煉|烁爍|烂爛|烛燭|烟煙|烦煩|烧燒|烫燙|热熱|焕煥|爱愛|爷爺|牵牽|状狀|犹猶|狈狽|狮獅|独獨|狭狹|狱獄|猪豬|猫貓|献獻|玛瑪|玮瑋|环環|现現|玺璽|珑瓏|琼瓊|瑶瑤|电電|画畫|畅暢|疗療|疮瘡|疯瘋|痒癢|瘫癱|瘾癮|癫癲|皱皺|盏盞|盐鹽|监監|盖蓋|盘盤|着著|睁睜|矫矯|矿礦|码碼|砖磚|砚硯|砺礪|砾礫|础礎|硕碩|确確|碍礙|礼禮|祷禱|祸禍|禄祿|禅禪|离離|秃禿|种種|积積|称稱|秽穢|稳穩|穷窮|窃竊|窍竅|窑窯|窜竄|窝窩|窥窺|竖豎|竞競|笃篤|笋筍|笔筆|笼籠|筑築|筛篩|筹籌|签簽|简簡|箩籮|箫簫|篓簍|篮籃|篱籬|类類|粪糞|粮糧|紧緊|纠糾|红紅|纤纖|约約|级級|纬緯|纯純|纱紗|纲綱|纳納|纵縱|纷紛|纸紙|纹紋|纺紡|纽紐|线線|练練|组組|绅紳|细細|织織|终終|绊絆|绍紹|绎繹|经經|绑綁|绒絨|结結|绕繞|绘繪|给給|绚絢|络絡|绝絕|绞絞|统統|绢絹|绣繡|绥綏|继繼|绩績|绪緒|绫綾|续續|绮綺|绯緋|绰綽|绳繩|绵綿|绷繃|绸綢|综綜|绽綻|绿綠|缀綴|缅緬|缆纜|缉緝|缎緞|缓緩|缔締|缕縷|编編|缘緣|缚縛|缝縫|缠纏|缤繽|缨纓|缩縮|缪繆|缭繚|缮繕|缰韁|缴繳|罂罌|网網|罚罰|罢罷|羁羈|翘翹|耸聳|耻恥|聂聶|聋聾|职職|聪聰|肃肅|肠腸|肤膚|肾腎|肿腫|胀脹|胁脅|胆膽|胧朧|胶膠|脉脈|脏臟|脐臍|脑腦|脓膿|脚腳|脱脫|脸臉|腊臘|腻膩|腾騰|舆輿|舰艦|舱艙|艰艱|艳艷|艺藝|节節|芜蕪|芦蘆|苇葦|苍蒼|苏蘇|苹蘋|茧繭|荐薦|荚莢|荞蕎|荡蕩|荣榮|荤葷|荧熒|荫蔭|药藥|莱萊|莲蓮|获獲|莹瑩|莺鶯|萝蘿|萤螢|营營|萧蕭|葱蔥|蒋蔣|蓝藍|蓟薊|蔷薔|虏虜|虑慮|虚虛|虫蟲|虽雖|虾蝦|蚀蝕|蚁蟻|蚂螞|蚕蠶|蛊蠱|蛮蠻|蛰蟄|蜕蛻|蜗蝸|蝇蠅|蝉蟬|蝎蠍|蝼螻|衔銜|补補|衬襯|袄襖|袜襪|袭襲|装裝|裤褲|见見|观觀|规規|览覽|觉覺|觊覬|觎覦|觐覲|触觸|誉譽|计計|订訂|认認|讥譏|讨討|让讓|讪訕|讫訖|训訓|议議|讯訊|讲講|讳諱|讴謳|讶訝|讷訥|许許|讹訛|论論|讼訟|讽諷|设設|访訪|诀訣|证證|评評|诅詛|识識|诈詐|诉訴|诊診|诋詆|词詞|译譯|试試|诗詩|诘詰|诚誠|诛誅|话話|诞誕|诟詬|诠詮|诡詭|询詢|诣詣|该該|详詳|诧詫|诫誡|诬誣|误誤|诱誘|诲誨|诵誦|请請|诸諸|诺諾|读讀|诽誹|课課|谁誰|调調|谅諒|谈談|谊誼|谋謀|谍諜|谎謊|谐諧|谓謂|谕諭|谚諺|谛諦|谜謎|谢謝|谣謠|谤謗|谦謙|谨謹|谬謬|谭譚|谱譜|谴譴|谷穀|贞貞|负負|贡貢|财財|责責|贤賢|败敗|账賬|货貨|质質|贩販|贪貪|贫貧|贬貶|购購|贮貯|贯貫|贰貳|贱賤|贴貼|贵貴|贷貸|贸貿|费費|贺賀|贻貽|贼賊|贾賈|贿賄|赁賃|赂賂|赃贓|资資|赋賦|赌賭|赎贖|赏賞|赐賜|赔賠|赖賴|赘贅|赚賺|赛賽|赞贊|赠贈|赡贍|赢贏|赣贛|赵趙|赶趕|趋趨|跃躍|践踐|跷蹺|跻躋|踊踴|踪蹤|蹑躡|蹒蹣|躯軀|轧軋|轨軌|轩軒|转轉|轮輪|软軟|轰轟|轴軸|轶軼|轻輕|载載|轿轎|较較|辅輔|辆輛|辈輩|辉輝|辍輟|辐輻|辑輯|输輸|辖轄|辗輾|辘轆|辙轍|辞辭|辩辯|辫辮|辽遼|迁遷|迈邁|运運|这這|违違|递遞|逻邏|遗遺|遥遙|邓鄧|邮郵|邹鄒|邻鄰|郁鬱|郸鄲|酝醞|酱醬|酿釀|里裡|鉴鑒|针針|钉釘|钓釣|钗釵|钙鈣|钝鈍|钞鈔|钟鐘|钠鈉|钥鑰|钦欽|钧鈞|钨鎢|钩鉤|钮鈕|钳鉗|钻鑽|钾鉀|铃鈴|铅鉛|铐銬|铝鋁|铭銘|铮錚|铲鏟|铸鑄|铺鋪|链鏈|销銷|锁鎖|锄鋤|锅鍋|锋鋒|锌鋅|锐銳|错錯|锚錨|锡錫|锣鑼|锤錘|锥錐|锦錦|锭錠|键鍵|锯鋸|锰錳|锹鍬|锻鍛|镀鍍|镁鎂|镂鏤|镇鎮|镊鑷|镍鎳|镐鎬|镑鎊|镜鏡|镣鐐|镭鐳|镰鐮|镶鑲|长長|闪閃|闭閉|闯闖|闰閏|闲閒|闷悶|闸閘|闹鬧|闺閨|闽閩|阀閥|阁閣|阅閱|阉閹|阎閻|阐闡|阑闌|阔闊|阙闕|阵陣|阶階|际際|陈陳|陕陝|陨隕|雏雛|雾霧|静靜|韩韓|韵韻|顶頂|项項|顺順|须須|顽頑|顾顧|顿頓|颁頒|颂頌|预預|颅顱|领領|颇頗|颈頸|颊頰|颌頜|频頻|颓頹|颖穎|颗顆|题題|颜顏|额額|颠顛|颤顫|颧顴|飓颶|飘飄|饥飢|饭飯|饮飲|饰飾|饱飽|饲飼|饵餌|饶饒|饺餃|饼餅|饿餓|馆館|馈饋|馒饅|驭馭|驮馱|驯馴|驰馳|驱驅|驳駁|驴驢|驶駛|驹駒|驻駐|驼駝|驾駕|驿驛|骁驍|骂罵|骄驕|骆駱|骇駭|骈駢|骊驪|骋騁|验驗|骏駿|骐騏|骑騎|骗騙|骚騷|骡騾|骤驟|骥驥|髅髏|髌髕|鬓鬢|鲁魯|鲍鮑|鲜鮮|鲨鯊|鲫鯽|鲸鯨|鳄鱷|鳖鱉|鳗鰻|鳞鱗|鸠鳩|鸡雞|鸣鳴|鸥鷗|鸦鴉|鸭鴨|鸯鴦|鸳鴛|鸽鴿|鸿鴻|鹅鵝|鹊鵲|鹏鵬|鹑鶉|鹕鶘|鹤鶴|鹦鸚|鹰鷹|麦麥|黄黃|齐齊|齿齒|龄齡|龟龜';
+  var S2T_MAP = null, T2S_MAP = null;
+  function s2tInit(){
+    if(S2T_MAP) return;
+    S2T_MAP = {}; T2S_MAP = {};
+    var ps = S2T_SRC.split('|');
+    for(var i = 0; i < ps.length; i++){
+      var p = ps[i];
+      if(p.length !== 2) continue;
+      var a = p.charAt(0), b = p.charAt(1);
+      if(!S2T_MAP[a]) S2T_MAP[a] = b;
+      if(!T2S_MAP[b]) T2S_MAP[b] = a;
+    }
+  }
+  function cvStr(s, map){
+    s = String(s == null ? '' : s);
+    var o = '', changed = false;
+    for(var i = 0; i < s.length; i++){
+      var c = s.charAt(i), r = map[c];
+      if(r && r !== c){ o += r; changed = true; } else { o += c; }
+    }
+    return changed ? o : '';
+  }
+  function toTrad(s){ s2tInit(); return cvStr(s, S2T_MAP); }
+  function toSimp(s){ s2tInit(); return cvStr(s, T2S_MAP); }
+
+  /** 一个名称的全部比对写法：原样 / 转繁 / 转简（同一 key 只留一份） */
+  function keysOf(s){
+    var out = [], k = nmKey(s);
+    if(k) out.push(k);
+    var t = nmKey(toTrad(s));
+    if(t && out.indexOf(t) < 0) out.push(t);
+    var p = nmKey(toSimp(s));
+    if(p && out.indexOf(p) < 0) out.push(p);
+    return out;
+  }
+
+  var STOPW = {'the':1,'a':1,'an':1,'of':1,'and':1,'or':1,'to':1,'in':1,'on':1,'for':1,
+    'edition':1,'remastered':1,'remaster':1,'remake':1,'definitive':1,'deluxe':1,
+    'ultimate':1,'complete':1,'goty':1,'game':1,'hd':1,'ps5':1,'ps4':1,'vr':1};
+
+  function enWords(s){
+    var t = String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ');
+    var out = [], seen = {};
+    for(var i = 0; i < t.length; i++){
+      var w = t[i];
+      if(!w || w.length < 2 || STOPW[w] || seen[w]) continue;
+      seen[w] = 1; out.push(w);
+    }
+    return out;
+  }
+
+  function lcsLen(a, b){
+    var n = a.length, m = b.length;
+    if(!n || !m) return 0;
+    var prev = new Array(m + 1), cur = new Array(m + 1), i, j;
+    for(j = 0; j <= m; j++) prev[j] = 0;
+    for(i = 1; i <= n; i++){
+      cur[0] = 0;
+      for(j = 1; j <= m; j++){
+        cur[j] = (a.charAt(i - 1) === b.charAt(j - 1))
+          ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+      }
+      for(j = 0; j <= m; j++) prev[j] = cur[j];
+    }
+    return prev[m];
+  }
+
+  /** 最长公共子串长度（连续相同的那一段，用来判断「主干」是否一样） */
+  function lcSubLen(a, b){
+    var n = a.length, m = b.length;
+    if(!n || !m) return 0;
+    var prev = new Array(m + 1), cur = new Array(m + 1), best = 0, i, j;
+    for(j = 0; j <= m; j++) prev[j] = 0;
+    for(i = 1; i <= n; i++){
+      cur[0] = 0;
+      for(j = 1; j <= m; j++){
+        if(a.charAt(i - 1) === b.charAt(j - 1)){
+          cur[j] = prev[j - 1] + 1;
+          if(cur[j] > best) best = cur[j];
+        }else{
+          cur[j] = 0;
+        }
+      }
+      for(j = 0; j <= m; j++) prev[j] = cur[j];
+    }
+    return best;
+  }
+
+  /** 中文按字、英文按词，给出 0~1 的相似度（先把两边归到简体，简繁差异不算差异） */
+  function simScore(a, b){
+    var ka = nmKey(a), kb = nmKey(b);
+    if(!ka || !kb) return 0;
+    if(ka === kb) return 1;
+    var sa = nmKey(toSimp(a)) || ka;
+    var sb = nmKey(toSimp(b)) || kb;
+    if(sa === sb) return 0.99;
+    var cjk = /[\u4e00-\u9fa5]/.test(sa) || /[\u4e00-\u9fa5]/.test(sb);
+    if(cjk){
+      if(Math.abs(sa.length - sb.length) > 6) return 0;
+      // 主干相同、只是副标题写法不同（「消逝的光芒2 坚守人性」↔「消逝的光芒2 人與仁之戰」）
+      var lim = Math.min(sa.length, sb.length), lcp = 0;
+      while(lcp < lim && sa.charAt(lcp) === sb.charAt(lcp)) lcp++;
+      if(lcp >= 6 && lcp / lim >= 0.6) return 0.86;
+      // 中间某段主干一致（「最后生还者 第二幕」↔「最後生還者 二部曲 重製版」）
+      var sub = lcSubLen(sa, sb);
+      if(sub >= 5 && sub / lim >= 0.4) return 0.8;
+      return lcsLen(sa, sb) / Math.max(sa.length, sb.length);
+    }
+    var wa = enWords(a), wb = enWords(b), u = {}, inter = 0, union = 0, i;
+    for(i = 0; i < wa.length; i++){ if(!u[wa[i]]){ u[wa[i]] = 1; union++; } }
+    for(i = 0; i < wb.length; i++){
+      if(u[wb[i]] === 1){ u[wb[i]] = 2; inter++; }
+      else if(!u[wb[i]]){ u[wb[i]] = 3; union++; }
+    }
+    return union ? inter / union : 0;
+  }
+
+  /**
+   * 名称都对不上时的宽松兜底：给每个 PSN 记录打分，取最像且明显领先的一条。
+   * 只在分数足够高、且第二名差距明显时才采用，避免把两款同名系列搞混。
+   */
+  function looseIdxBuild(){
+    var titles = (psnCache && psnCache.titles) || [];
+    var idx = {}, i;
+    for(i = 0; i < titles.length; i++){
+      var t = titles[i];
+      if(!t) continue;
+      t.__i = i;
+      var nm = nmKey(toSimp(t.n + ' ' + (t.ln || '')));
+      var seenB = {};
+      for(var p = 0; p + 1 < nm.length; p++){
+        var b = nm.substr(p, 2);
+        if(seenB[b]) continue;
+        seenB[b] = 1;
+        (idx[b] || (idx[b] = [])).push(t);
+      }
+    }
+    looseIdx = idx;
+    return idx;
+  }
+
+  /** 先用二字片段倒排缩候选，再算相似度：几千条记录也不会卡住 */
+  function looseCandidates(names, titles){
+    if(titles.length <= 120) return titles;
+    var idx = looseIdx || looseIdxBuild();
+    var score = {}, i, b, list;
+    for(var n = 0; n < names.length; n++){
+      var nm = nmKey(toSimp(names[n] || ''));
+      var seenB = {};
+      for(var p = 0; p + 1 < nm.length; p++){
+        b = nm.substr(p, 2);
+        if(seenB[b]) continue;
+        seenB[b] = 1;
+        list = idx[b];
+        if(!list) continue;
+        for(i = 0; i < list.length; i++) score[list[i].__i] = (score[list[i].__i] || 0) + 1;
+      }
+    }
+    var keys = [];
+    for(var k in score){ if(score.hasOwnProperty(k)) keys.push(k); }
+    if(!keys.length) return titles.slice(0, 120);
+    keys.sort(function(a, b2){ return score[b2] - score[a]; });
+    var out = [];
+    for(i = 0; i < keys.length && out.length < 150; i++) out.push(titles[Number(keys[i])]);
+    return out;
+  }
+
+  function looseFindOne(names, used){
+    var titles = (psnCache && psnCache.titles) || [];
+    if(!titles.length) return null;
+    var best = null, bestS = 0, secondS = 0;
+    var cand = looseCandidates(names, titles);
+    cand.forEach(function(t){
+      if(!t || !(Number(t.min) > 0)) return;
+      var id = t.tid || t.n;
+      if(!id || (used && used[id])) return;
+      var s = 0;
+      for(var i = 0; i < names.length; i++){
+        var nm = names[i];
+        if(!nm) continue;
+        var v = Math.max(simScore(nm, t.n), t.ln ? simScore(nm, t.ln) : 0);
+        if(v > s) s = v;
+        if(s >= 0.99) break;
+      }
+      if(s > bestS){ secondS = bestS; bestS = s; best = t; }
+      else if(s > secondS){ secondS = s; }
+    });
+    if(!best) return null;
+    var gap = bestS - secondS;
+    if(bestS >= 0.82) return best;
+    if(bestS >= 0.7 && gap >= 0.15) return best;
+    return null;
+  }
+
+  function imgKey(u){
+    if(!u) return '';
+    var t = String(u).split('?')[0].toLowerCase();
+    var i = t.lastIndexOf('/');
+    return i >= 0 ? t.slice(i + 1).replace(/\.(png|jpe?g|webp|gif)$/, '') : t;
+  }
+
+  /** 奖杯组表：NPWR → {n:官方名, p:进度}，用于把 psnine 的 pid 连到 PSN 记录上 */
+  function npcOf(k){
+    var arr = (psnCache && psnCache.npc) || [];
+    if(!arr.length) return null;
+    if(!npcIdx){
+      npcIdx = {};
+      arr.forEach(function(o){ if(o && o.k) npcIdx[o.k] = o; });
+    }
+    return npcIdx[k] || null;
+  }
+
+  function psnIndex(){
+    if(psnIdx) return psnIdx;
+    var idx = {name: {}, nameArr: {}, npwr: {}, npwrArr: {}, tid: {}, img: {}};
+    ((psnCache && psnCache.titles) || []).forEach(function(t){
+      var nk = keysOf(t.n), lk = keysOf(t.ln), kmap = {};
+      nk.concat(lk).forEach(function(k){ if(k) kmap[k] = 1; });
+      t.__k = kmap;   // 预计算一份，避免每次匹配都重跑简繁/归一化
+      nk.concat(lk).forEach(function(k){
+        if(!k) return;
+        if(!idx.name[k]) idx.name[k] = t;
+        (idx.nameArr[k] || (idx.nameArr[k] = [])).push(t);
+      });
+      if(t.npwr){
+        if(!idx.npwr[t.npwr]) idx.npwr[t.npwr] = t;
+        (idx.npwrArr[t.npwr] || (idx.npwrArr[t.npwr] = [])).push(t);
+      }
+      var m = /NPWR\d+/.exec(t.img || '');
+      if(m){
+        if(!idx.npwr[m[0]]) idx.npwr[m[0]] = t;
+        (idx.npwrArr[m[0]] || (idx.npwrArr[m[0]] = [])).push(t);
+      }
+      if(t.tid) idx.tid[t.tid] = t;
+      var ik = imgKey(t.img);
+      if(ik && !idx.img[ik]) idx.img[ik] = t;
+    });
+    psnIdx = idx;
+    return idx;
+  }
+
+  /** 名称模糊查找：精确（含简繁变体）→ 去掉副标题 → 双向包含 */
+  function nameFind(idx, name){
+    var a = nmKey(name);
+    if(!a) return null;
+    var ks = keysOf(name);
+    for(var i = 0; i < ks.length; i++){ if(idx.name[ks[i]]) return idx.name[ks[i]]; }
+    var base = nmKey(String(name).split(/[:：]/)[0]);
+    if(base && base !== a){
+      var bs = keysOf(String(name).split(/[:：]/)[0]);
+      for(var j = 0; j < bs.length; j++){ if(idx.name[bs[j]]) return idx.name[bs[j]]; }
+    }
+    if(a.length >= 3){
+      for(var k in idx.name){
+        if(!idx.name.hasOwnProperty(k) || k.length < 3) continue;
+        if(Math.abs(k.length - a.length) > 6) continue;
+        if(k.indexOf(a) >= 0 || a.indexOf(k) >= 0) return idx.name[k];
+      }
+    }
+    return null;
+  }
+
+  function psnFind(it){
+    if(!psnCache || !psnCache.titles || !psnCache.titles.length) return null;
+    var idx = psnIndex();
+
+    // 1. 手动绑定
+    if(it.psnT && idx.tid[it.psnT]) return idx.tid[it.psnT];
+
+    // 2. psnine 的 pid 就是 NPWR 数字：pid → NPWR → 时长
+    if(it.pid){
+      var kk = 'NPWR' + ('00000' + String(it.pid)).slice(-5);
+      if(idx.npwr[kk]) return idx.npwr[kk];
+
+      // 3. pid → NPWR → 奖杯组官方名 → gamelist 名称
+      var g = npcOf(kk);
+      if(g && g.n){
+        var byNpc = nameFind(idx, g.n);
+        if(byNpc) return byNpc;
+      }
+
+      // 4. pid → psnine 游戏页的英文原名（中文译名与 PSN 英文名对不上的主力方案）
+      var al = aliasOf(it.pid);
+      if(al){
+        if(al.npwr && idx.npwr[al.npwr]) return idx.npwr[al.npwr];
+        if(al.en){
+          var byEn = nameFind(idx, al.en);
+          if(byEn) return byEn;
+        }
+      }
+    }
+
+    // 5. 封面图文件名
+    if(it.cover && it.cover.indexOf('http') === 0){
+      var ck = imgKey(it.cover);
+      if(ck && idx.img[ck]) return idx.img[ck];
+    }
+
+    // 6. 清单里的中文名 ↔ PSN 本地化名
+    return nameFind(idx, it.name);
+  }
+
+  /**
+   * 找出这款游戏在 PS App gamelist 里的全部记录（同一游戏 PS4/PS5 两条都算）。
+   * 匹配顺序：NPWR 直配 > psnine 英文名/NPWR > 奖杯组官方名 > 名称归一 > 模糊匹配。
+   */
+  function psnTitlesFor(name, pid, npwr){
+    var ck = (name || '') + '|' + (pid || '') + '|' + (npwr || '');
+    if(titlesForCache[ck] !== undefined) return titlesForCache[ck];
+    var r = psnTitlesForRaw(name, pid, npwr);
+    var cnt = 0;
+    for(var q in titlesForCache){ if(titlesForCache.hasOwnProperty(q)) cnt++; }
+    if(cnt > 1200) titlesForCache = {};
+    titlesForCache[ck] = r;
+    return r;
+  }
+
+  function psnTitlesForRaw(name, pid, npwr){
+    var titles = (psnCache && psnCache.titles) || [];
+    if(!titles.length) return [];
+    var npwrs = {}, keys = {}, out = [], seen = {};
+    var kAdd = function(s){
+      var ks = keysOf(s);
+      for(var i = 0; i < ks.length; i++) keys[ks[i]] = 1;
+    };
+    var nAdd = function(s){ if(s) npwrs[s] = 1; };
+    kAdd(name);
+    if(npwr) nAdd(npwr);
+    if(pid){
+      var kk = 'NPWR' + ('00000' + String(pid)).slice(-5);
+      nAdd(kk);
+      var al = aliasOf(pid);
+      if(al){ nAdd(al.npwr); kAdd(al.en); }
+      var g = npcOf(kk);
+      if(g){ kAdd(g.n); nAdd(g.k); }
+    }
+
+    // 先用哈希表直取：命中就不必扫全表（几千条记录时差一个数量级）
+    var gidx = psnIndex(), kk2;
+    var put = function(t){
+      if(!t) return;
+      var id = t.tid || t.n;
+      if(!id || seen[id]) return;
+      seen[id] = 1;
+      out.push(t);
+    };
+    for(kk2 in npwrs){
+      var arrN = gidx.npwrArr[kk2];
+      if(arrN) for(var ni = 0; ni < arrN.length; ni++) put(arrN[ni]);
+    }
+    for(kk2 in keys){
+      var arrK = gidx.nameArr[kk2];
+      if(arrK) for(var ki = 0; ki < arrK.length; ki++) put(arrK[ki]);
+    }
+    if(out.length) return out;
+    titles.forEach(function(t){
+      if(!t) return;
+      var hit = false;
+      if(t.npwr && npwrs[t.npwr]) hit = true;
+      if(!hit && t.img){
+        var m = /NPWR\d+/.exec(t.img);
+        if(m && npwrs[m[0]]) hit = true;
+      }
+      if(!hit){
+        if(t.__k){
+          for(var kk in t.__k){ if(keys[kk]){ hit = true; break; } }
+        }else{
+          var as = keysOf(t.n), bs = keysOf(t.ln), i;
+          for(i = 0; i < as.length; i++){ if(keys[as[i]]){ hit = true; break; } }
+          if(!hit) for(i = 0; i < bs.length; i++){ if(keys[bs[i]]){ hit = true; break; } }
+        }
+      }
+      if(!hit) return;
+      var id = t.tid || t.n;
+      if(!id || seen[id]) return;
+      seen[id] = 1;
+      out.push(t);
+    });
+    if(out.length) return out;
+    // 精确名 / NPWR 都没命中时，退回原有的模糊匹配链路（去副标题、双向包含）
+    var one = psnFind({pid: pid || '', name: name || ''});
+    return one ? [one] : [];
+  }
+
+  /** 已玩时长只认 PS App 的真实记录（gamelist 的 playDuration），不做任何估算 */
+  function psnMinutes(name, pid, npwr){
+    var list = psnTitlesFor(name, pid, npwr), sum = 0;
+    list.forEach(function(t){ sum += Number(t.min) || 0; });
+    return sum;
+  }
+
+  /** 已玩时长：手动填写 > PSN 官方记录（PS App 真实时长累加） */
+  function playedOf(it){
+    if(!it) return null;
+    var man = parseFloat(String(it.played || '').replace(/[^\d.]/g, ''));
+    if(it.played && !isNaN(man) && man > 0) return {v: man, src: '手动'};
+    var m = psnMinutes(it.name, it.pid);
+    if(m > 0) return {v: m / 60, src: it.psnT ? 'PSN 绑定' : 'PSN'};
+    return null;
+  }
+
+  function fmtH(v){
+    if(!(v > 0)) return '—';
+    if(v < 1) return '&lt;1';
+    if(v >= 100) return String(Math.round(v));
+    return String(Math.round(v * 10) / 10).replace(/\.0$/, '');
+  }
+
+  function ago(ts){
+    if(!ts) return '未同步';
+    var d = Date.now() - ts;
+    if(d < 60000) return '刚刚同步';
+    if(d < 3600000) return Math.round(d / 60000) + ' 分钟前';
+    if(d < 86400000) return Math.round(d / 3600000) + ' 小时前';
+    return Math.round(d / 86400000) + ' 天前';
+  }
+
+  function updatePsnCard(){
+    var badge = $('psnBadge'), desc = $('psnDesc');
+    if(!badge || !desc) return;
+    var has = !!(psnCache && psnCache.titles && psnCache.titles.length);
+    var matched = 0;
+    if(has) items.forEach(function(o){ if(playedOf(o)) matched++; });
+    if(psnCache && psnCache.on){
+      badge.className = 'pv';
+      badge.textContent = has ? '已连接' : '同步中';
+      desc.textContent = has
+        ? (psnCache.titles.length + ' 个游戏 · 匹配 ' + matched + '/' + items.length + ' · ' + ago(psnCache.ts))
+        : '已保存 NPSSO，正在读取…';
+    }else{
+      badge.className = 'pv off';
+      badge.textContent = '未连接';
+      desc.textContent = '未连接，点此填写 NPSSO';
+    }
+  }
+
+  function psnStat(kind, text, dbg){
+    var box = $('psnStatus'), main = $('psnStatMain');
+    var d = $('psnStatDbg'), cp = $('psnCopyDbg');
+    if(!box) return;
+    box.hidden = false;
+    main.className = 'psline' + (kind === 'err' ? ' err'
+      : kind === 'ok' ? ' ok' : kind === 'warn' ? ' warn' : '');
+    main.textContent = text;
+    if(kind !== 'ok' && kind !== 'warn'){
+      var ml = $('psnMatchList');
+      if(ml){ ml.hidden = true; ml.innerHTML = ''; }
+    }
+    if(dbg){
+      psnLastDbg = dbg;
+      d.textContent = dbg;
+      d.hidden = false;
+      cp.hidden = false;
+    }else{
+      d.hidden = true;
+      cp.hidden = true;
+    }
+    // 状态框在弹窗里位置靠上，但如果键盘收起/内容多，仍可能滚出视野
+    try{ box.scrollIntoView({block: 'nearest'}); }catch(e){}
+  }
+
+  function psnBusyUi(on){
+    var b = $('psnSync');
+    if(!b) return;
+    b.disabled = !!on;
+    b.textContent = on ? '读取中…' : '读取时长';
+    b.style.opacity = on ? '.6' : '';
+  }
+
+  function psnSync(npsso){
+    if(psnBusy){ toast('正在读取，请稍候'); return; }
+    if(typeof Android === 'undefined' || !Android.psn){
+      psnStat('err', '当前不在 App 内，无法调用 PSN 接口');
+      return;
+    }
+    psnBusy = true;
+    psnBusyUi(true);
+    psnStat('run', '正在连接 PSN…');
+    var cid = 's' + (++psnSeq);
+    psnCbs[cid] = true;
+    try{ Android.psn(npsso || '', cid); }
+    catch(e){
+      delete psnCbs[cid]; psnBusy = false; psnBusyUi(false);
+      psnStat('err', '调用失败：' + (e && e.message ? e.message : '未知错误'));
+      return;
+    }
+    setTimeout(function(){
+      if(psnCbs[cid]){
+        delete psnCbs[cid]; psnBusy = false; psnBusyUi(false);
+        psnStat('err', '读取超时（70 秒无响应），请检查网络后重试');
+      }
+    }, 70000);
+  }
+
+  /** 统一渲染匹配结果；allowFill=true 时对未匹配项自动去 psnine 补英文名 */
+  function psnSummary(count, dbg, allowFill){
+    var miss = [];
+    items.forEach(function(o){ if(!playedOf(o)) miss.push(o); });
+    var hitN = items.length - miss.length;
+    var platMiss = [];
+    plats.forEach(function(p){ if(!(Number(p.played) > 0)) platMiss.push(p); });
+    var platHit = plats.length - platMiss.length;
+    if(aliasDbg) dbg = (dbg || '') + aliasDbg;
+
+    if(items.length && hitN === 0){
+      psnStat('warn', '已读取 ' + (count || 0) + ' 个游戏，但清单里 0/' +
+        items.length + ' 个对上名字', dbg);
+    }else if(miss.length){
+      psnStat('warn', '已读取 ' + (count || 0) + ' 个游戏 · 匹配 ' +
+        hitN + '/' + items.length + '，还有 ' + miss.length + ' 个没对上', dbg);
+    }else{
+      psnStat('ok', '已读取 ' + (count || 0) + ' 个游戏 · 匹配 ' +
+        hitN + '/' + items.length, dbg);
+    }
+
+    var ml = $('psnMatchList');
+    if(ml){
+      var html = '';
+      if(miss.length){
+        html += '<b>未匹配 ' + miss.length + ' 个：</b>' +
+          miss.slice(0, 8).map(function(o){ return esc(o.name); }).join('、') +
+          (miss.length > 8 ? ' 等' : '') +
+          '<br>可点「查看 PSN 游戏列表」对照名称，或在游戏的编辑弹窗里用「PSN 匹配」手动绑定。';
+      }else if(items.length){
+        html += '待白金清单全部匹配成功。';
+      }
+      if(plats.length){
+        if(platMiss.length){
+          html += (html ? '<br>' : '') + '<b>已白金 ' + platHit + '/' + plats.length + ' 款对上时长，'
+            + platMiss.length + ' 款 PS App 无记录或名字没对上：</b>'
+            + platMiss.slice(0, 6).map(function(p){ return esc(p.name); }).join('、')
+            + (platMiss.length > 6 ? ' 等' : '');
+        }else{
+          html += (html ? '<br>' : '') + '已白金 ' + plats.length + ' 款的时长全部对上。';
+        }
+      }
+      if(html){ ml.innerHTML = html; ml.hidden = false; }
+    }
+    if(psnCache && psnCache.titles) $('psnListBtn').hidden = !psnCache.titles.length;
+
+    if(allowFill && (miss.length || platMiss.length)){
+      aliasFill(miss, count, dbg);
+      platAliasFill();
+    }
+    return miss;
+  }
+
+  /**
+   * psnine 英文名/NPWR 批量抓取（每批 12 个，串行排队）。
+   * 没有这两个信息，中文译名永远连不到 PS App 的英文记录上，已玩时长就是 0。
+   */
+  var aliasQ = [], aliasBusy = false, aliasDone = null, aliasDbg = '';
+  function aliasFetch(pids, done){
+    if(typeof Android === 'undefined' || !Android.psnineAlias){
+      if(done) done(false);
+      return false;
+    }
+    var need = [];
+    (pids || []).forEach(function(p){
+      p = String(p || '');
+      if(p && !aliasOf(p) && need.indexOf(p) < 0) need.push(p);
+    });
+    if(!need.length){ if(done) done(false); return false; }
+    need.forEach(function(p){ if(aliasQ.indexOf(p) < 0) aliasQ.push(p); });
+    if(done) aliasDone = done;
+    aliasStep();
+    return true;
+  }
+  function aliasStep(){
+    if(aliasBusy) return;
+    var batch = aliasQ.splice(0, 12);
+    if(!batch.length){
+      var d = aliasDone; aliasDone = null;
+      if(d) d(true);
+      return;
+    }
+    aliasBusy = true;
+    var cid = 'a' + (++psnSeq);
+    aliasCbs[cid] = true;
+    try{ Android.psnineAlias(batch.join(','), cid); }
+    catch(e){ delete aliasCbs[cid]; aliasBusy = false; aliasStep(); return; }
+    setTimeout(function(){
+      if(aliasCbs[cid]){ delete aliasCbs[cid]; aliasBusy = false; aliasStep(); }
+    }, 45000);
+  }
+
+  /** 未匹配的清单项去 psnine 补英文原名，回来后自动重算一次 */
+  function aliasFill(miss, count, dbg){
+    var need = [];
+    miss.forEach(function(it){
+      if(it.pid && !aliasOf(it.pid) && need.indexOf(String(it.pid)) < 0){
+        need.push(String(it.pid));
+      }
+    });
+    if(!need.length) return;
+    if(aliasFetch(need, function(){ psnSummary(count, dbg, false); })){
+      psnStat('run', '正在按 psnine 英文名补齐 ' + need.length + ' 个未匹配游戏…', dbg);
+    }
+  }
+
+  /** 已白金条目同样要补英文名/NPWR，否则它们的真实时长永远匹配不上 */
+  var platAliasTried = {};
+  function platAliasFill(){
+    if(typeof Android === 'undefined' || !Android.psnineAlias) return;
+    var need = [];
+    plats.forEach(function(p){
+      var pid = String(p.pid || '');
+      if(!pid || aliasOf(pid) || platAliasTried[pid]) return;
+      if(need.indexOf(pid) < 0) need.push(pid);
+    });
+    if(!need.length) return;
+    need.forEach(function(p){ platAliasTried[p] = 1; });
+    aliasFetch(need, function(){ render(); });
+  }
+
+  window.__onAlias = function(cid, json){
+    if(!aliasCbs[cid]) return;
+    delete aliasCbs[cid];
+    aliasBusy = false;
+    var data = null;
+    try{ data = JSON.parse(json); }catch(e){}
+    if(data && data.map) saveAlias(data.map);
+    if(aliasQ.length){ aliasStep(); }
+    else {
+      var d = aliasDone; aliasDone = null;
+      render();
+      if(d) d(true);
+    }
+    var extra = data && data.dbg ? (' | alias:' + data.dbg) : '';
+    if(extra) aliasDbg = extra;
+  };
+
+  window.__onPsn = function(cid, json){
+    if(!psnCbs[cid]) return;
+    delete psnCbs[cid];
+    psnBusy = false;
+    psnBusyUi(false);
+    var data;
+    try{ data = JSON.parse(json); }catch(e){ psnStat('err', '返回数据解析失败'); return; }
+    if(!data.ok){
+      log('!! PSN 时长失败: ' + (data.msg || '') + ' · ' + String(data.dbg || '').slice(0, 80));
+      psnStat('err', data.msg || '读取失败', data.dbg);
+      if(data.needNpsso){
+        $('psnBadge').className = 'pv off';
+        $('psnBadge').textContent = '未连接';
+      }
+      return;
+    }
+    psnCache = {on: 1, ts: data.at || Date.now(), titles: data.titles || [],
+                npc: data.npc || [], dbg: data.dbg || ''};
+    psnIdx = null; npcIdx = null; titlesForCache = {}; looseIdx = null;
+    savePsn();
+    render();
+    log('PSN 时长 ok · ' + (data.count || 0) + ' 条记录 · 奖杯组 ' + (data.npc || []).length +
+        ' · ' + String(data.dbg || '').slice(0, 80));
+    psnSummary(data.count || 0, data.dbg || '', true);
+    toast('已读取 ' + (data.count || 0) + ' 个游戏');
+  };
+
+  /** 已玩时长明细：逐款看 PS App 有没有记录，方便核对哪一款没算上 */
+  function openPlaySheet(){
+    var rows = [];
+    items.forEach(function(o){
+      if(isPlatItem(o)) return;
+      var p = playedOf(o);
+      rows.push({name: o.name, h: p ? p.v : 0, plat: false, psn: '', bkey: ''});
+    });
+    plats.forEach(function(p){
+      var psn = '';
+      if(p.psnName && nmKey(p.psnName) !== nmKey(p.name)) psn = p.psnName;
+      rows.push({name: p.name, h: Number(p.played) || 0, plat: true, psn: psn,
+        bkey: p.bkey || '', bound: !!p.bound});
+    });
+    rows.sort(function(a, b){ return (b.h - a.h) || (a.name < b.name ? -1 : 1); });
+    var sum = 0, hit = 0, missPlat = 0;
+    rows.forEach(function(r){
+      if(r.h > 0){ sum += r.h; hit++; }
+      else if(r.plat) missPlat++;
+    });
+
+    var html = '<div class="cpsum">';
+    if(!psnCache || !psnCache.titles || !psnCache.titles.length){
+      html += '还没读到 PS App 的游玩记录。先去「我的 → 已玩时长」填 NPSSO 读取一次，'
+        + '再回来这里核对每款游戏算进去多少。';
+    }else{
+      html += 'PS App 共 ' + psnCache.titles.length + ' 条记录，目标游戏 ' + rows.length +
+        ' 款里对上 <b>' + hit + '</b> 款，合计 <b>' + Math.round(sum) + ' h</b>。';
+      if(hit < rows.length){
+        html += '<br>显示「无记录」的已白金游戏，可以点右侧「绑定」手动指到 PS App 里的对应记录，'
+          + '名字是英文、繁体都不影响。';
+      }
+    }
+    html += '</div>';
+
+    rows.forEach(function(r){
+      html += '<div class="cprow' + (r.h > 0 ? '' : ' miss') + '">' +
+        '<span class="pn">' + esc(r.name) +
+          (r.psn ? '<em>PSN：' + esc(r.psn) + '</em>' : '') + '</span>' +
+        (r.plat ? '<span class="pt">' + (r.bound ? '已绑定' : '已白金') + '</span>' : '') +
+        '<b>' + (r.h > 0 ? fmtH(r.h) + 'h' : '无记录') + '</b>' +
+        (r.plat && r.bkey
+          ? '<span class="cpbind" data-b="' + esc(r.bkey) + '" data-n="' + esc(r.name) + '">绑定</span>'
+          : '') +
+        '</div>';
+    });
+    $('playBody').innerHTML = html;
+    $('scrim').classList.add('on');
+    $('playSheet').classList.add('on');
+  }
+  $('playClose').addEventListener('click', closeSheet);
+  $('sPlayedCell').addEventListener('click', openPlaySheet);
+  $('logBtn').addEventListener('click', openLogSheet);
+  $('logClose').addEventListener('click', closeSheet);
+  $('logCopy').addEventListener('click', copyLog);
+  $('logExport').addEventListener('click', exportLog);
+  $('logClear').addEventListener('click', function(){
+    logBuf = []; logFlush();
+    $('logBody').textContent = '日志已清空';
+  });
+
+  /* 已白金条目：手动指到 PS App 里的某条记录 */
+  var bindTarget = null;
+  $('playBody').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.cpbind') : null;
+    if(!b) return;
+    if(!psnCache || !psnCache.titles || !psnCache.titles.length){ toast('先读取一次 PSN 时长'); return; }
+    var key = b.getAttribute('data-b'), nm = b.getAttribute('data-n') || '';
+    bindTarget = {key: key, name: nm};
+    pickReadOnly = false;
+    $('psnPickTitle').textContent = '绑定：' + nm;
+    $('psnPickKw').value = '';
+    renderPsnPick('');
+    $('scrim').classList.add('on');
+    $('psnPickSheet').classList.add('on');
+  });
+
+  function openPsn(){
+    $('fNpsso').value = '';
+    $('fNpsso').placeholder = (psnCache && psnCache.on) ? '已保存，留空则用现有凭据刷新' : '64 位字符串';
+    if(psnCache && psnCache.titles && psnCache.titles.length){
+      psnSummary(psnCache.titles.length, psnCache.dbg || '', false);
+    }
+    $('scrim').classList.add('on');
+    $('psnSheet').classList.add('on');
+  }
+  $('psnRow').addEventListener('click', openPsn);
+  $('psnClose').addEventListener('click', closeSheet);
+  $('psnOpen').addEventListener('click', function(){
+    openExternal('https://ca.account.sony.com/api/v1/ssocookie');
+  });
+  $('psnCopyDbg').addEventListener('click', function(){
+    if(!psnLastDbg){ toast('还没有诊断信息'); return; }
+    if(typeof Android !== 'undefined' && Android.copy){ try{ Android.copy(psnLastDbg); }catch(e){} }
+    toast('诊断信息已复制');
+  });
+  $('psnSync').addEventListener('click', function(){
+    var v = $('fNpsso').value.trim();
+    if(!v && !(psnCache && psnCache.on)){ toast('请先粘贴 NPSSO'); $('fNpsso').focus(); return; }
+    psnSync(v);
+  });
+  $('psnForget').addEventListener('click', function(){
+    psnCache = null; psnIdx = null; npcIdx = null; titlesForCache = {}; looseIdx = null; titlesForCache = {}; looseIdx = null;
+    try{ localStorage.removeItem(PSNKEY); }catch(e){}
+    if(typeof Android !== 'undefined' && Android.psnForget){
+      try{ Android.psnForget(); }catch(e){}
+    }
+    $('psnStatus').hidden = true;
+    $('psnMatchList').hidden = true;
+    $('psnListBtn').hidden = true;
+    render(); closeSheet(); toast('已断开 PSN');
+  });
+
+  /* ---------- 手动绑定 PSN 游戏 ---------- */
+  var pickReadOnly = false;
+
+  function syncBindLabel(){
+    var el = $('psnBind');
+    if(!el) return;
+    if(!pendingTid){ el.textContent = 'PSN 匹配'; return; }
+    var t = psnIndex().tid[pendingTid];
+    el.textContent = t ? ('已绑定 ' + fmtH(t.min / 60) + 'h') : '已绑定';
+  }
+
+  function openPsnPick(){
+    if(!psnCache || !psnCache.titles || !psnCache.titles.length){
+      toast('先在「我的 → 已玩时长」读取一次');
+      closeSheet();
+      setTimeout(openPsn, 120);
+      return;
+    }
+    pickReadOnly = false;
+    bindTarget = null;
+    $('psnPickTitle').textContent = '匹配 PSN 游戏';
+    $('psnPickKw').value = '';
+    renderPsnPick('');
+    $('scrim').classList.add('on');
+    $('psnPickSheet').classList.add('on');
+  }
+
+  /** 只读浏览：从「我的 → 已玩时长」进入，用来对照 PSN 里到底叫什么 */
+  function openPsnList(){
+    if(!psnCache || !psnCache.titles || !psnCache.titles.length){
+      toast('先读取一次 PSN 时长'); return;
+    }
+    pickReadOnly = true;
+    bindTarget = null;
+    $('psnPickTitle').textContent = 'PSN 游戏 ' + psnCache.titles.length + ' 个';
+    $('psnPickKw').value = '';
+    renderPsnPick('');
+    $('scrim').classList.add('on');
+    $('psnPickSheet').classList.add('on');
+  }
+
+  function renderPsnPick(kw){
+    var cur = pickReadOnly ? null : (bindTarget || items[editing]);
+    var raw = cur ? String(cur.name || '') : '';
+    var target = nmKey(raw);
+    var list = psnCache.titles.slice();
+    list.forEach(function(t){
+      var sc = 0;
+      if(raw){
+        sc = Math.max(simScore(raw, t.n), t.ln ? simScore(raw, t.ln) : 0);
+        if(!sc && target){
+          var all = nmKey((t.ln || '') + (t.n || ''));
+          if(all.indexOf(target) >= 0) sc = 0.6;
+        }
+      }
+      t._sc = sc;
+      t._hit = sc >= 0.6 ? 1 : 0;
+    });
+    list.sort(function(a, b){
+      if(a._hit !== b._hit) return b._hit - a._hit;
+      if(a._sc !== b._sc) return b._sc - a._sc;
+      return b.min - a.min;
+    });
+    var k = nmKey(kw);
+    if(k){
+      list = list.filter(function(t){
+        return nmKey((t.n || '') + (t.ln || '') + (t.npwr || '')).indexOf(k) >= 0;
+      });
+    }
+    psnPickData = list.slice(0, 80);
+    var html = psnPickData.map(function(t, i){
+      var sel = (pendingTid && pendingTid === t.tid) ? ' sel' : '';
+      var main = t.ln || t.n || t.tid;
+      var bits = [];
+      if(t.n && t.n !== main) bits.push(t.n);
+      if(t.npwr) bits.push(t.npwr);
+      else if(t.tid && t.tid !== main) bits.push(t.tid);
+      return '<div class="pkrow' + sel + '" data-pk="' + i + '">' +
+        '<div class="pki"><div class="pkn">' + esc(main) + '</div>' +
+        '<div class="pks">' + esc(bits.join(' · ')) + '</div></div>' +
+        '<div class="pkh">' + fmtH(t.min / 60) + '<em>h</em></div></div>';
+    }).join('');
+    $('psnPickList').innerHTML = html ||
+      '<div class="empty">没找到对应的 PSN 记录<br>换个关键词试试</div>';
+  }
+
+  $('psnPickKw').addEventListener('input', function(){ renderPsnPick(this.value); });
+  $('psnPickClose').addEventListener('click', function(){
+    bindTarget = null;
+    $('psnPickSheet').classList.remove('on');
+    $('scrim').classList.toggle('on',
+      $('sheet').classList.contains('on') || $('playSheet').classList.contains('on'));
+  });
+  $('psnPickList').addEventListener('click', function(e){
+    var row = e.target.closest('[data-pk]');
+    if(!row) return;
+    var t = psnPickData[Number(row.dataset.pk)];
+    if(!t) return;
+    if(pickReadOnly){
+      toast((t.ln || t.n) + ' · ' + fmtH(t.min / 60) + 'h');
+      return;
+    }
+    if(bindTarget){
+      var bk = bindTarget.key, bn = bindTarget.name;
+      bindTarget = null;
+      saveBind(bk, t.tid);
+      $('psnPickSheet').classList.remove('on');
+      $('scrim').classList.remove('on');
+      $('playSheet').classList.remove('on');
+      render();
+      openPlaySheet();
+      toast(bn + ' 已绑定 · ' + fmtH(t.min / 60) + 'h');
+      return;
+    }
+    pendingTid = t.tid;
+    syncBindLabel();
+    var auto = t.min / 60;
+    // 手填值优先级高于绑定，绑定后清空避免"绑了没变"
+    $('fPlayed').value = '';
+    $('fPlayed').placeholder = '自动 ' + fmtH(auto) + 'h · PSN 绑定';
+    $('psnPickSheet').classList.remove('on');
+    $('scrim').classList.toggle('on', $('sheet').classList.contains('on'));
+    toast('已绑定：' + (t.ln || t.n));
+  });
+  $('psnBind').addEventListener('click', openPsnPick);
+  $('psnListBtn').addEventListener('click', openPsnList);
+
+  /* ---------- 单游戏奖杯详情 ---------- */
+  var TRKEY = 'ps-platinum-trophy-v2';
+  var trSeq = 0, trCbs = {}, trOpen = '', trData = null, trFilter = 'all';
+
+  function trLoad(pid){
+    try{
+      var all = JSON.parse(localStorage.getItem(TRKEY) || '{}');
+      var v = all[pid];
+      if(v && Date.now() - v.ts < 86400000) return v.data;
+    }catch(e){}
+    return null;
+  }
+  function trSave(pid, data){
+    try{
+      var all = JSON.parse(localStorage.getItem(TRKEY) || '{}');
+      all[pid] = {ts: Date.now(), data: data};
+      var ks = Object.keys(all);
+      if(ks.length > 10){ for(var i = 0; i < ks.length - 10; i++) delete all[ks[i]]; }
+      localStorage.setItem(TRKEY, JSON.stringify(all));
+    }catch(e){}
+  }
+
+  function openTrophies(pid, name){
+    if(!pid){ toast('这条是手动添加的，没有奖杯数据'); return; }
+    trOpen = pid;
+    trData = null;
+    trFilter = 'all';
+    $('trTitle').textContent = name || '奖杯列表';
+    $('trSum').textContent = '读取中…';
+    $('trList').innerHTML = '<div class="loading"><span class="spin"></span>正在读取奖杯列表…</div>';
+    $('scrim').classList.add('on');
+    $('trophySheet').classList.add('on');
+
+    var cached = trLoad(pid);
+    if(cached){ paintTrophies(cached); return; }
+    if(typeof Android === 'undefined' || !Android.trophies){
+      $('trSum').textContent = '';
+      $('trList').innerHTML = '<div class="trend">请在 App 内查看奖杯</div>';
+      return;
+    }
+    var cid = 't' + (++trSeq);
+    trCbs[cid] = pid;
+    var psnId = (localStorage.getItem(IDKEY) || '').trim();
+    try{ Android.trophies(pid, psnId, cid); }
+    catch(e){ delete trCbs[cid]; $('trSum').textContent = '读取失败'; }
+    setTimeout(function(){
+      if(trCbs[cid]){ delete trCbs[cid]; $('trSum').textContent = '读取超时，请重试'; }
+    }, 34000);
+  }
+
+  window.__onTrophies = function(cid, json){
+    var pid = trCbs[cid];
+    if(!pid) return;
+    delete trCbs[cid];
+    var data;
+    try{ data = JSON.parse(json); }catch(e){ return; }
+    if(!data.ok){
+      if(cid && trOpen === pid){
+        $('trSum').textContent = '';
+        $('trList').innerHTML = '<div class="trend">' + esc(data.msg || '读取失败') + '</div>';
+      }
+      return;
+    }
+    trSave(pid, data);
+    if(trOpen === pid) paintTrophies(data);
+  };
+
+  function paintTrophies(data){
+    trData = data;
+    var c = data.counts || {};
+    var items = (data.items || []).slice();
+    var total = Number(c.t) || items.length;
+    var got = Number(data.got);
+    if(isNaN(got)) got = items.filter(function(t){ return t.e; }).length;
+    $('trSum').innerHTML =
+      '<b style="color:#4C6076">白' + (c.p || 0) + '</b>' +
+      '<b style="color:#B4861F">金' + (c.g || 0) + '</b>' +
+      '<b style="color:#7C8794">银' + (c.s || 0) + '</b>' +
+      '<b style="color:#A9703F">铜' + (c.b || 0) + '</b>' +
+      '<span class="trgot">已获得 ' + got + ' / ' + total + '</span>';
+
+    // 已获得按时间倒序在前，未获得的排在后面
+    items.sort(function(a, b){
+      var ea = a.e ? 1 : 0, eb = b.e ? 1 : 0;
+      if(ea !== eb) return eb - ea;
+      if(ea && eb) return String(b.et || '').localeCompare(String(a.et || ''));
+      return 0;
+    });
+
+    var chips = '<div class="trchips">' +
+      chipHtml('all', '全部 ' + total) +
+      chipHtml('got', '已获得 ' + got) +
+      chipHtml('miss', '未获得 ' + Math.max(0, total - got)) + '</div>';
+
+    var ch = {platinum: '白', gold: '金', silver: '银', bronze: '铜'};
+    var html = '';
+    items.forEach(function(t){
+      if(trFilter === 'got' && !t.e) return;
+      if(trFilter === 'miss' && t.e) return;
+      var when = '';
+      if(t.e){
+        when = t.et
+          ? '<div class="trwhen">' + esc(String(t.et).slice(0, 10)) + '</div>' +
+            '<div class="trtime">' + esc(String(t.et).slice(11) || '') + '</div>'
+          : '<div class="trwhen">已获得</div>';
+      }else{
+        when = '<div class="trmiss">未获得</div>';
+      }
+      html += '<div class="trrow' + (t.e ? ' got' : ' dim') + '" data-tid="' + esc(t.id) + '">' +
+        '<div class="trdot ' + esc(t.ty) + '">' + (ch[t.ty] || '铜') + '</div>' +
+        '<div class="trmain"><div class="trn">' + esc(t.n) +
+          (t.pct ? '<span class="trr">' + esc(t.pct) + '%</span>' : '') + '</div>' +
+          '<div class="trd">' + esc(t.d || '') + '</div></div>' +
+        '<div class="trmeta">' + when + '</div>' +
+      '</div>';
+    });
+    if(!html){
+      html = '<div class="trend">' + (trFilter === 'got' ? '还没有获得任何奖杯' : '这里没有奖杯') + '</div>';
+    }else{
+      html += '<div class="trend">点任意奖杯查看 PSNINE 攻略</div>';
+    }
+    $('trList').innerHTML = chips + html;
+  }
+  function chipHtml(k, label){
+    return '<span class="trchip' + (trFilter === k ? ' on' : '') + '" data-f="' + k + '">' + label + '</span>';
+  }
+
+  $('trList').addEventListener('click', function(e){
+    var ch = e.target.closest('.trchip');
+    if(ch){ trFilter = ch.dataset.f || 'all'; if(trData) paintTrophies(trData); return; }
+  });
+
+  $('trList').addEventListener('click', function(e){
+    var row = e.target.closest('[data-tid]');
+    if(!row) return;
+    openExternal('https://www.psnine.com/trophy/' + row.dataset.tid);
+  });
+  $('trClose').addEventListener('click', closeSheet);
+
+  /* ---------- 同类推荐 ---------- */
+  var RECOKEY = 'ps-platinum-reco-v1';
+  var recoData = null, recoBusy = false;
+
+  function seriesKey(n){
+    var s = String(n || '').replace(/[（(【\[][^)）】\]]*[)）】\]]/g, ' ').replace(/[™®]/g, ' ');
+    s = s.split(/[:：]/)[0];
+    s = s.split(/[\s·]+/)[0];
+    return s.trim();
+  }
+
+  function recoSig(){
+    return items.filter(function(o){ return o.pid; })
+                .map(function(o){ return o.pid; }).sort().join(',');
+  }
+
+  function loadRecoCache(){
+    try{
+      var v = JSON.parse(localStorage.getItem(RECOKEY) || 'null');
+      if(v && v.sig === recoSig() && Date.now() - v.ts < 21600000) return v.items;
+    }catch(e){}
+    return null;
+  }
+  function saveRecoCache(){
+    try{ localStorage.setItem(RECOKEY, JSON.stringify({sig: recoSig(), ts: Date.now(), items: recoData || []})); }catch(e){}
+  }
+
+  function buildRecos(){
+    if(recoBusy) return;
+    var seeds = items.filter(function(o){ return o.pid; }).slice(0, 4);
+    if(!seeds.length) return;
+    if(typeof Android === 'undefined' || !Android.search) return;
+    recoBusy = true;
+
+    var have = {};
+    items.forEach(function(o){ if(o.pid) have[o.pid] = 1; });
+    var pool = {}, order = [];
+    var chain = Promise.resolve();
+
+    seeds.forEach(function(seed){
+      chain = chain.then(function(){
+        var kw = seriesKey(seed.name);
+        if(!kw || kw.length < 2) return null;
+        return nativeSearch(kw).then(function(res){
+          var arr = (res && res.items) || res || [];
+          arr.forEach(function(g){
+            if(!g.id || have[g.id]) return;
+            var score = 0, why = [];
+            if(g.name && g.name.indexOf(kw) >= 0){ score += 6; why.push('同系列'); }
+            var dd = Math.abs((g.diff || 0) - (seed.diff || 0));
+            if(dd <= 1){ score += 3; why.push('难度相近'); }
+            else if(dd <= 2){ score += 1; }
+            var h1 = Number(g.hours) || 0, h2 = Number(seed.hours) || 0;
+            if(h1 && h2 && Math.abs(h1 - h2) <= h2 * 0.35){ score += 2; why.push('时长相近'); }
+            if(score <= 0) return;
+            var prev = pool[g.id];
+            if(prev){ if(score > prev.score){ prev.score = score; prev.why = why; } return; }
+            pool[g.id] = {g: g, score: score, why: why, from: seed.name};
+            order.push(g.id);
+          });
+        }).catch(function(){ return null; });
+      });
+    });
+
+    chain.then(function(){
+      recoData = order.map(function(k){ return pool[k]; })
+                      .sort(function(a, b){ return b.score - a.score; })
+                      .slice(0, 10);
+      recoBusy = false;
+      saveRecoCache();
+      appendExtras($('list'));
+
+    });
+  }
+
+  function whyText(list){
+    if(!list || !list.length) return '相近';
+    for(var i = 0; i < list.length; i++){ if(list[i] === '同系列') return '同系列'; }
+    return list[0];
+  }
+
+  function recoBlock(){
+    if(!items.length) return '';
+    var data = recoData || loadRecoCache();
+    if(!data){
+      return '<div class="rechead"><b>同类推荐</b><span>正在分析…</span></div>';
+    }
+    if(!data.length) return '';
+    var html = '<div class="rechead"><b>同类推荐</b><span>按系列与难度挑的</span></div>' +
+               '<div class="recrow">';
+    data.forEach(function(r, i){
+      var g = r.g;
+      var cover = g.cover
+        ? '<div style="width:116px;height:64px;border-radius:9px;background:#EEF1F5 url(' + esc(g.cover) + ') center/cover no-repeat"></div>'
+        : '<div class="ph" style="background:' + GRADS[i % GRADS.length] + '">' + esc(initial(g.name)) + '</div>';
+      html += '<div class="rec" data-rec="' + i + '">' + cover +
+        '<div class="rn">' + esc(g.name) + '</div>' +
+        '<div class="rm"><span>' + esc(g.pct || '—') + '%</span>' +
+          '<i>' + esc(diffMeta(g.diff || 6).t) + '</i>' +
+          '<span>预计 ' + (g.hours || '—') + 'h</span></div>' +
+        '<div class="why">' + esc(whyText(r.why)) + '</div>' +
+        '<div class="add">+</div>' +
+      '</div>';
+    });
+    return html + '</div>';
+  }
+
+  function appendExtras(listEl){
+    var old = listEl.querySelector('.extra');
+    if(old) old.parentNode.removeChild(old);
+    var html = recoBlock();
+    if(!html) return;
+    var box = document.createElement('div');
+    box.className = 'extra';
+    box.innerHTML = html;
+    listEl.appendChild(box);
+  }
+
+  function addReco(i){
+    var data = recoData || loadRecoCache();
+    var r = data && data[i];
+    if(!r) return;
+    if(items.some(function(o){ return o.pid === r.g.id; })){ toast('已经在清单里了'); return; }
+    items.push({
+      name: r.g.name,
+      sub: (r.g.plat ? r.g.plat + ' · ' : '') + (r.g.pct ? '白金率 ' + r.g.pct + '%' : 'PSNINE'),
+      hours: String(r.g.hours || ''),
+      diff: r.g.diff || 6,
+      grad: curGrad,
+      cover: r.g.cover || '',
+      pid: r.g.id
+    });
+    persist(); render(); syncProgress();
+    toast('已加入：' + r.g.name);
+  }
+
+  /* ---------- back ---------- */
+  window.__onBack = function(){
+    if($('sheet').classList.contains('on') || $('actSheet').classList.contains('on')
+       || $('pickSheet').classList.contains('on')
+       || $('trophySheet').classList.contains('on')
+       || $('psnSheet').classList.contains('on')
+       || $('psnPickSheet').classList.contains('on')){ closeSheet(); return true; }
+    if(!$('page-home').classList.contains('on')){ goPage('home'); return true; }
+    return false;
+  };
+
+  /* ---------- clock ---------- */
+  function clock(){} 
+
+  items = load();
+  progMap = loadProgCache();
+  recoData = loadRecoCache();
+  psnCache = loadPsn();
+  platCache = loadPlatCache();
+  psnIdx = null; titlesForCache = {}; looseIdx = null;
+  logEnv();
+  log('载入 · 清单 ' + items.length + ' 项 · 已白金缓存 ' +
+      ((platCache && platCache.items) ? platCache.items.length : 0) + ' 款 · PSN 记录 ' +
+      ((psnCache && psnCache.titles) ? psnCache.titles.length : 0) + ' 条');
+  var __t0 = (window.performance && performance.now) ? performance.now() : 0;
+  render();
+  if(__t0) log('首屏渲染 ' + Math.round(performance.now() - __t0) + 'ms');
+  window.__ready = true;
+  var __lc = $('logCount'); if(__lc) __lc.textContent = logLoad().length + ' 条 · 导出';
+  renderProfile();
+  setTimeout(function(){
+    syncProgress();
+    fetchPlats(false);
+    // 已白金条目可能还没补过英文名/NPWR（老缓存），补一轮才能算到真实已玩时长
+    if(plats.length) platAliasFill();
+    var cached = recoData;
+    if(!cached) buildRecos();
+    if(psnCache && psnCache.on && !psnFresh()) psnSync('');
+  }, 500);
+})();
+</script>
+</body>
+</html>

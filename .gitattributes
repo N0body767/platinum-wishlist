@@ -1,0 +1,9 @@
+# 统一 LF：Windows 上 core.autocrlf=true 会把 .sh 转成 CRLF，导致 bash 脚本报 '\r' 错误
+* text=auto eol=lf
+*.sh   text eol=lf
+*.bat  text eol=crlf
+
+*.png binary
+*.jpg binary
+*.apk binary
+*.keystore binary

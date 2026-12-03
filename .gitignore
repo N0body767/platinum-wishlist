@@ -1,0 +1,31 @@
+# ---------- 本地工具链（约 890 MB：便携 JDK + Android SDK，不入库） ----------
+/tools/
+*.zip
+
+# ---------- 构建产物 ----------
+/build/work/
+/build/test/
+/build/testout/
+/build/ttest/
+/build/dexcheck/
+/build/iconout/
+*.class
+*.dex
+*.apk
+*.idsig
+*.keystore
+
+# 安装包走 GitHub Releases，不占仓库体积
+/dist/
+
+# ---------- 调试截图与抓取的页面样本 ----------
+/shots/
+/*.html
+
+# ---------- 本地工作区 ----------
+/.workbuddy/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
