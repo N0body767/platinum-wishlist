@@ -27,6 +27,11 @@ public class PsnineAlias {
             "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 "
           + "(KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36";
 
+    /** 本轮是否已被 psnine 拦截（403/429）：一旦拦截，剩余 pid 不再请求 */
+    private static boolean BLOCKED = false;
+
+    private static final java.util.Random RND = new java.util.Random();
+
     private static final Pattern P_IMG =
             Pattern.compile("<img[^>]*?imgbgnb[^>]*?>");
     private static final Pattern P_ALT =
@@ -41,6 +46,7 @@ public class PsnineAlias {
      * @return {"ok":true,"map":{"13822":{"en":"...","npwr":"NPWR13822"}},"dbg":"..."}
      */
     public static String fetch(String pidsCsv) {
+        BLOCKED = false;
         StringBuilder log = new StringBuilder();
         StringBuilder sb = new StringBuilder(1024);
         sb.append("{\"ok\":true,\"map\":{");
@@ -53,6 +59,10 @@ public class PsnineAlias {
                 if (pid.length() == 0 || !pid.matches("\\d+")) continue;
                 n++;
                 String[] one = one(pid, log);
+                if (BLOCKED) {
+                    log.append("stopped ");
+                    break;
+                }
                 if (one == null) continue;
                 if (ok > 0) sb.append(",");
                 sb.append(JSONObject.quote(pid)).append(":{");
@@ -61,7 +71,8 @@ public class PsnineAlias {
                 sb.append("}");
                 ok++;
                 try {
-                    Thread.sleep(220);
+                    // 500~900ms 随机间隔：压到 220ms 时容易被判定为爬虫
+                    Thread.sleep(500 + RND.nextInt(400));
                 } catch (InterruptedException ignored) { }
             }
         } catch (Exception e) {
@@ -87,6 +98,10 @@ public class PsnineAlias {
             int code = c.getResponseCode();
             String html = read(code < 400 ? c.getInputStream() : c.getErrorStream());
             log.append(pid).append(":").append(code).append(" ");
+            if (code == 403 || code == 429) {
+                BLOCKED = true;
+                return null;
+            }
 
             Matcher mi = P_IMG.matcher(html);
             while (mi.find()) {

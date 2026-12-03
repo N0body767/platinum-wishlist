@@ -807,7 +807,7 @@
       </div>
       <div class="item">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7L12 4Z"/></svg></span>
-        <span class="t">版本</span><span class="v">1.9.3</span>
+        <span class="t">版本</span><span class="v">1.9.4</span>
       </div>
     </div>
     <div class="note">
@@ -1065,7 +1065,7 @@
       '屏幕 ' + screen.width + 'x' + screen.height + ' dpr' + (window.devicePixelRatio || 1) + '\n' +
       '---- 共 ' + b.length + ' 条 ----\n' + b.join('\n');
   }
-  var APPVER = '1.9.3';
+  var APPVER = '1.9.4';
   function logEnv(){
     var n = 0;
     try{ for(var k in localStorage){ if(localStorage.hasOwnProperty(k)) n++; } }catch(e){}
@@ -1449,11 +1449,20 @@
     else { toast(p.name + ' 没有 psnine 奖杯页，可在「发现」里搜索'); }
   });
 
+  /** 缓存多久算过期：基础值上下浮动 20%，且同一账号固定，避免所有用户整点齐发同步 */
+  function cacheTtl(base){
+    var id = '';
+    try{ id = (localStorage.getItem(IDKEY) || ''); }catch(e){}
+    var h = 7;
+    for(var i = 0; i < id.length; i++){ h = (h * 31 + id.charCodeAt(i)) % 1009; }
+    return Math.round(base * (0.8 + (h % 401) / 1000));
+  }
+
   function fetchPlats(force){
     var id = (localStorage.getItem(IDKEY) || '').trim();
     if(!id || platBusy) return;
     platCache = platCache || loadPlatCache();
-    var fresh = !!(platCache && platCache.ts && Date.now() - platCache.ts < 43200000);
+    var fresh = !!(platCache && platCache.ts && Date.now() - platCache.ts < cacheTtl(86400000));
     if(!force && fresh) return;
     if(typeof Android === 'undefined' || !Android.platGames) return;
     platBusy = true;
@@ -1474,6 +1483,11 @@
     var d;
     try{ d = JSON.parse(json); }catch(e){ return; }
     if(!d.ok || !d.items){ log('!! 已白金列表失败: ' + (d && d.msg || '空数据')); return; }
+    if(d.limited){
+      // psnine 拦了部分分页：保留已拿到的，但明确告诉用户数量可能偏少
+      log('!! PSNINE 限制访问，只取到 ' + (d.pages || 0) + ' 页，数量可能偏少');
+      toast('PSNINE 限制访问，已取到 ' + (d.pages || 0) + ' 页，稍后再同步');
+    }
     var list = [];
     d.items.forEach(function(it){
       if(!it || !it.name) return;
@@ -1510,6 +1524,7 @@
     if(!id){ toast('先填写 PSN ID'); goPage('me'); return; }
     if(typeof Android === 'undefined'){ toast('请在 App 内使用同步功能'); return; }
     syncBusy = true;
+    platAliasTried = {};   // 每次同步重置：上次被上限截断的，这次继续补
     var btns = [$('homeSync'), $('refreshBtn')];
     btns.forEach(function(b){ if(b) b.classList.add('spin'); });
     // 保留旧缓存：刷新失败也不至于白屏，成功回调会整份覆盖
@@ -2475,7 +2490,7 @@
   }
   function psnFresh(){
     return !!(psnCache && psnCache.on && psnCache.titles
-              && Date.now() - (psnCache.ts || 0) < 21600000);
+              && Date.now() - (psnCache.ts || 0) < cacheTtl(43200000));
   }
 
   var EDITION = /重制版|复刻版|决定版|完全版|豪华版|终极版|年度版|导演剪辑版|高清版|remastered|remake|deluxe|ultimate|definitive|complete edition|goty/gi;
@@ -3046,30 +3061,37 @@
    * 没有这两个信息，中文译名永远连不到 PS App 的英文记录上，已玩时长就是 0。
    */
   var aliasQ = [], aliasBusy = false, aliasDone = null, aliasDbg = '';
+  var ALIAS_BATCH = 6, ALIAS_PER_RUN = 40, ALIAS_GAP = 1900, aliasSent = 0;
+  /** @return 实际入队的 pid 数组（受单轮上限约束），调用方按 .length 判断 */
   function aliasFetch(pids, done){
     if(typeof Android === 'undefined' || !Android.psnineAlias){
       if(done) done(false);
-      return false;
+      return [];
     }
     var need = [];
     (pids || []).forEach(function(p){
       p = String(p || '');
       if(p && !aliasOf(p) && need.indexOf(p) < 0) need.push(p);
     });
-    if(!need.length){ if(done) done(false); return false; }
+    var room = ALIAS_PER_RUN - aliasSent - aliasQ.length;
+    if(room <= 0){ if(done) done(false); return []; }
+    need = need.slice(0, room);
+    if(!need.length){ if(done) done(false); return []; }
     need.forEach(function(p){ if(aliasQ.indexOf(p) < 0) aliasQ.push(p); });
     if(done) aliasDone = done;
     aliasStep();
-    return true;
+    return need;
   }
   function aliasStep(){
     if(aliasBusy) return;
-    var batch = aliasQ.splice(0, 12);
+    var batch = aliasQ.splice(0, ALIAS_BATCH);
     if(!batch.length){
+      aliasSent = 0;
       var d = aliasDone; aliasDone = null;
       if(d) d(true);
       return;
     }
+    aliasSent += batch.length;
     aliasBusy = true;
     var cid = 'a' + (++psnSeq);
     aliasCbs[cid] = true;
@@ -3089,8 +3111,9 @@
       }
     });
     if(!need.length) return;
-    if(aliasFetch(need, function(){ psnSummary(count, dbg, false); })){
-      psnStat('run', '正在按 psnine 英文名补齐 ' + need.length + ' 个未匹配游戏…', dbg);
+    var q1 = aliasFetch(need, function(){ psnSummary(count, dbg, false); });
+    if(q1.length){
+      psnStat('run', '正在按 psnine 英文名补齐 ' + q1.length + ' 个未匹配游戏…', dbg);
     }
   }
 
@@ -3105,8 +3128,13 @@
       if(need.indexOf(pid) < 0) need.push(pid);
     });
     if(!need.length) return;
-    need.forEach(function(p){ platAliasTried[p] = 1; });
-    aliasFetch(need, function(){ render(); });
+    var q2 = aliasFetch(need, function(){ render(); });
+    q2.forEach(function(p){ platAliasTried[p] = 1; });
+    log('别名补齐 ' + q2.length + '/' + need.length + ' 款（单轮上限 40，防触发反爬）');
+    if(q2.length && q2.length < need.length){
+      psnStat('run', '本轮补齐 ' + q2.length + ' 款，还剩 ' + (need.length - q2.length) +
+              ' 款，再点一次同步继续', '');
+    }
   }
 
   window.__onAlias = function(cid, json){
@@ -3116,7 +3144,10 @@
     var data = null;
     try{ data = JSON.parse(json); }catch(e){}
     if(data && data.map) saveAlias(data.map);
-    if(aliasQ.length){ aliasStep(); }
+    if(aliasQ.length){
+      // 批之间停 1.9~2.6s，把「密集请求」摊平成正常浏览节奏
+      setTimeout(aliasStep, ALIAS_GAP + Math.floor(Math.random() * 700));
+    }
     else {
       var d = aliasDone; aliasDone = null;
       render();

@@ -138,6 +138,38 @@ public class MainActivity extends Activity {
 
     /* ------------------------- JS bridge ------------------------- */
 
+    /* ---------------- psnine 访问节流 ---------------- */
+    private static final java.util.Random RND = new java.util.Random();
+    private long psnineLastAt = 0;
+    private long psnineBlockedUntil = 0;
+
+    /**
+     * psnine 专用请求：每次间隔 320~700ms 随机，403/429 时退避重试一次，
+     * 仍失败则整轮冷却 10 分钟（避免把临时限流升级成封 IP）。
+     */
+    private HttpResult psnineGet(String urlStr) throws Exception {
+        long now = System.currentTimeMillis();
+        if (now < psnineBlockedUntil) {
+            long min = Math.max(1, (psnineBlockedUntil - now) / 60000L);
+            throw new Exception("PSNINE 暂时限制了访问，请 " + min + " 分钟后再试");
+        }
+        long gap = 320 + RND.nextInt(380);
+        long wait = psnineLastAt + gap - now;
+        if (wait > 0) Thread.sleep(wait);
+        psnineLastAt = System.currentTimeMillis();
+
+        HttpResult r = httpGet(urlStr);
+        if (r.code == 403 || r.code == 429) {
+            Thread.sleep(3000 + RND.nextInt(2000));
+            psnineLastAt = System.currentTimeMillis();
+            r = httpGet(urlStr);
+            if (r.code == 403 || r.code == 429) {
+                psnineBlockedUntil = System.currentTimeMillis() + 10 * 60 * 1000L;
+            }
+        }
+        return r;
+    }
+
     private class Bridge {
 
         @JavascriptInterface
@@ -147,7 +179,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     String payload;
                     try {
-                        HttpResult r = httpGet(PsnineParser.searchUrl(keyword));
+                        HttpResult r = psnineGet(PsnineParser.searchUrl(keyword));
                         if (r.code != 200) {
                             throw new Exception("PSNINE 返回 " + r.code + "，请稍后重试");
                         }
@@ -174,7 +206,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     String payload;
                     try {
-                        HttpResult r = httpGet(PsnineUserParser.userUrl(psnId));
+                        HttpResult r = psnineGet(PsnineUserParser.userUrl(psnId));
                         if (r.code == 404) {
                             payload = "{\"ok\":false,\"msg\":\"未找到该 PSN ID，请检查拼写\"}";
                         } else if (r.code != 200) {
@@ -209,7 +241,7 @@ public class MainActivity extends Activity {
                         page = Integer.parseInt(pageStr.trim());
                     } catch (Exception ignored) { }
                     try {
-                        HttpResult r = httpGet(PsnineGamesParser.listUrl(psnId, page));
+                        HttpResult r = psnineGet(PsnineGamesParser.listUrl(psnId, page));
                         if (r.code == 404) {
                             payload = "{\"ok\":false,\"msg\":\"未找到该 PSN ID 的游戏记录\"}";
                         } else if (r.code != 200) {
@@ -246,8 +278,10 @@ public class MainActivity extends Activity {
                     try {
                         org.json.JSONArray items = new org.json.JSONArray();
                         int pages = 0, total = 0;
+                        boolean limited = false;
                         for (int page = 1; page <= 12; page++) {
-                            HttpResult r = httpGet(PsnineGamesParser.listUrl(psnId, page));
+                            HttpResult r = psnineGet(PsnineGamesParser.listUrl(psnId, page));
+                            if (r.code == 403 || r.code == 429) limited = true;
                             if (r.code != 200) break;
                             org.json.JSONObject res = new org.json.JSONObject(
                                     PsnineGamesParser.parse(r.body, page));
@@ -263,7 +297,8 @@ public class MainActivity extends Activity {
                             if (!res.optBoolean("hasMore", false)) break;
                         }
                         payload = "{\"ok\":true,\"items\":" + items.toString()
-                                + ",\"pages\":" + pages + ",\"total\":" + total + "}";
+                                + ",\"pages\":" + pages + ",\"total\":" + total
+                                + ",\"limited\":" + limited + "}";
                     } catch (Exception e) {
                         payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";
                     }
@@ -287,7 +322,7 @@ public class MainActivity extends Activity {
                     String payload;
                     try {
                         // 带 psnid 抓取，psnine 才会标出每个奖杯是否获得、什么时候获得
-                        HttpResult r = httpGet(PsnineTrophies.url(pid, psnId));
+                        HttpResult r = psnineGet(PsnineTrophies.url(pid, psnId));
                         if (r.code != 200) {
                             payload = "{\"ok\":false,\"msg\":\"PSNINE 返回 " + r.code + "\"}";
                         } else {
@@ -324,7 +359,7 @@ public class MainActivity extends Activity {
                         org.json.JSONObject map = new org.json.JSONObject();
                         int found = 0;
                         for (int page = 1; page <= 9 && found < want.size(); page++) {
-                            HttpResult r = httpGet(PsnineGamesParser.listUrl(psnId, page));
+                            HttpResult r = psnineGet(PsnineGamesParser.listUrl(psnId, page));
                             if (r.code != 200) break;
                             org.json.JSONObject res = new org.json.JSONObject(
                                     PsnineGamesParser.parse(r.body, page));
