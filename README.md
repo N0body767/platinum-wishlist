@@ -9,7 +9,7 @@
 
 |  |  |
 |---|---|
-| 版本 | 1.9.4 (versionCode 22) |
+| 版本 | 1.9.5 (versionCode 23) |
 | 平台 | Android 7.0+（minSdk 24，targetSdk 34） |
 | 包体 | 1.1 MB（无 so 库、无本地图片） |
 | 构建 | 无 Gradle：aapt2 + javac + d8 + apksigner |

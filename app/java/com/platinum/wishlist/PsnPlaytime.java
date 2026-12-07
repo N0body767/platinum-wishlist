@@ -77,9 +77,12 @@ public class PsnPlaytime {
             // gamelist 只给封面图，拿不到 NPWR；psnine 的游戏 id 恰好就是 NPWR 数字，
             // 有了这张表就能把「中文译名不符」的清单项精确连上时长。失败不影响主流程。
             JSONArray npc = trophyTitles(token, log);
+            // 等级与四色奖杯总数：PS App 个人页那一栏，失败只是不显示，不影响时长
+            String sum = trophySummary(token, log);
             return "{\"ok\":true,\"count\":" + arr.length()
                     + ",\"titles\":" + arr.toString()
                     + ",\"npc\":" + npc.toString()
+                    + ",\"sum\":" + sum
                     + ",\"at\":" + System.currentTimeMillis()
                     + ",\"dbg\":" + JSONObject.quote(log.toString()) + "}";
         } catch (PsnError e) {
@@ -293,6 +296,54 @@ public class PsnPlaytime {
         }
         log.append(" total:").append(total);
         return out;
+    }
+
+    /**
+     * 个人奖杯汇总：PS 等级 + 白金/金/银/铜 总获得数。
+     * 取自 PSN 官方 trophySummary（与 PS App 个人页同一数据），失败返回 null。
+     */
+    private static String trophySummary(String token, StringBuilder log) {
+        String[] urls = {
+                "https://m.np.playstation.com/api/trophy/v1/users/me/trophySummary",
+                "https://web.np.playstation.com/api/trophy/v1/users/me/trophySummary"
+        };
+        for (int i = 0; i < urls.length; i++) {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(urls[i]).openConnection();
+                c.setConnectTimeout(12000);
+                c.setReadTimeout(18000);
+                c.setRequestProperty("Authorization", "Bearer " + token);
+                c.setRequestProperty("Accept", "application/json");
+                c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+                c.setRequestProperty("User-Agent", UA);
+                int code = c.getResponseCode();
+                String body = read(code < 400 ? c.getInputStream() : c.getErrorStream());
+                log.append("| sum").append(i + 1).append(":").append(code);
+                if (code != 200) {
+                    log.append(" body:").append(snip(body));
+                    continue;
+                }
+                JSONObject o = new JSONObject(body);
+                JSONObject e = o.optJSONObject("earnedTrophies");
+                if (e == null) e = new JSONObject();
+                JSONObject out = new JSONObject();
+                out.put("lv", o.optInt("trophyLevel", 0));
+                out.put("tier", o.optInt("tier", 0));
+                out.put("prog", o.optInt("progress", 0));
+                out.put("p", e.optInt("platinum", 0));
+                out.put("g", e.optInt("gold", 0));
+                out.put("s", e.optInt("silver", 0));
+                out.put("b", e.optInt("bronze", 0));
+                log.append(" lv:").append(out.optInt("lv", 0));
+                return out.toString();
+            } catch (Exception ex) {
+                log.append("| sum-err:").append(snip(msgOf(ex)));
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        return "null";
     }
 
     /**

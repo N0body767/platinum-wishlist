@@ -124,7 +124,7 @@
   .ghead .gi svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round}
   .ghead .gt{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:.3px}
-  .ghead .gd{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ps);
+  .ghead .gd{margin-left:auto;white-space:nowrap;font-size:10.5px;font-weight:700;color:var(--ps);
     font-variant-numeric:tabular-nums;letter-spacing:.4px}
   .gstats{display:flex;align-items:flex-start;margin-top:12px;position:relative}
   .gstat{flex:1;min-width:0;position:relative}
@@ -576,6 +576,42 @@
   .trrow.dim .trn{color:#8A929D;font-weight:500}
   .trrow.dim .trdot{opacity:.42}
   .trrow.dim .trd{color:#B4BAC3}
+
+  /* ---------- PS App 风格奖杯图标 ---------- */
+  .svgdefs{position:absolute;width:0;height:0;overflow:hidden}
+  .troic{display:inline-block;vertical-align:-3px;flex:0 0 auto}
+  .troic .rim{opacity:.9}
+  .troic .hl{fill:#fff;opacity:.35}
+  .trsum .tset{display:inline-flex;align-items:center;gap:3px;margin-right:9px;font-weight:700}
+  .trsum .tset.big{font-size:13px}
+  .trdot{width:28px;height:28px;border-radius:0;background:none!important;display:flex;align-items:center;justify-content:center}
+  .tchip .troic{margin-right:3px}
+  .tchip.p .dot{display:none}
+  .lvpill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 5px;
+    border-radius:11px;background:linear-gradient(135deg,#1F5FA8,#2E86D8);color:#fff;
+    font-size:11px;font-weight:700;letter-spacing:.2px;margin-left:2px;flex:0 0 auto}
+  .lvpill b{font-size:12px}
+  .lvpill.off{background:#DCE3EA;color:#8090A0}
+  #homeAvatar{cursor:pointer}
+  .lvhead{display:flex;align-items:center;gap:14px;padding:4px 0 14px}
+  .lvhead .lvc{width:88px;height:88px;flex:0 0 auto;border-radius:20px;
+    background:radial-gradient(120% 120% at 50% 0%,#EAF6FF 0%,#C7E3FA 45%,#8FC1EC 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 6px 18px rgba(40,110,180,.22)}
+  .lvhead .lvc span{font-size:10px;color:#3A6E9E;letter-spacing:1px;font-weight:700}
+  .lvhead .lvc b{font-size:30px;line-height:1.05;color:#12456F;font-weight:800}
+  .lvhead .lvt{min-width:0}
+  .lvhead .lvt h4{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--text)}
+  .lvhead .lvt p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lvcell{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;
+    background:var(--surface2);border:1px solid var(--line)}
+  .lvcell b{font-size:15px;font-weight:700;color:var(--text)}
+  .lvcell span{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .lvcell .cnt{margin-left:auto;text-align:right}
+  .lvnote{margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+  .lvbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 0}
+  .lvbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3E8BD8,#7CBFEF)}
 </style>
 <script>
 /* 启动看门狗：主脚本挂掉时不留白屏，至少能把错误交出去 */
@@ -627,6 +663,21 @@
 </script>
 </head>
 <body>
+<svg class="svgdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="gP" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8E3446"/><stop offset=".55" stop-color="#6B2130"/><stop offset="1" stop-color="#48121C"/></linearGradient>
+  <linearGradient id="gPc" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F2E4E8"/><stop offset="1" stop-color="#C8AEB6"/></linearGradient>
+  <linearGradient id="gG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFE9AE"/><stop offset=".45" stop-color="#EFC257"/><stop offset="1" stop-color="#A8731B"/></linearGradient>
+  <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F4F8FC"/><stop offset=".45" stop-color="#C2CCD8"/><stop offset="1" stop-color="#7C8895"/></linearGradient>
+  <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F6D2B4"/><stop offset=".45" stop-color="#CE9268"/><stop offset="1" stop-color="#8B4A26"/></linearGradient>
+  <linearGradient id="gLv" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#BFE6FF"/><stop offset=".5" stop-color="#5BA8E8"/><stop offset="1" stop-color="#1C5FA8"/></linearGradient>
+</defs></svg>
+
 
 <!-- ============ 主页 ============ -->
 <div class="page on" id="page-home">
@@ -648,6 +699,7 @@
     <div class="ghead">
       <span class="gi"><svg viewBox="0 0 24 24"><path d="M7.5 4h9v3.6a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 5.4H5.6a1.9 1.9 0 0 0 1.9 3.9"/><path d="M16.5 5.4h1.9a1.9 1.9 0 0 1-1.9 3.9"/><path d="M12 12.1V16"/><path d="M8.6 20h6.8"/><path d="M10.1 20v-2.2h3.8V20"/></svg></span>
       <span class="gt">我的白金目标</span>
+      <span class="lvpill off" id="psLvPill">Lv —</span>
       <span class="gd" id="sDone">0 / 0</span>
     </div>
     <div class="gstats">
@@ -734,10 +786,10 @@
       </div>
 
       <div class="tbar" id="mTrophies" hidden>
-        <span class="tchip p"><i></i>白 <b id="tP">0</b></span>
-        <span class="tchip g"><i></i>金 <b id="tG">0</b></span>
-        <span class="tchip s"><i></i>银 <b id="tS">0</b></span>
-        <span class="tchip b"><i></i>铜 <b id="tB">0</b></span>
+        <span class="tchip p"><em class="ti" data-ty="platinum" data-sz="15"></em>白 <b id="tP">0</b></span>
+        <span class="tchip g"><em class="ti" data-ty="gold" data-sz="15"></em>金 <b id="tG">0</b></span>
+        <span class="tchip s"><em class="ti" data-ty="silver" data-sz="15"></em>银 <b id="tS">0</b></span>
+        <span class="tchip b"><em class="ti" data-ty="bronze" data-sz="15"></em>铜 <b id="tB">0</b></span>
       </div>
 
       <div class="hstats" id="mHStats" hidden>
@@ -807,7 +859,7 @@
       </div>
       <div class="item">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7L12 4Z"/></svg></span>
-        <span class="t">版本</span><span class="v">1.9.4</span>
+        <span class="t">版本</span><span class="v">1.9.5</span>
       </div>
     </div>
     <div class="note">
@@ -994,6 +1046,12 @@
   <pre class="logbody" id="logBody"></pre>
 </div>
 
+<div class="sheet" id="lvSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3>PS App 等级</h3><button id="lvClose">关闭</button></div>
+  <div class="sheetbody" id="lvBody"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1065,7 +1123,7 @@
       '屏幕 ' + screen.width + 'x' + screen.height + ' dpr' + (window.devicePixelRatio || 1) + '\n' +
       '---- 共 ' + b.length + ' 条 ----\n' + b.join('\n');
   }
-  var APPVER = '1.9.4';
+  var APPVER = '1.9.5';
   function logEnv(){
     var n = 0;
     try{ for(var k in localStorage){ if(localStorage.hasOwnProperty(k)) n++; } }catch(e){}
@@ -1104,6 +1162,114 @@
       }
     }catch(e){ log('导出日志失败: ' + (e && e.message)); }
     copyLog();
+  }
+
+
+  /* ================= PS App 风格奖杯图标 ================= */
+  var TRO = {
+    p: '<path fill="url(#gP)" d="M4.7 4.9h14.6c.5 0 .9.4.9.9v8.3c0 3.3-3.7 5.9-8.2 5.9s-8.2-2.6-8.2-5.9V5.8c0-.5.4-.9.9-.9Z"/>' +
+       '<path fill="url(#gP)" d="M3.4 7.2c-1.6.9-2.3 2.6-1.9 4.4 1.2-.7 2.1-1.9 2.4-3.3Z"/>' +
+       '<path fill="url(#gP)" d="M20.6 7.2c1.6.9 2.3 2.6 1.9 4.4-1.2-.7-2.1-1.9-2.4-3.3Z"/>' +
+       '<path fill="url(#gPc)" d="M8.2 7.3h7.6v3c0 2.4-1.7 4-3.8 4.2-2.1-.2-3.8-1.8-3.8-4.2Z"/>' +
+       '<path fill="url(#gPc)" d="M11 14.6h2v2.2h-2Z"/>' +
+       '<path fill="#fff" opacity=".45" d="M9.3 8.3c.6 1 1.5 1.6 2.7 1.7-1.3.5-2.4.3-3.2-.4Z"/>',
+    g: '<rect x="6.8" y="4.1" width="10.4" height="2.3" rx="1.15" fill="url(#gG)"/>' +
+       '<path fill="url(#gG)" d="M7.4 6.4h9.2v2.4c0 3.2-2.1 5.4-4.6 5.6-2.5-.2-4.6-2.4-4.6-5.6Z"/>' +
+       '<path fill="none" stroke="url(#gG)" stroke-width="1.7" stroke-linecap="round" d="M7.9 7.4H6.1a2.6 2.6 0 0 0 0 5.2h1.5"/>' +
+       '<path fill="none" stroke="url(#gG)" stroke-width="1.7" stroke-linecap="round" d="M16.1 7.4h1.8a2.6 2.6 0 0 1 0 5.2h-1.5"/>' +
+       '<rect x="11" y="14.2" width="2" height="2.5" fill="url(#gG)"/>' +
+       '<path fill="url(#gG)" d="M8.5 16.5h7l1 2.4H7.5Z"/>' +
+       '<path class="hl" d="M9.1 7.2c.9.9 1.8 1.3 2.9 1.4-1.4.5-2.5.2-3.4-.6Z"/>',
+    s: null, b: null,
+    lv: '<path fill="url(#gLv)" d="M12 2.4 5.4 9.3 12 21.6l6.6-12.3Z"/>' +
+        '<path fill="#fff" opacity=".42" d="M12 2.4 5.4 9.3H12Z"/>' +
+        '<path fill="#fff" opacity=".22" d="M12 2.4v19.2l6.6-12.3Z"/>'
+  };
+  TRO.s = TRO.g.replace(/gG/g, 'gS');
+  TRO.b = TRO.g.replace(/gG/g, 'gB');
+
+  /** 画一个奖杯图标：p/g/s/b/lv */
+  function troIc(ty, sz){
+    var k = ty === 'platinum' ? 'p' : ty === 'gold' ? 'g' : ty === 'silver' ? 's'
+          : ty === 'bronze' ? 'b' : (TRO[ty] ? ty : 'b');
+    var n = sz || 16;
+    return '<svg class="troic" width="' + n + '" height="' + n + '" viewBox="0 0 24 24" ' +
+      'aria-hidden="true" focusable="false">' + (TRO[k] || TRO.b) + '</svg>';
+  }
+
+  /** 把页面里 <em class="ti" data-ty="gold"> 这类占位替换成图标 */
+  function fillIconSlots(root){
+    var box = root || document;
+    var list = box.querySelectorAll('em.ti[data-ty]');
+    for(var i = 0; i < list.length; i++){
+      var el = list[i], ty = el.getAttribute('data-ty');
+      el.outerHTML = troIc(ty, Number(el.getAttribute('data-sz')) || 16);
+    }
+  }
+
+  /* ================= PS App 等级 ================= */
+  function psnSum(){
+    var v = psnCache && psnCache.sum;
+    if(!v || !v.lv) return null;
+    return v;
+  }
+  function paintLevel(){
+    var pill = $('psLvPill');
+    if(!pill) return;
+    var v = psnSum();
+    if(!v){
+      pill.innerHTML = 'Lv —';
+      pill.className = 'lvpill off';
+      pill.title = '同步 PSN 官方数据后显示等级';
+      return;
+    }
+    pill.className = 'lvpill';
+    pill.innerHTML = troIc('lv', 14) + '<b>' + v.lv + '</b>';
+    pill.title = 'PS App 等级 ' + v.lv;
+  }
+  function trophyTotals(){
+    var v = psnSum();
+    if(v) return {src: 'PSN 官方', p: v.p, g: v.g, s: v.s, b: v.b};
+    var u = (userCache && userCache.user) || null;
+    if(u && (u.platinum || u.gold || u.bronze)){
+      return {src: 'PSNINE', p: u.platinum || 0, g: u.gold || 0, s: u.silver || 0, b: u.bronze || 0};
+    }
+    return null;
+  }
+  function openLvSheet(){
+    var v = psnSum(), t = trophyTotals();
+    var body = '';
+    if(v){
+      body += '<div class="lvhead">' +
+        '<div class="lvc"><span>LEVEL</span><b>' + v.lv + '</b></div>' +
+        '<div class="lvt"><h4>PlayStation 等级 ' + v.lv + (v.tier ? ' · 第 ' + v.tier + ' 阶' : '') + '</h4>' +
+        '<p>' + (v.prog ? '距离下一级 ' + Math.max(0, 100 - v.prog) + '%' : '等级由奖杯点数累积') +
+        ' · 数据来自 PSN 官方</p>' +
+        (v.prog ? '<div class="lvbar"><i style="width:' + Math.min(100, v.prog) + '%"></i></div>' : '') +
+        '</div></div>';
+    }else{
+      body += '<div class="lvhead"><div class="lvc"><span>LEVEL</span><b>—</b></div>' +
+        '<div class="lvt"><h4>还没有 PSN 等级</h4>' +
+        '<p>到「我的」页连接 PSN（填 NPSSO）并同步，即可读到 PS App 上的等级</p></div></div>';
+    }
+    if(t){
+      var tot = t.p + t.g + t.s + t.b;
+      body += '<div class="lvgrid">' +
+        cell('platinum', '白金', t.p) + cell('gold', '金杯', t.g) +
+        cell('silver', '银杯', t.s) + cell('bronze', '铜杯', t.b) + '</div>' +
+        '<div class="lvcell" style="margin-top:8px">' + troIc('p', 22) +
+        '<div><b>' + tot + '</b><div class="lvnote" style="margin:0">奖杯总数</div></div>' +
+        '<div class="cnt"><span>' + t.src + '</span></div></div>';
+    }
+    body += '<p class="lvnote">PS App 的等级与四色奖杯总数取自 PSN 官方账号数据；PSNINE 数据仅作补充。</p>';
+    $('lvBody').innerHTML = body;
+    $('scrim').classList.add('on');
+    $('lvSheet').classList.add('on');
+    fillIconSlots($('lvBody'));
+  }
+  function cell(ty, label, n){
+    return '<div class="lvcell">' + troIc(ty, 26) +
+      '<div><b>' + n + '</b><div class="lvnote" style="margin:0">' + label + '</div></div></div>';
   }
 
   function $(id){ return document.getElementById(id); }
@@ -1422,8 +1588,7 @@
       var hrs = Number(p.played) || 0;
       html += '<div class="platcard" data-pi="' + i + '" style="animation-delay:' + (i * 22) + 'ms">' +
           '<div class="pcc">' + cover +
-            '<div class="pcb"><svg viewBox="0 0 24 24"><path d="M7.5 4h9v3.6a4.5 4.5 0 0 1-9 0V4Z"/>' +
-              '<path d="M12 12.1V16"/><path d="M8.6 20h6.8"/></svg>白</div>' +
+            '<div class="pcb">' + troIc('platinum', 13) + '白</div>' +
             (hrs > 0 ? '<div class="pct">' + fmtH(hrs) + 'h</div>' : '') +
           '</div>' +
           '<div class="pcn">' + esc(p.name) + '</div>' +
@@ -1764,6 +1929,7 @@
     $('playSheet').classList.remove('on');
     $('psnPickSheet').classList.remove('on');
     $('logSheet').classList.remove('on');
+    var lvs = $('lvSheet'); if(lvs) lvs.classList.remove('on');
     var lb = $('logBody'); if(lb) lb.setAttribute('data-live', '0');
     editing = -1;
     actIndex = -1;
@@ -2381,7 +2547,10 @@
   }
 
   function chip(cls, label, n){
-    return '<b class="' + cls + (n ? '' : ' z') + '">' + label + (n || 0) + '</b>';
+    var ty = cls === 'p' ? 'platinum' : cls === 'g' ? 'gold'
+           : cls === 's' ? 'silver' : 'bronze';
+    return '<b class="' + cls + (n ? '' : ' z') + '" title="' + label + '">' +
+      troIc(ty, 12) + (n || 0) + '</b>';
   }
 
   /** 已获得的奖杯总数（白+金+银+铜）；没有进度数据时返回 -1 */
@@ -3174,11 +3343,13 @@
       return;
     }
     psnCache = {on: 1, ts: data.at || Date.now(), titles: data.titles || [],
-                npc: data.npc || [], dbg: data.dbg || ''};
+                npc: data.npc || [], sum: data.sum || null, dbg: data.dbg || ''};
     psnIdx = null; npcIdx = null; titlesForCache = {}; looseIdx = null;
     savePsn();
     render();
+    paintLevel();
     log('PSN 时长 ok · ' + (data.count || 0) + ' 条记录 · 奖杯组 ' + (data.npc || []).length +
+        ' · 等级 ' + ((data.sum && data.sum.lv) || '?') +
         ' · ' + String(data.dbg || '').slice(0, 80));
     psnSummary(data.count || 0, data.dbg || '', true);
     toast('已读取 ' + (data.count || 0) + ' 个游戏');
@@ -3236,6 +3407,9 @@
   }
   $('playClose').addEventListener('click', closeSheet);
   $('sPlayedCell').addEventListener('click', openPlaySheet);
+  $('homeAvatar').addEventListener('click', openLvSheet);
+  $('lvClose').addEventListener('click', closeSheet);
+  $('psLvPill').addEventListener('click', openLvSheet);
   $('logBtn').addEventListener('click', openLogSheet);
   $('logClose').addEventListener('click', closeSheet);
   $('logCopy').addEventListener('click', copyLog);
@@ -3499,10 +3673,10 @@
     var got = Number(data.got);
     if(isNaN(got)) got = items.filter(function(t){ return t.e; }).length;
     $('trSum').innerHTML =
-      '<b style="color:#4C6076">白' + (c.p || 0) + '</b>' +
-      '<b style="color:#B4861F">金' + (c.g || 0) + '</b>' +
-      '<b style="color:#7C8794">银' + (c.s || 0) + '</b>' +
-      '<b style="color:#A9703F">铜' + (c.b || 0) + '</b>' +
+      '<span class="tset">' + troIc('platinum', 18) + (c.p || 0) + '</span>' +
+      '<span class="tset">' + troIc('gold', 18) + (c.g || 0) + '</span>' +
+      '<span class="tset">' + troIc('silver', 18) + (c.s || 0) + '</span>' +
+      '<span class="tset">' + troIc('bronze', 18) + (c.b || 0) + '</span>' +
       '<span class="trgot">已获得 ' + got + ' / ' + total + '</span>';
 
     // 已获得按时间倒序在前，未获得的排在后面
@@ -3533,7 +3707,7 @@
         when = '<div class="trmiss">未获得</div>';
       }
       html += '<div class="trrow' + (t.e ? ' got' : ' dim') + '" data-tid="' + esc(t.id) + '">' +
-        '<div class="trdot ' + esc(t.ty) + '">' + (ch[t.ty] || '铜') + '</div>' +
+        '<div class="trdot ' + esc(t.ty) + '">' + troIc(t.ty, 24) + '</div>' +
         '<div class="trmain"><div class="trn">' + esc(t.n) +
           (t.pct ? '<span class="trr">' + esc(t.pct) + '%</span>' : '') + '</div>' +
           '<div class="trd">' + esc(t.d || '') + '</div></div>' +
@@ -3719,6 +3893,8 @@
   psnCache = loadPsn();
   platCache = loadPlatCache();
   psnIdx = null; titlesForCache = {}; looseIdx = null;
+  fillIconSlots();
+  paintLevel();
   logEnv();
   log('载入 · 清单 ' + items.length + ' 项 · 已白金缓存 ' +
       ((platCache && platCache.items) ? platCache.items.length : 0) + ' 款 · PSN 记录 ' +
