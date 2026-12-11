@@ -12,6 +12,8 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -37,6 +39,47 @@ public class SyncActivity extends Activity {
     private int clicks = 0;
     private String targetUrl;
     private int redirects = 0;
+    private boolean errShown = false;
+
+    /** PSNINE 返回 4xx 时给的说明页；Chromium 自己只会显示 ERR_HTTP_RESPONSE_CODE_FAILURE */
+    private String errorPage(int code, String url) {
+        boolean notFound = code == 404;
+        String title = notFound ? "PSNINE 上没有这个账号的页面" : "PSNINE 拒绝了这次访问";
+        String why;
+        if (notFound) {
+            why = "PSNINE 只给「在站内绑定并同步过」的账号建个人页，没收录就返回 404。<br><br>"
+                + "常见原因：<br>1. 还没在 PSNINE 绑定过这个 PSN ID<br>"
+                + "2. <b>PSN 改过名</b>，站点仍按旧 ID 建档 —— 回 App 在第二个输入框填曾用名<br>"
+                + "3. ID 打错（PSN 在线 ID 区分大小写）";
+        } else if (code == 403) {
+            why = "可能触发了站点的访问频率限制，或该主页被设为不公开。<br><br>"
+                + "等几分钟再试；仍不行就去 PSNINE 检查隐私设置。";
+        } else {
+            why = "PSNINE 返回了 " + code + "。稍后重试，或先用浏览器打开确认页面是否正常。";
+        }
+        return "<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
+            + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            + "<style>body{margin:0;padding:28px 22px;background:#fff;color:#111827;"
+            + "font:15px/1.7 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif}"
+            + "h1{font-size:17px;margin:0 0 12px}p{font-size:13.5px;color:#4B5563;margin:0 0 20px}"
+            + "a.btn{display:block;text-align:center;background:#0070D1;color:#fff;"
+            + "text-decoration:none;padding:12px;border-radius:10px;font-weight:600;font-size:14px}"
+            + ".url{margin-top:16px;font-size:11.5px;color:#9CA3AF;word-break:break-all}</style></head><body>"
+            + "<h1>" + title + "</h1><p>" + why + "</p>"
+            + "<a class=\"btn\" href=\"https://www.psnine.com/auth/user/login\">去 PSNINE 登录 / 绑定</a>"
+            + "<div class=\"url\">" + (url == null ? "" : url) + "</div></body></html>";
+    }
+
+    private void showHttpError(int code, String url) {
+        errShown = true;
+        say(code == 404
+                ? "PSNINE 未收录该账号，需先在站内绑定并同步"
+                : "PSNINE 拒绝访问（" + code + "），可稍后重试");
+        if (web != null) {
+            web.loadDataWithBaseURL("https://www.psnine.com/",
+                    errorPage(code, url), "text/html", "utf-8", null);
+        }
+    }
 
     /** 注入到页面的自动同步脚本：找到「同步」控件点一下，并把状态回报原生。 */
     private static final String AUTO_JS =
@@ -174,6 +217,7 @@ public class SyncActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String u) {
+                if (errShown) return;
                 if (u == null || !u.contains("psnine.com")) return;
                 // 登录后被弹回首页时，自动回到目标主页继续同步
                 if (redirects < 2 && targetUrl != null
@@ -183,6 +227,16 @@ public class SyncActivity extends Activity {
                     return;
                 }
                 view.evaluateJavascript(AUTO_JS, null);
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest req,
+                                            WebResourceResponse res) {
+                if (req == null || !req.isForMainFrame()) return;
+                String u = req.getUrl() == null ? "" : req.getUrl().toString();
+                if (u.indexOf("psnine.com") < 0) return;
+                int code = res == null ? 0 : res.getStatusCode();
+                if (code >= 400) showHttpError(code, u);
             }
         });
 

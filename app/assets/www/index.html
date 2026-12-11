@@ -823,7 +823,11 @@
       <input id="psnId" placeholder="填写 PSN ID" autocomplete="off" spellcheck="false">
       <button id="saveId">同步</button>
     </div>
-    <div class="pidtip">PSNINE 每 <b>60 分钟</b>只允许同步一次。点「同步」会打开站内页面触发同步，返回后自动把最新数据回传到 App。</div>
+    <div class="pidbox" style="margin-top:6px">
+      <input id="p9Id" placeholder="PSNINE ID（可选，填曾用名）" autocomplete="off" spellcheck="false">
+      <button id="saveP9Id">保存</button>
+    </div>
+    <div class="pidtip">PSNINE 按首次绑定的 ID 建档。PSN 改过名的话，第二个框填旧 ID，留空则与 PSN ID 相同。PSNINE 每 <b>60 分钟</b>只允许同步一次。</div>
 
     <div class="sechead">本地清单</div>
     <div class="card" style="margin-top:0">
@@ -1059,6 +1063,18 @@
   'use strict';
   var KEY = 'ps-platinum-wishlist-v2';
   var IDKEY = 'ps-platinum-psnid';
+  var P9KEY = 'ps-platinum-p9id';
+
+  /**
+   * PSNINE 用的 ID。PSN 改名后站点仍按首次绑定的旧 ID 建档，
+   * 所以单独留一个可选的 PSNINE ID：填了用旧名，没填跟 PSN ID 一致。
+   */
+  function p9id(){
+    var v = '';
+    try{ v = (localStorage.getItem(P9KEY) || '').trim(); }catch(e){}
+    if(v) return v;
+    try{ return (localStorage.getItem(IDKEY) || '').trim(); }catch(e){ return ''; }
+  }
 
   var GRADS = [
     'linear-gradient(160deg,#1E3C72,#2A5298)',
@@ -1341,7 +1357,7 @@
   function loadPlatCache(){
     try{
       var v = JSON.parse(localStorage.getItem(PLATKEY) || 'null');
-      var id = (localStorage.getItem(IDKEY) || '').trim();
+      var id = p9id();
       if(v && v.items && (!id || !v.id || v.id === id)) return v;
     }catch(e){}
     return null;
@@ -1616,15 +1632,14 @@
 
   /** 缓存多久算过期：基础值上下浮动 20%，且同一账号固定，避免所有用户整点齐发同步 */
   function cacheTtl(base){
-    var id = '';
-    try{ id = (localStorage.getItem(IDKEY) || ''); }catch(e){}
+    var id = p9id();
     var h = 7;
     for(var i = 0; i < id.length; i++){ h = (h * 31 + id.charCodeAt(i)) % 1009; }
     return Math.round(base * (0.8 + (h % 401) / 1000));
   }
 
   function fetchPlats(force){
-    var id = (localStorage.getItem(IDKEY) || '').trim();
+    var id = p9id();
     if(!id || platBusy) return;
     platCache = platCache || loadPlatCache();
     var fresh = !!(platCache && platCache.ts && Date.now() - platCache.ts < cacheTtl(86400000));
@@ -1671,7 +1686,7 @@
       });
     });
     log('已白金列表 ok · ' + list.length + ' 款');
-    platCache = {ts: Date.now(), id: (localStorage.getItem(IDKEY) || '').trim(), items: list};
+    platCache = {ts: Date.now(), id: p9id(), items: list};
     platShown = PLAT_STEP;
     platSig = '';
     savePlatCache();
@@ -1685,7 +1700,7 @@
   var syncBusy = false;
   function syncAll(){
     if(syncBusy) return;
-    var id = (localStorage.getItem(IDKEY) || '').trim();
+    var id = p9id();
     if(!id){ toast('先填写 PSN ID'); goPage('me'); return; }
     if(typeof Android === 'undefined'){ toast('请在 App 内使用同步功能'); return; }
     syncBusy = true;
@@ -2061,7 +2076,7 @@
   };
 
   function openPick(){
-    var id = (localStorage.getItem(IDKEY) || '').trim();
+    var id = p9id();
     if(!id){
       toast('请先在「我的」填写 PSN ID');
       closeSheet();
@@ -2079,7 +2094,7 @@
   function loadPick(){
     if(pickBusy) return;
     pickBusy = true;
-    var id = (localStorage.getItem(IDKEY) || '').trim();
+    var id = p9id();
     nativeGames(id, pickPage + 1).then(function(res){
       pickBusy = false;
       pickPage = res.page || (pickPage + 1);
@@ -2415,7 +2430,7 @@
   }
 
   function fetchUser(force){
-    var id = (localStorage.getItem(IDKEY) || '').trim();
+    var id = p9id();
     if(!id || loadingUser) return;
     if(typeof Android === 'undefined' || !Android.user){
       $('mSub').textContent = '请在 App 内使用同步功能';
@@ -2446,7 +2461,7 @@
     try{ data = JSON.parse(json); }catch(e){ failUser('数据解析失败'); return; }
     if(!data.ok){ log('!! PSNINE 资料失败: ' + (data.msg || '')); failUser(data.msg || '同步失败'); return; }
 
-    var id = localStorage.getItem(IDKEY) || '';
+    var id = p9id();
     userCache = {id: id, ts: Date.now(), user: data.user, recent: data.recent || []};
     saveUCache(userCache);
     paintUser(data.user, data.recent);
@@ -2457,11 +2472,12 @@
   };
 
   function renderProfile(){
-    var id = localStorage.getItem(IDKEY) || '';
+    var id = (localStorage.getItem(IDKEY) || '').trim();
     $('psnId').value = id;
+    $('p9Id').value = (localStorage.getItem(P9KEY) || '').trim();
     userCache = loadUCache();
-    if(!id){ showEmptyProfile(); return; }
-    if(userCache && userCache.id === id){
+    if(!p9id()){ showEmptyProfile(); return; }
+    if(userCache && userCache.id === p9id()){
       paintUser(userCache.user, userCache.recent);
       if(Date.now() - userCache.ts > 600000) fetchUser(false);
     }else{
@@ -2472,7 +2488,7 @@
 
   /* 打开 PSNINE 站内同步页：登录态在 WebView 里，同步完回传数据 */
   function startP9Sync(){
-    var id = (localStorage.getItem(IDKEY) || '').trim();
+    var id = p9id();
     if(!id){ toast('请先填写 PSN ID'); return; }
     if(typeof Android !== 'undefined' && Android.syncProfile){
       toast('正在打开 PSNINE 同步页…');
@@ -2500,25 +2516,46 @@
     toast('PSNINE 已同步，正在回传最新数据');
   };
 
+  function dropAllCache(){
+    try{ localStorage.removeItem(UKEY); localStorage.removeItem(PLATKEY); }catch(e){}
+    try{ localStorage.removeItem(PROGKEY); localStorage.removeItem(RECOKEY); }catch(e){}
+    userCache = null; platCache = null; progMap = null; recoData = null;
+    pickAll = []; pickPage = 0; pickMore = true;
+  }
+
   $('saveId').addEventListener('click', function(){
     var v = $('psnId').value.trim().replace(/^@/, '');
+    var p9 = $('p9Id').value.trim().replace(/^@/, '');
     var cur = localStorage.getItem(IDKEY) || '';
+    var cur9 = localStorage.getItem(P9KEY) || '';
     if(!v){
       localStorage.removeItem(IDKEY);
-      try{ localStorage.removeItem(UKEY); localStorage.removeItem(PLATKEY); }catch(e){}
-      userCache = null; platCache = null;
+      localStorage.removeItem(P9KEY);
+      dropAllCache();
       showEmptyProfile(); render();
       toast('已清除 PSN ID');
       return;
     }
-    if(v !== cur){
+    if(v !== cur || p9 !== cur9){
       localStorage.setItem(IDKEY, v);
-      try{ localStorage.removeItem(UKEY); localStorage.removeItem(PLATKEY); }catch(e){}
-      userCache = null; platCache = null;
-      pickAll = []; pickPage = 0;
+      if(p9) localStorage.setItem(P9KEY, p9);
+      else localStorage.removeItem(P9KEY);
+      dropAllCache();
       showLoadingProfile(); render();
     }
     startP9Sync();
+  });
+
+  $('saveP9Id').addEventListener('click', function(){
+    var v = $('p9Id').value.trim().replace(/^@/, '');
+    var cur9 = localStorage.getItem(P9KEY) || '';
+    if(v === cur9){ toast('PSNINE ID 未变化'); return; }
+    if(v) localStorage.setItem(P9KEY, v);
+    else localStorage.removeItem(P9KEY);
+    dropAllCache();
+    showLoadingProfile(); render();
+    fetchUser(true); fetchPlats(true);
+    toast(v ? 'PSNINE ID 已设为 ' + v : 'PSNINE ID 已恢复与 PSN ID 一致');
   });
 
   $('refreshBtn').addEventListener('click', function(){ syncAll(); });
@@ -2585,7 +2622,7 @@
       if(!progMap || !progMap[o.pid]) pids.push(o.pid);
     });
     if(!pids.length || progBusy) return;
-    var id = (localStorage.getItem(IDKEY) || '').trim();
+    var id = p9id();
     if(!id) return;
     if(typeof Android === 'undefined' || !Android.progress){
       if(!progMap) progMap = loadProgCache();
@@ -3640,7 +3677,7 @@
     }
     var cid = 't' + (++trSeq);
     trCbs[cid] = pid;
-    var psnId = (localStorage.getItem(IDKEY) || '').trim();
+    var psnId = p9id();
     try{ Android.trophies(pid, psnId, cid); }
     catch(e){ delete trCbs[cid]; $('trSum').textContent = '读取失败'; }
     setTimeout(function(){
