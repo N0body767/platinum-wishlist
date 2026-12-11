@@ -612,6 +612,51 @@
   .lvnote{margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
   .lvbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 0}
   .lvbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3E8BD8,#7CBFEF)}
+
+  /* ---------- 游戏收藏柜 ---------- */
+  .cabhead{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 8px}
+  .cabhead span{font-size:13.5px;font-weight:700;color:var(--text);letter-spacing:.2px}
+  .cabhead em{font-style:normal;font-size:10.5px;color:var(--dim);letter-spacing:.6px}
+  .cabsbs{display:flex;gap:12px;margin:0 0 8px;font-size:10.5px;color:var(--muted)}
+  .cabsbs b{color:var(--text);font-variant-numeric:tabular-nums}
+  .cabrail{display:flex;gap:10px;margin:0 -18px;padding:2px 18px 12px;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .cabrail::-webkit-scrollbar{display:none}
+  .cabcard{flex:0 0 auto;width:96px;scroll-snap-align:start;cursor:pointer;animation:pop .26s var(--ease) both}
+  .cabcard:active{transform:scale(.97)}
+  .cabc{position:relative;width:96px;height:128px;border-radius:12px;overflow:hidden;background:#EEF1F5;
+    border:1px solid var(--line);box-shadow:var(--shadow)}
+  .cabc img{width:100%;height:100%;object-fit:cover;display:block}
+  .cabc em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:24px;font-weight:800;color:rgba(255,255,255,.92)}
+  .cabtag{position:absolute;left:5px;top:5px;padding:2px 5px;border-radius:5px;
+    background:rgba(9,14,22,.62);color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.3px}
+  .cabst{position:absolute;right:5px;bottom:5px;padding:2px 6px;border-radius:999px;
+    font-size:8.5px;font-weight:700;color:#fff}
+  .cabst.want{background:rgba(0,112,209,.9)}
+  .cabst.own{background:rgba(22,120,72,.92)}
+  .cabn{margin-top:6px;font-size:10px;line-height:1.35;color:#374151;height:27px;overflow:hidden}
+  .cabm{margin-top:2px;font-size:9px;color:var(--dim);font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cabaddt{flex:0 0 auto;width:96px;height:128px;border-radius:12px;border:1px dashed #C7D2E0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    color:#93A2B5;font-size:10px;background:#FBFCFE;cursor:pointer}
+  .cabaddt b{font-size:20px;font-weight:400;line-height:1;color:#A9B6C6}
+  .cabempty{padding:14px 0 6px;font-size:11.5px;color:var(--dim);line-height:1.7}
+  .cabseg{display:flex;gap:7px;flex-wrap:wrap}
+  .cabseg span{padding:7px 13px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);
+    font-size:12px;color:#48566A;cursor:pointer}
+  .cabseg span.on{background:#202933;border-color:#202933;color:#fff;font-weight:650}
+  .cabres{display:flex;flex-direction:column;gap:6px;margin:-6px 0 13px}
+  .cabres.hide{display:none}
+  .cabrow{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;
+    background:var(--surface2);border:1px solid var(--line);cursor:pointer}
+  .cabrow img{width:30px;height:40px;border-radius:6px;object-fit:cover;background:#E8EDF3;flex:0 0 auto}
+  .cabrow .cn{flex:1;min-width:0;font-size:12px;color:var(--text);overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .cabrow .cp{font-size:9.5px;color:var(--dim);flex:0 0 auto}
+  .field input[type=date]{width:100%;background:var(--surface2);border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px;font-size:13px;color:var(--text);font-family:inherit}
 </style>
 <script>
 /* 启动看门狗：主脚本挂掉时不留白屏，至少能把错误交出去 */
@@ -729,6 +774,16 @@
     <div class="hsec"><span>已白金</span><em id="platCount">—</em></div>
     <div class="platrail" id="platRail"></div>
   </div>
+
+  <!-- 游戏收藏柜：想买的 + 已入库 -->
+  <div class="cabhead"><span>游戏收藏柜</span><em id="cabCount">0 款</em></div>
+  <div class="hchips" id="cabChips">
+    <span class="hchip on" data-c="all">全部</span>
+    <span class="hchip" data-c="want">待购</span>
+    <span class="hchip" data-c="own">已入库</span>
+  </div>
+  <div class="cabsbs" id="cabSbs"></div>
+  <div class="cabrail" id="cabRail"></div>
 
   <div class="hsec"><span>待白金清单</span><em id="hsecCount">0 款</em></div>
   <div class="hchips" id="homeChips">
@@ -1054,6 +1109,61 @@
   <div class="grab"></div>
   <div class="sheethead"><h3>PS App 等级</h3><button id="lvClose">关闭</button></div>
   <div class="sheetbody" id="lvBody"></div>
+</div>
+
+<!-- ============ 收藏柜条目 ============ -->
+<div class="sheet tall" id="cabSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="cabTitle">加入收藏柜</h3><button id="cabClose">关闭</button></div>
+  <div class="sheetbody">
+    <div class="field">
+      <label>从 PSNINE 取封面<span class="lnk" id="cabSearchBtn">搜索</span></label>
+      <input type="text" id="cabKw" placeholder="输入游戏名，如 艾尔登法环" maxlength="26" autocomplete="off">
+    </div>
+    <div class="cabres hide" id="cabResults"></div>
+    <div class="field">
+      <label>游戏名称</label>
+      <input type="text" id="cabName" placeholder="游戏名称" maxlength="40">
+    </div>
+    <div class="field">
+      <label>平台</label>
+      <div class="cabseg" id="cabPlat">
+        <span data-v="PS5">PS5</span><span data-v="PS4">PS4</span><span data-v="PS3">PS3</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>版本</label>
+      <div class="cabseg" id="cabType">
+        <span data-v="disc">实体盘</span><span data-v="digital">数字版</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>区服</label>
+      <div class="cabseg" id="cabRegion">
+        <span data-v="HK">港版</span><span data-v="JP">日版</span><span data-v="US">美版</span><span data-v="EU">欧版</span>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field"><label>价格（元）</label>
+        <input type="text" id="cabPrice" inputmode="decimal" placeholder="如 299" maxlength="9"></div>
+      <div class="field"><label>购买日期</label>
+        <input type="date" id="cabDate"></div>
+    </div>
+    <div class="field">
+      <label>状态</label>
+      <div class="cabseg" id="cabOwn">
+        <span data-v="0">待购</span><span data-v="1">已入库</span>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>备注</label>
+      <input type="text" id="cabNote" placeholder="限定版 / 二手 / 等打折" maxlength="30">
+    </div>
+  </div>
+  <div class="sheetfoot">
+    <button class="btn danger" id="cabDel">删除</button>
+    <button class="btn primary" id="cabSave">保存</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1945,6 +2055,7 @@
     $('psnPickSheet').classList.remove('on');
     $('logSheet').classList.remove('on');
     var lvs = $('lvSheet'); if(lvs) lvs.classList.remove('on');
+    var cbs2 = $('cabSheet'); if(cbs2) cbs2.classList.remove('on');
     var lb = $('logBody'); if(lb) lb.setAttribute('data-live', '0');
     editing = -1;
     actIndex = -1;
@@ -3925,6 +4036,195 @@
   function clock(){} 
 
   items = load();
+  /* ---------- 游戏收藏柜（想买的 + 已入库） ---------- */
+  var CABKEY = 'ps-platinum-cabinet-v1';
+  var cabItems = [], cabFilter = 'all', cabEdit = -1, cabPid = '', cabCover = '';
+
+  function loadCab(){
+    try{ var v = JSON.parse(localStorage.getItem(CABKEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch(e){ return []; }
+  }
+  function saveCab(){ try{ localStorage.setItem(CABKEY, JSON.stringify(cabItems)); }catch(e){} }
+
+  function cabMoney(n){
+    var v = Number(n) || 0;
+    if(!v) return '';
+    return '¥' + (v % 1 === 0 ? v : v.toFixed(2));
+  }
+  function todayStr(){
+    var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+
+  function renderCab(){
+    var rail = $('cabRail'); if(!rail) return;
+    var own = 0, want = 0, spent = 0;
+    cabItems.forEach(function(it){
+      if(it.owned){ own++; spent += Number(it.price) || 0; } else { want++; }
+    });
+    $('cabCount').textContent = cabItems.length ? cabItems.length + ' 款' : '空柜';
+    if(!cabItems.length){
+      $('cabSbs').innerHTML = '<span>想买的先记进来，已入手的会自动算进花费</span>';
+    }else{
+      $('cabSbs').innerHTML = '<span>已入库 <b>' + own + '</b></span>' +
+        '<span>待购 <b>' + want + '</b></span>' +
+        (spent ? '<span>累计 <b>' + cabMoney(spent) + '</b></span>' : '');
+    }
+
+    var show = cabItems.filter(function(it){
+      if(cabFilter === 'want') return !it.owned;
+      if(cabFilter === 'own') return !!it.owned;
+      return true;
+    });
+
+    var html = '';
+    show.forEach(function(it){
+      var idx = cabItems.indexOf(it);
+      var cover = it.cover
+        ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" decoding="async">'
+        : '<em>' + esc(initial(it.name)) + '</em>';
+      var sub = [];
+      if(it.date) sub.push(it.date.slice(5).replace('-', '/'));
+      var money = cabMoney(it.price);
+      if(money) sub.push(money);
+      if(!sub.length && it.note) sub.push(it.note);
+      html += '<div class="cabcard" data-i="' + idx + '">' +
+        '<div class="cabc" style="background:' + (it.cover ? '#EEF1F5' : GRADS[idx % GRADS.length]) + '">' +
+          cover +
+          (it.plat ? '<span class="cabtag">' + esc(it.plat) + (it.type === 'digital' ? ' 数字' : '') + '</span>' : '') +
+          '<span class="cabst ' + (it.owned ? 'own' : 'want') + '">' + (it.owned ? '已入库' : '待购') + '</span>' +
+        '</div>' +
+        '<div class="cabn">' + esc(it.name) + '</div>' +
+        '<div class="cabm">' + esc(sub.join(' · ')) + '</div>' +
+      '</div>';
+    });
+    html += '<div class="cabaddt" id="cabAddTile"><b>+</b><span>加入游戏</span></div>';
+    rail.innerHTML = html;
+  }
+
+  function segSet(id, val){
+    var box = $(id); if(!box) return;
+    Array.prototype.forEach.call(box.children, function(x){
+      x.classList.toggle('on', String(x.getAttribute('data-v')) === String(val));
+    });
+  }
+  function segGet(id){
+    var box = $(id); if(!box) return '';
+    var on = box.querySelector('.on');
+    return on ? on.getAttribute('data-v') : '';
+  }
+
+  function openCab(i){
+    cabEdit = (i === undefined ? -1 : i);
+    var it = (i >= 0 && cabItems[i]) ? cabItems[i] : {plat:'PS5', type:'disc', region:'HK', owned:0};
+    cabPid = it.pid || '';
+    cabCover = it.cover || '';
+    $('cabTitle').textContent = (i >= 0) ? '编辑收藏' : '加入收藏柜';
+    $('cabName').value = it.name || '';
+    $('cabKw').value = '';
+    $('cabPrice').value = it.price || '';
+    $('cabDate').value = it.date || (it.owned ? todayStr() : '');
+    $('cabNote').value = it.note || '';
+    segSet('cabPlat', it.plat || 'PS5');
+    segSet('cabType', it.type || 'disc');
+    segSet('cabRegion', it.region || 'HK');
+    segSet('cabOwn', it.owned ? '1' : '0');
+    var rs = $('cabResults');
+    rs.classList.add('hide'); rs.innerHTML = '';
+    $('cabDel').style.display = (i >= 0) ? 'block' : 'none';
+    $('scrim').classList.add('on');
+    $('cabSheet').classList.add('on');
+  }
+
+  $('cabRail').addEventListener('click', function(e){
+    if(e.target.closest('#cabAddTile')){ openCab(-1); return; }
+    var c = e.target.closest('.cabcard');
+    if(!c) return;
+    openCab(Number(c.getAttribute('data-i')));
+  });
+  $('cabChips').addEventListener('click', function(e){
+    var c = e.target.closest('.hchip');
+    if(!c) return;
+    Array.prototype.forEach.call(this.children, function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    cabFilter = c.getAttribute('data-c');
+    renderCab();
+  });
+  ['cabPlat','cabType','cabRegion','cabOwn'].forEach(function(id){
+    $(id).addEventListener('click', function(e){
+      var s = e.target.closest('span');
+      if(!s) return;
+      Array.prototype.forEach.call(this.children, function(x){ x.classList.remove('on'); });
+      s.classList.add('on');
+    });
+  });
+
+  $('cabSearchBtn').addEventListener('click', function(){
+    var kw = $('cabKw').value.trim();
+    if(!kw){ toast('先输入游戏名'); return; }
+    var box = $('cabResults');
+    box.classList.remove('hide');
+    box.innerHTML = '<div class="cabrow"><span class="cn">正在 PSNINE 搜索…</span></div>';
+    nativeSearch(kw).then(function(list){
+      if(!list.length){
+        box.innerHTML = '<div class="cabrow"><span class="cn">没有匹配结果，可直接手填名称</span></div>';
+        return;
+      }
+      box._list = list.slice(0, 8);
+      box.innerHTML = box._list.map(function(g, i){
+        return '<div class="cabrow" data-r="' + i + '">' +
+          (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '<img alt="">') +
+          '<span class="cn">' + esc(g.name) + '</span>' +
+          '<span class="cp">' + esc(g.plat || '') + '</span>' +
+        '</div>';
+      }).join('');
+    }).catch(function(err){
+      box.innerHTML = '<div class="cabrow"><span class="cn">' + esc(err.message || '搜索失败') + '</span></div>';
+    });
+  });
+  $('cabResults').addEventListener('click', function(e){
+    var row = e.target.closest('.cabrow');
+    if(!row || !row.hasAttribute('data-r')) return;
+    var g = (this._list || [])[Number(row.getAttribute('data-r'))];
+    if(!g) return;
+    $('cabName').value = g.name || '';
+    cabPid = g.id || '';
+    cabCover = g.cover || '';
+    if(g.plat && /PS5/i.test(g.plat)) segSet('cabPlat', 'PS5');
+    else if(g.plat && /PS4/i.test(g.plat)) segSet('cabPlat', 'PS4');
+    $('cabResults').classList.add('hide');
+    toast('已取回封面与平台');
+  });
+
+  $('cabSave').addEventListener('click', function(){
+    var name = $('cabName').value.trim();
+    if(!name){ $('cabName').focus(); toast('请填写游戏名称'); return; }
+    var data = {
+      pid: cabPid || '',
+      name: name,
+      cover: cabCover || '',
+      plat: segGet('cabPlat') || 'PS5',
+      type: segGet('cabType') || 'disc',
+      region: segGet('cabRegion') || 'HK',
+      price: String($('cabPrice').value || '').replace(/[^\d.]/g, ''),
+      date: $('cabDate').value || '',
+      owned: segGet('cabOwn') === '1' ? 1 : 0,
+      note: $('cabNote').value.trim()
+    };
+    var wasEdit = cabEdit >= 0;
+    if(wasEdit) cabItems[cabEdit] = data;
+    else cabItems.unshift(data);
+    saveCab(); renderCab(); closeSheet();
+    toast(wasEdit ? '已保存' : '已加入收藏柜');
+  });
+  $('cabDel').addEventListener('click', function(){
+    if(cabEdit < 0) return;
+    cabItems.splice(cabEdit, 1);
+    saveCab(); renderCab(); closeSheet();
+    toast('已移出收藏柜');
+  });
+  $('cabClose').addEventListener('click', closeSheet);
+
   progMap = loadProgCache();
   recoData = loadRecoCache();
   psnCache = loadPsn();
@@ -3938,6 +4238,8 @@
       ((psnCache && psnCache.titles) ? psnCache.titles.length : 0) + ' 条');
   var __t0 = (window.performance && performance.now) ? performance.now() : 0;
   render();
+  cabItems = loadCab();
+  renderCab();
   if(__t0) log('首屏渲染 ' + Math.round(performance.now() - __t0) + 'ms');
   window.__ready = true;
   var __lc = $('logCount'); if(__lc) __lc.textContent = logLoad().length + ' 条 · 导出';
