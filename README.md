@@ -9,7 +9,7 @@
 
 |  |  |
 |---|---|
-| 版本 | 1.9.12 (versionCode 30) |
+| 版本 | 1.10.3 (versionCode 35) |
 | 平台 | Android 7.0+（minSdk 24，targetSdk 34） |
 | 包体 | 1.2 MB（无 so 库、无本地图片） |
 | 构建 | 无 Gradle：aapt2 + javac + d8 + apksigner |
@@ -18,6 +18,10 @@
 非官方应用，与 Sony Interactive Entertainment、PlayStation、PSNINE 均无关联。
 
 ---
+
+## 视觉
+
+沿用 1.9 的浅灰底 + 白卡 + `#0070D1` 主色，只把底栏做成悬浮 dock：实心白底、五项（收藏柜 / 发现 / 清单 / 游戏生涯 / 我的），中间「清单」为 dock 内实心圆盘主入口。dock 刻意不用 `backdrop-filter`，半透明模糊会把身后蓝色按钮的光晕吸上来，整条栏发蓝紫。所有改动只在 CSS 层，DOM 与脚本逻辑不变。
 
 ## 功能
 
