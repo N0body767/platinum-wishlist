@@ -2418,6 +2418,7 @@
      对方站点带 X-Frame-Options: SAMEORIGIN，iframe 会被拦，
      所以由原生层叠一个独立 WebView，本地页只负责出加载/失败状态。 */
   var CAREER_SITE = 'https://www.gamewite.com/';
+  var careerReady = false, careerBad = false;
 
   function careerNative(){
     return (typeof Android !== 'undefined' && Android.careerOpen) ? Android : null;
@@ -2437,12 +2438,21 @@
     box.querySelector('.cspin').style.display = withBtns ? 'none' : '';
   }
   window.__careerBegin = function(){
+    careerReady = false; careerBad = false;
     careerState(true, '正在加载 拾光游记…', false);
   };
   window.__careerLoaded = function(){
+    careerReady = true; careerBad = false;
     careerState(false);
   };
+  window.__careerProgress = function(p){
+    if(careerReady) return;
+    var box = $('careerState');
+    if(!box || box.style.display === 'none') return;
+    $('careerMsg').textContent = '正在加载 拾光游记… ' + p + '%';
+  };
   window.__careerFail = function(msg){
+    careerReady = false; careerBad = true;
     careerState(true, (msg ? msg + ' · ' : '') + '暂时打不开 拾光游记', true);
   };
 
@@ -2452,7 +2462,8 @@
       careerState(true, '当前环境不支持内嵌浏览，请在 App 内查看', true);
       return;
     }
-    careerState(true, '正在加载 拾光游记…', false);
+    // 预热已完成就直接亮出来，不再闪一次转圈；已出错误页就保留错误页等用户点重试
+    if(!careerReady && !careerBad) careerState(true, '正在加载 拾光游记…', false);
     try{ n.careerOpen(tabbarPx()); }catch(e){}
   }
   function leaveCareer(){

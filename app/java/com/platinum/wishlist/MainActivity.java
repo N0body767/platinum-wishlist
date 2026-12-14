@@ -116,6 +116,41 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         web.loadUrl(HOME_URL);
+        preloadCareer();
+    }
+
+    /**
+     * 静默预热：站点首屏要跨境外链十几个 chunk，冷启动实测 TLS 2.3s + TTFB 2.6s，
+     * 等用户点 tab 才开始请求就是 6~8 秒的白屏。这里在启动 2.2s 后（Wi-Fi 下）
+     * 先把页面拉下来，用户真点开时基本已经就绪。
+     */
+    private void preloadCareer() {
+        ui.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (career == null || careerWanted || careerFailed) return;
+                String cur = career.getUrl();
+                if (cur != null && cur.length() > 0) return;
+                if (!onWifiOrEthernet()) return;
+                career.setAlpha(0f);
+                career.loadUrl(CAREER_URL);
+            }
+        }, 2200);
+    }
+
+    private boolean onWifiOrEthernet() {
+        try {
+            android.net.ConnectivityManager cm =
+                    (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+            if (ni == null || !ni.isConnected()) return false;
+            int t = ni.getType();
+            return t == android.net.ConnectivityManager.TYPE_WIFI
+                    || t == android.net.ConnectivityManager.TYPE_ETHERNET;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /* ---------------- 游戏生涯（内嵌 gamewite） ---------------- */
@@ -133,6 +168,9 @@ public class MainActivity extends Activity {
         cs.setSupportZoom(false);
         cs.setBuiltInZoomControls(false);
         cs.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // 站点是 Nuxt SPA，首屏要拉十几个 chunk（跨境 TLS 握手 + TTFB 各 2~4s），
+        // 切走时保持离屏渲染，回来不用整页重绘。
+        try { cs.setOffscreenPreRaster(true); } catch (Exception ignored) { }
         if (Build.VERSION.SDK_INT >= 21) {
             cs.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
             try { CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); } catch (Exception ignored) { }
@@ -166,7 +204,14 @@ public class MainActivity extends Activity {
                 notifyPage("window.__careerFail&&window.__careerFail('" + esc(description) + "')");
             }
         });
-        v.setWebChromeClient(new WebChromeClient());
+        v.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                if (newProgress < 100) {
+                    notifyPage("window.__careerProgress&&window.__careerProgress(" + newProgress + ")");
+                }
+            }
+        });
         return v;
     }
 
