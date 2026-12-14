@@ -43,7 +43,7 @@ public class PsnPlaytime {
     private static final String PREF = "psn_auth";
 
     /** 带提示标记的异常：needNpsso=true 表示需要用户重新填 NPSSO */
-    private static class PsnError extends Exception {
+    static class PsnError extends Exception {
         final boolean needNpsso;
         PsnError(String msg, boolean need) {
             super(msg);
@@ -94,6 +94,50 @@ public class PsnPlaytime {
 
     public static void forget(Context ctx) {
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().clear().apply();
+    }
+
+    /**
+     * 供其它 PSN 请求复用同一份访问令牌（奖杯明细等）。
+     * 未配置 NPSSO 时抛 PsnError(needNpsso=true)，调用方据此回退到别的数据源。
+     */
+    static String tokenOf(Context ctx) throws Exception {
+        SharedPreferences sp = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        String npsso = sp.getString("npsso", "");
+        if (npsso == null || npsso.length() == 0) {
+            throw new PsnError("还没有填写 NPSSO", true);
+        }
+        StringBuilder log = new StringBuilder();
+        return token(sp, npsso, log);
+    }
+
+    /** 当前账号的 accountId（奖杯明细接口路径里要用），拿不到返回空串 */
+    static String accountIdOf(String token, StringBuilder log) {
+        String[] urls = {
+                "https://m.np.playstation.com/api/account/v1/users/me/accountId",
+                "https://web.np.playstation.com/api/account/v1/users/me/accountId"
+        };
+        for (int i = 0; i < urls.length; i++) {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(urls[i]).openConnection();
+                c.setConnectTimeout(10000);
+                c.setReadTimeout(15000);
+                c.setRequestProperty("Authorization", "Bearer " + token);
+                c.setRequestProperty("Accept", "application/json");
+                c.setRequestProperty("User-Agent", UA);
+                int code = c.getResponseCode();
+                String body = read(code < 400 ? c.getInputStream() : c.getErrorStream());
+                log.append("| acc").append(i + 1).append(":").append(code);
+                if (code != 200) continue;
+                String id = new JSONObject(body).optString("accountId", "");
+                if (id.length() > 0) return id;
+            } catch (Exception ex) {
+                log.append("| acc-err:").append(snip(msgOf(ex)));
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        return "";
     }
 
     /* ---------------- 授权 ---------------- */
@@ -396,6 +440,17 @@ public class PsnPlaytime {
                     // 已拿到的白金数：>0 就是这游戏白了（比 progress=100 更可靠，无白金杯的游戏不会误判）
                     JSONObject earned = t.optJSONObject("earnedTrophies");
                     one.put("w", earned == null ? 0 : earned.optInt("platinum", 0));
+                    // 金/银/铜也带上：清单的进度条与四色计数不再依赖 psnine 的游戏记录页
+                    one.put("g", earned == null ? 0 : earned.optInt("gold", 0));
+                    one.put("s", earned == null ? 0 : earned.optInt("silver", 0));
+                    one.put("b", earned == null ? 0 : earned.optInt("bronze", 0));
+                    JSONObject defined = t.optJSONObject("definedTrophies");
+                    one.put("dp", defined == null ? 0 : defined.optInt("platinum", 0));
+                    one.put("dg", defined == null ? 0 : defined.optInt("gold", 0));
+                    one.put("ds", defined == null ? 0 : defined.optInt("silver", 0));
+                    one.put("db", defined == null ? 0 : defined.optInt("bronze", 0));
+                    one.put("pf", t.optString("trophyTitlePlatform", ""));
+                    one.put("lu", t.optString("lastUpdatedDateTime", ""));
                     out.put(one);
                 }
                 log.append(" kept:").append(out.length());

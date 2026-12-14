@@ -319,14 +319,26 @@ public class MainActivity extends Activity {
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    String payload;
+                    String payload = null;
                     try {
-                        // 带 psnid 抓取，psnine 才会标出每个奖杯是否获得、什么时候获得
-                        HttpResult r = psnineGet(PsnineTrophies.url(pid, psnId));
-                        if (r.code != 200) {
-                            payload = "{\"ok\":false,\"msg\":\"PSNINE 返回 " + r.code + "\"}";
+                        // 统计走 PSN 官方：PS App 上一拿杯就能看到，不必等 PSNINE 同步
+                        payload = PsnTrophies.fetch(MainActivity.this, pid);
+                        if (payload != null) {
+                            // 攻略仍来自 PSNINE，只补「攻略页 id + 条数」，拿不到不影响统计
+                            try {
+                                HttpResult r = psnineGet(PsnineTrophies.url(pid, psnId));
+                                if (r.code == 200) payload = PsnTrophies.mergeTips(payload, r.body);
+                            } catch (Exception ignored) { }
                         } else {
-                            payload = PsnineTrophies.parse(r.body);
+                            // 没配 NPSSO 或官方接口不可用 → 回退原来的 PSNINE 抓取
+                            HttpResult r = psnineGet(PsnineTrophies.url(pid, psnId));
+                            if (r.code == 200) {
+                                payload = PsnineTrophies.parse(r.body);
+                            } else {
+                                payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(
+                                        "PSN 官方与 PSNINE 都读不到这组奖杯（PSNINE " + r.code
+                                        + "）。可在「我的」填写 NPSSO 后重试") + "}";
+                            }
                         }
                     } catch (Exception e) {
                         payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(msgOf(e)) + "}";

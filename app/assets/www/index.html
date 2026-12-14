@@ -563,6 +563,11 @@
   .trend{text-align:center;font-size:10.5px;color:var(--dim);padding:12px 0 4px}
   .trsum{flex-wrap:wrap}
   .trgot{margin-left:auto;font-size:10px;font-weight:700;color:var(--ps);white-space:nowrap}
+  .trsrc{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--dim);
+    padding:0 0 8px;line-height:1.4}
+  .trsrc b{font-weight:700;color:#6B7280}
+  .trtips{font-size:9px;font-weight:700;color:#A05F00;background:rgba(178,106,0,.11);
+    border-radius:999px;padding:1px 5px;margin-left:5px}
   .trchips{display:flex;gap:7px;padding:2px 0 10px}
   .trchip{font-size:11px;padding:5px 11px;border-radius:999px;background:var(--surface2);
     color:var(--muted);border:1px solid transparent;cursor:pointer;white-space:nowrap}
@@ -1387,6 +1392,29 @@
     }
     return null;
   }
+
+  /**
+   * 「我的」页统计：优先 PSN 官方（PS App 同源，无需 PSNINE 同步）。
+   * 总游戏 / 完美数 / 完成率由官方奖杯组列表现算，只有拿不到时才退回 PSNINE 资料。
+   */
+  function psnStats(){
+    var v = psnSum();
+    var npc = (psnCache && psnCache.npc) || [];
+    if(!v && !npc.length) return null;
+    var games = npc.length, perfect = 0, sum = 0;
+    npc.forEach(function(n){
+      if(Number(n.w) > 0) perfect++;
+      sum += Number(n.p) || 0;
+    });
+    return {
+      lv: v ? v.lv : 0, tier: v ? v.tier : 0, prog: v ? v.prog : 0,
+      p: v ? v.p : 0, g: v ? v.g : 0, s: v ? v.s : 0, b: v ? v.b : 0,
+      total: v ? ((v.p || 0) + (v.g || 0) + (v.s || 0) + (v.b || 0)) : 0,
+      games: games, perfect: perfect,
+      rate: games ? Math.round(sum / games) : 0,
+      src: 'PSN 官方'
+    };
+  }
   function openLvSheet(){
     var v = psnSum(), t = trophyTotals();
     var body = '';
@@ -1655,7 +1683,9 @@
         if(nmKey(o.name) === nmKey(n.n)) ref = o;
       });
       addPlat({
-        pid: '', pidKey: pidKey, name: n.n || '', cover: n.img || '',
+        // psnine 的游戏 id 就是 NPWR 数字，官方奖杯组也用它当 pid：
+        // 这样纯 PSN 来源的已白金条目也能打开奖杯详情与 PSNINE 攻略
+        pid: pidKey, pidKey: pidKey, name: n.n || '', cover: n.img || '',
         white: white, npwr: n.k || '',
         diff: ref ? (Number(ref.diff) || 0) : 0,
         hours: ref ? (Number(ref.hours) || 0) : 0,
@@ -1835,9 +1865,20 @@
   var syncBusy = false;
   function syncAll(){
     if(syncBusy) return;
-    var id = p9id();
-    if(!id){ toast('先填写 PSN ID'); goPage('me'); return; }
     if(typeof Android === 'undefined'){ toast('请在 App 内使用同步功能'); return; }
+    var id = p9id();
+    psnCache = psnCache || loadPsn();
+    // 没填 PSN ID 也能同步：奖杯统计已经走 PSN 官方，PSNINE 只补充资料与攻略
+    if(!id){
+      if(psnCache && psnCache.on){
+        psnSync('');
+        toast('正在刷新 PSN 官方奖杯与时长…');
+        return;
+      }
+      toast('先填写 PSN ID，或到「我的」连接 NPSSO');
+      goPage('me');
+      return;
+    }
     syncBusy = true;
     platAliasTried = {};   // 每次同步重置：上次被上限截断的，这次继续补
     var btns = [$('homeSync'), $('refreshBtn')];
@@ -2495,6 +2536,45 @@
     }
   }
 
+  /**
+   * 只刷「等级 + 四色 + 总游戏/完美/完成率/总奖杯」这一块。
+   * PSN 官方数据到了就与 PSNINE 是否同步过无关。
+   * @return true 表示画了官方数据
+   */
+  function paintStats(u){
+    var st = psnStats();
+    if(st){
+      if(st.lv){
+        $('mLv').hidden = false;
+        $('mLv').textContent = 'Lv ' + st.lv;
+      }
+      $('tP').textContent = st.p;
+      $('tG').textContent = st.g;
+      $('tS').textContent = st.s;
+      $('tB').textContent = st.b;
+      $('mTrophies').hidden = false;
+      $('hGames').textContent = st.games;
+      $('hPerfect').textContent = st.perfect;
+      $('hRate').innerHTML = st.rate + '<i>%</i>';
+      $('hTrophies').textContent = st.total;
+      $('mHStats').hidden = false;
+      return true;
+    }
+    if(!u) return false;
+    if(u.level){ $('mLv').hidden = false; $('mLv').textContent = u.level; }
+    $('tP').textContent = u.platinum || 0;
+    $('tG').textContent = u.gold || 0;
+    $('tS').textContent = u.silver || 0;
+    $('tB').textContent = u.bronze || 0;
+    $('mTrophies').hidden = false;
+    $('hGames').textContent = u.games || 0;
+    $('hPerfect').textContent = u.perfect || 0;
+    $('hRate').innerHTML = (u.rate || '0') + '<i>%</i>';
+    $('hTrophies').textContent = u.trophies || 0;
+    $('mHStats').hidden = false;
+    return false;
+  }
+
   function paintUser(u, recent){
     if(!u) return;
     $('refreshBtn').classList.remove('spin');
@@ -2507,7 +2587,11 @@
     if(u.pit && u.pit !== '0') bits.push(u.pit + ' 个坑');
     $('mSub').textContent = bits.length ? bits.join(' · ') : 'PSNINE 个人主页';
 
-    if(u.level){ $('mLv').hidden = false; $('mLv').textContent = u.level; }
+    // 等级与四色奖杯：PSN 官方优先，PSNINE 只作兜底
+    if(!paintStats(u) && u.level){
+      $('mLv').hidden = false;
+      $('mLv').textContent = u.level;
+    }
 
     if(u.avatar){
       var img = $('hAvatarImg');
@@ -2522,18 +2606,6 @@
       $('hAvatarTxt').textContent = initial(u.name || 'P');
       setHomeAvatar('', u.name);
     }
-
-    $('tP').textContent = u.platinum || 0;
-    $('tG').textContent = u.gold || 0;
-    $('tS').textContent = u.silver || 0;
-    $('tB').textContent = u.bronze || 0;
-    $('mTrophies').hidden = false;
-
-    $('hGames').textContent = u.games || 0;
-    $('hPerfect').textContent = u.perfect || 0;
-    $('hRate').innerHTML = (u.rate || '0') + '<i>%</i>';
-    $('hTrophies').textContent = u.trophies || 0;
-    $('mHStats').hidden = false;
 
     var box = $('recentList');
     if(recent && recent.length){
@@ -2563,14 +2635,25 @@
     loadingUser = false;
     $('refreshBtn').classList.remove('spin');
     $('mName').textContent = localStorage.getItem(IDKEY) || '未设置 PSN ID';
-    $('mSub').textContent = msg || '同步失败，点右上角重试';
+    // PSNINE 挂了不影响奖杯统计：只要连过 PSN 就把官方数据画出来
+    if(paintStats(userCache && userCache.user)){
+      $('mSub').textContent = (msg || 'PSNINE 同步失败') + ' · 奖杯统计来自 PSN 官方';
+    }else{
+      $('mSub').textContent = msg || '同步失败，点右上角重试';
+    }
   }
 
   function fetchUser(force){
     var id = p9id();
     if(!id || loadingUser) return;
     if(typeof Android === 'undefined' || !Android.user){
-      $('mSub').textContent = '请在 App 内使用同步功能';
+      if(paintStats(userCache && userCache.user)){
+        $('mName').textContent = (userCache && userCache.user && userCache.user.name)
+          || localStorage.getItem(IDKEY) || 'PSN 账号';
+        $('mSub').textContent = 'PSN 官方奖杯统计';
+      }else{
+        $('mSub').textContent = '请在 App 内使用同步功能';
+      }
       return;
     }
     loadingUser = true;
@@ -2613,7 +2696,15 @@
     $('psnId').value = id;
     $('p9Id').value = (localStorage.getItem(P9KEY) || '').trim();
     userCache = loadUCache();
-    if(!p9id()){ showEmptyProfile(); return; }
+    if(!p9id()){
+      showEmptyProfile();
+      // 只连了 PSN（NPSSO）没填 PSN ID 时，官方统计照样能看
+      if(paintStats(null)){
+        $('mName').textContent = 'PSN 账号';
+        $('mSub').textContent = 'PSN 官方奖杯数据 · 填 PSN ID 可补充 PSNINE 资料';
+      }
+      return;
+    }
     if(userCache && userCache.id === p9id()){
       paintUser(userCache.user, userCache.recent);
       if(Date.now() - userCache.ts > 600000) fetchUser(false);
@@ -2750,8 +2841,44 @@
       '</span></div>';
   }
 
+  /** PSN 官方奖杯组 → 清单进度条目（与 psnine 游戏记录同结构，字段名保持一致） */
+  function psnProgEntry(n){
+    if(!n) return null;
+    var pid = String(Number(String(n.k || '').replace(/\D/g, '')) || '');
+    if(!pid) return null;
+    return {
+      id: pid, name: n.n || '', cover: n.img || '', plat: n.pf || '',
+      prog: Math.max(0, Math.min(100, Number(n.p) || 0)),
+      white: Number(n.w) || 0, gold: Number(n.g) || 0,
+      silver: Number(n.s) || 0, bronze: Number(n.b) || 0,
+      total: (Number(n.dp) || 0) + (Number(n.dg) || 0) + (Number(n.ds) || 0) + (Number(n.db) || 0),
+      src: 'psn'
+    };
+  }
+  /** 用官方奖杯组覆盖清单进度；返回写入条数（0 表示没有 PSN 数据） */
+  function fillProgFromPsn(){
+    var npc = (psnCache && psnCache.npc) || [];
+    if(!npc.length) return 0;
+    progMap = progMap || {};
+    var cnt = 0;
+    npc.forEach(function(n){
+      var e = psnProgEntry(n);
+      if(!e) return;
+      var old = progMap[e.id] || {};
+      // 攻略估算的难度/时长 psnine 才有，保留
+      e.diff = Number(old.diff) || 0;
+      e.hours = Number(old.hours) || 0;
+      progMap[e.id] = e;
+      cnt++;
+    });
+    if(cnt) saveProgCache();
+    return cnt;
+  }
+
   function syncProgress(){
     if(!progMap) progMap = loadProgCache();
+    // PSN 官方有奖杯组就不必再扫 PSNINE 的游戏记录页
+    if(fillProgFromPsn()){ render(); return; }
     var pids = [], seen = {};
     items.forEach(function(o){
       if(!o.pid || seen[o.pid]) return;
@@ -3520,6 +3647,9 @@
                 npc: data.npc || [], sum: data.sum || null, dbg: data.dbg || ''};
     psnIdx = null; npcIdx = null; titlesForCache = {}; looseIdx = null;
     savePsn();
+    // 官方奖杯组到位：清单进度、「我的」统计都改用它，不再等 PSNINE 同步
+    fillProgFromPsn();
+    paintStats(userCache && userCache.user);
     render();
     paintLevel();
     log('PSN 时长 ok · ' + (data.count || 0) + ' 条记录 · 奖杯组 ' + (data.npc || []).length +
@@ -3773,14 +3903,17 @@
   $('psnListBtn').addEventListener('click', openPsnList);
 
   /* ---------- 单游戏奖杯详情 ---------- */
-  var TRKEY = 'ps-platinum-trophy-v2';
-  var trSeq = 0, trCbs = {}, trOpen = '', trData = null, trFilter = 'all';
+  var TRKEY = 'ps-platinum-trophy-v3';
+  var trSeq = 0, trCbs = {}, trOpen = '', trData = null, trFilter = 'all', trPid = '';
 
   function trLoad(pid){
     try{
       var all = JSON.parse(localStorage.getItem(TRKEY) || '{}');
       var v = all[pid];
-      if(v && Date.now() - v.ts < 86400000) return v.data;
+      if(!v) return null;
+      // 官方数据变化快（PS App 一拿杯就有），缓存只留 3 小时；PSNINE 兜底数据留 24 小时
+      var ttl = (v.data && v.data.src === 'psn') ? 3 * 3600000 : 86400000;
+      if(Date.now() - v.ts < ttl) return v.data;
     }catch(e){}
     return null;
   }
@@ -3797,6 +3930,7 @@
   function openTrophies(pid, name){
     if(!pid){ toast('这条是手动添加的，没有奖杯数据'); return; }
     trOpen = pid;
+    trPid = pid;
     trData = null;
     trFilter = 'all';
     $('trTitle').textContent = name || '奖杯列表';
@@ -3866,6 +4000,10 @@
       chipHtml('got', '已获得 ' + got) +
       chipHtml('miss', '未获得 ' + Math.max(0, total - got)) + '</div>';
 
+    var srcTag = data.src === 'psn'
+      ? '统计：<b>PSN 官方</b>（PS App 同步） · 攻略：<b>PSNINE</b>'
+      : '统计与攻略：<b>PSNINE</b>（填写 NPSSO 后可改为官方实时数据）';
+
     var ch = {platinum: '白', gold: '金', silver: '银', bronze: '铜'};
     var html = '';
     items.forEach(function(t){
@@ -3880,9 +4018,13 @@
       }else{
         when = '<div class="trmiss">未获得</div>';
       }
-      html += '<div class="trrow' + (t.e ? ' got' : ' dim') + '" data-tid="' + esc(t.id) + '">' +
+      var guide = t.id
+        ? 'https://www.psnine.com/trophy/' + t.id
+        : 'https://www.psnine.com/psngame/' + trPid;
+      html += '<div class="trrow' + (t.e ? ' got' : ' dim') + '" data-guide="' + esc(guide) + '">' +
         '<div class="trdot ' + esc(t.ty) + '">' + troIc(t.ty, 24) + '</div>' +
         '<div class="trmain"><div class="trn">' + esc(t.n) +
+          (Number(t.tips) > 0 ? '<span class="trtips">攻略 ' + t.tips + '</span>' : '') +
           (t.pct ? '<span class="trr">' + esc(t.pct) + '%</span>' : '') + '</div>' +
           '<div class="trd">' + esc(t.d || '') + '</div></div>' +
         '<div class="trmeta">' + when + '</div>' +
@@ -3893,7 +4035,7 @@
     }else{
       html += '<div class="trend">点任意奖杯查看 PSNINE 攻略</div>';
     }
-    $('trList').innerHTML = chips + html;
+    $('trList').innerHTML = chips + '<div class="trsrc">' + srcTag + '</div>' + html;
   }
   function chipHtml(k, label){
     return '<span class="trchip' + (trFilter === k ? ' on' : '') + '" data-f="' + k + '">' + label + '</span>';
@@ -3905,9 +4047,9 @@
   });
 
   $('trList').addEventListener('click', function(e){
-    var row = e.target.closest('[data-tid]');
+    var row = e.target.closest('[data-guide]');
     if(!row) return;
-    openExternal('https://www.psnine.com/trophy/' + row.dataset.tid);
+    openExternal(row.dataset.guide);
   });
   $('trClose').addEventListener('click', closeSheet);
 
