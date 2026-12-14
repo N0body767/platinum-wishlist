@@ -397,15 +397,37 @@ public class PsnPlaytime {
 
     /**
      * 奖杯组列表 → [{k:"NPWR13822", n:"艾尔登法环", img, p:进度}]
-     * 只用来做「pid → 官方名称」的桥，拿不到就返回空数组，不影响已读到的时长。
+     * 既是「pid → 官方名称」的桥，也是「总游戏 / 完美数 / 完成率」的数据源，
+     * 空列表会让前端三个指标全是 0，所以端点与分页大小都做回退：
+     * 旧写法 limit=800 会被接口按 400 拒掉（gamelist 用的也是 200），这是列表为空的头号嫌疑。
      */
     private static JSONArray trophyTitles(String token, StringBuilder log) {
+        String accountId = accountIdOf(token, log);
+        String[][] tries = {
+                {"https://m.np.playstation.com/api/trophy/v1/users/me/titles", "100"},
+                {"https://m.np.playstation.com/api/trophy/v1/users/me/titles", "200"},
+                {"https://m.np.playstation.com/api/trophy/v1/users/me/trophyTitles", "100"},
+                {"https://web.np.playstation.com/api/trophy/v1/users/me/trophyTitles", "100"},
+                {"https://m.np.playstation.com/api/trophy/v1/users/" + accountId + "/trophyTitles", "100"},
+                {"https://m.np.playstation.com/api/trophy/v1/users/" + accountId + "/titles", "100"},
+        };
+        for (int t = 0; t < tries.length; t++) {
+            if (tries[t][0].indexOf("/users//") >= 0) continue; // 没拿到 accountId 就跳过
+            JSONArray out = trophyTitlesOnce(token, tries[t][0], tries[t][1], log, t + 1);
+            if (out.length() > 0) return out;
+        }
+        return new JSONArray();
+    }
+
+    /** 单个端点拉一遍；拿到任意一条就返回，全空/报错返回空数组让上一家继续试 */
+    private static JSONArray trophyTitlesOnce(String token, String base, String limit,
+                                              StringBuilder log, int attempt) {
         JSONArray out = new JSONArray();
         int offset = 0;
+        String tag = "npc" + attempt;
         try {
-            for (int page = 0; page < 3; page++) {
-                String url = "https://m.np.playstation.com/api/trophy/v1/users/me/titles"
-                        + "?limit=800&offset=" + offset;
+            for (int page = 0; page < 12; page++) {
+                String url = base + "?limit=" + limit + "&offset=" + offset;
                 HttpURLConnection c = null;
                 String body;
                 int code;
@@ -423,49 +445,50 @@ public class PsnPlaytime {
                 } finally {
                     if (c != null) c.disconnect();
                 }
-                log.append("| npc").append(page + 1).append(":").append(code);
+                log.append("| ").append(tag).append("p").append(page + 1).append(":").append(code);
                 if (code != 200) {
-                    log.append(" body:").append(snip(body));
+                    if (page == 0) log.append(" body:").append(snip(body));
                     break;
                 }
                 JSONObject o = new JSONObject(body);
                 JSONArray ts = o.optJSONArray("trophyTitles");
+                if (ts == null) ts = o.optJSONArray("titles");
                 if (ts == null || ts.length() == 0) break;
                 for (int i = 0; i < ts.length(); i++) {
-                    JSONObject t = ts.optJSONObject(i);
-                    if (t == null) continue;
-                    String npc = t.optString("npCommunicationId", "");
+                    JSONObject tt = ts.optJSONObject(i);
+                    if (tt == null) continue;
+                    String npc = tt.optString("npCommunicationId", "");
                     String k = npwrOf(npc);
                     if (k.length() == 0) continue;
                     JSONObject one = new JSONObject();
                     one.put("k", k);
-                    one.put("n", t.optString("trophyTitleName", ""));
-                    one.put("img", t.optString("trophyTitleIconUrl", ""));
-                    one.put("p", t.optInt("progress", 0));
+                    one.put("n", tt.optString("trophyTitleName", tt.optString("name", "")));
+                    one.put("img", tt.optString("trophyTitleIconUrl", ""));
+                    one.put("p", tt.optInt("progress", 0));
                     // 已拿到的白金数：>0 就是这游戏白了（比 progress=100 更可靠，无白金杯的游戏不会误判）
-                    JSONObject earned = t.optJSONObject("earnedTrophies");
+                    JSONObject earned = tt.optJSONObject("earnedTrophies");
                     one.put("w", earned == null ? 0 : earned.optInt("platinum", 0));
                     // 金/银/铜也带上：清单的进度条与四色计数不再依赖 psnine 的游戏记录页
                     one.put("g", earned == null ? 0 : earned.optInt("gold", 0));
                     one.put("s", earned == null ? 0 : earned.optInt("silver", 0));
                     one.put("b", earned == null ? 0 : earned.optInt("bronze", 0));
-                    JSONObject defined = t.optJSONObject("definedTrophies");
+                    JSONObject defined = tt.optJSONObject("definedTrophies");
                     one.put("dp", defined == null ? 0 : defined.optInt("platinum", 0));
                     one.put("dg", defined == null ? 0 : defined.optInt("gold", 0));
                     one.put("ds", defined == null ? 0 : defined.optInt("silver", 0));
                     one.put("db", defined == null ? 0 : defined.optInt("bronze", 0));
-                    one.put("pf", t.optString("trophyTitlePlatform", ""));
-                    one.put("lu", t.optString("lastUpdatedDateTime", ""));
+                    one.put("pf", tt.optString("trophyTitlePlatform", ""));
+                    one.put("lu", tt.optString("lastUpdatedDateTime", ""));
                     out.put(one);
                 }
                 log.append(" kept:").append(out.length());
                 int total = o.optInt("totalItemCount", 0);
                 offset += ts.length();
-                if (ts.length() < 800) break;
+                if (ts.length() < Integer.parseInt(limit)) break;
                 if (total > 0 && offset >= total) break;
             }
         } catch (Exception e) {
-            log.append("| npc-err:").append(snip(msgOf(e)));
+            log.append("| ").append(tag).append("-err:").append(snip(msgOf(e)));
         }
         return out;
     }

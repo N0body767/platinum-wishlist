@@ -6,18 +6,26 @@
 <title>白金鹅</title>
 <style>
   :root{
+    /* 配色沿用原版（用户反馈 iOS 灰底/系统蓝不如之前），只做形状与材质升级 */
     --bg:#F4F6F9; --surface:#FFFFFF; --surface2:#F2F4F7;
     --line:rgba(15,23,42,.08); --text:#0F172A; --muted:#6B7280; --dim:#9AA1AB;
     --ps:#0070D1; --ps2:#0B6FD0; --blue-soft:#E8F1FD;
     --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px -12px rgba(15,23,42,.18);
     --ease:cubic-bezier(.22,.61,.36,1);
+    --hair:rgba(15,23,42,.10);
   }
   [hidden]{display:none !important}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
   body{
     background:var(--bg);color:var(--text);display:flex;flex-direction:column;
-    font-family:-apple-system,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 数据列等宽数字：进度/时长/金额切换时数字不抖 */
+  .tm,.stat b,.gstat b,.g4 b,.ppct,.idx,.gd,.lvpill,.pct,.goalcard b,
+  .cabsum b,.cbrow .cp,.hero .hs b,.trsum b,.rowprog,.tag.pct{
+    font-variant-numeric:tabular-nums;
   }
   input{-webkit-user-select:text;user-select:text}
   .statusbar{height:26px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
@@ -135,7 +143,7 @@
     font-variant-numeric:tabular-nums;letter-spacing:-.4px}
   .gstat b i{font-style:normal;font-size:10px;font-weight:600;color:var(--muted);margin-left:1px}
   .gstat b.blue{color:var(--ps)}
-  .gstat.tap span{display:inline-block;border-bottom:1px dashed rgba(0,112,209,.45);padding-bottom:1px}
+  .gstat.tap span{display:inline-block;border-bottom:1px dashed rgba(0,112,209,.38);padding-bottom:1px}
 
   /* 已玩时长明细 */
   .cpsum{padding:0 2px 10px;font-size:11.5px;line-height:1.85;color:var(--muted)}
@@ -255,7 +263,7 @@
   .res .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
   .tag{font-size:9.5px;color:var(--muted);background:rgba(15,23,42,.05);
     border-radius:10px;padding:2px 6px;white-space:nowrap}
-  .tag.pct{color:#0B6FD0;background:rgba(11,111,208,.1)}
+  .tag.pct{color:#0070D1;background:rgba(11,111,208,.1)}
   .tag.plat{color:#6D3FD1;background:rgba(109,63,209,.1)}
   .addmini{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,112,209,.3);
     background:rgba(0,112,209,.07);color:var(--ps);font-size:19px;line-height:1;display:flex;
@@ -322,7 +330,7 @@
   .hrow{display:flex;align-items:center;gap:7px}
   .hname{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;color:#0B2545;
     overflow:hidden;text-overflow:ellipsis}
-  .hlv{flex:0 0 auto;font-size:9.5px;font-weight:700;color:#0B6FD0;background:rgba(255,255,255,.85);
+  .hlv{flex:0 0 auto;font-size:9.5px;font-weight:700;color:#0070D1;background:rgba(255,255,255,.85);
     border:1px solid rgba(0,112,209,.22);border-radius:10px;padding:2px 5px;white-space:nowrap}
   .hsub{font-size:11px;color:#5B7797;margin-top:5px;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis}
@@ -366,7 +374,7 @@
     background:var(--surface2)}
   .psline{font-size:11.5px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word}
   .psline.err{color:#C42434}
-  .psline.ok{color:#0B6FD0}
+  .psline.ok{color:#0070D1}
   .psline.warn{color:#B45309}
   .psmatch{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);
     font-size:10.5px;line-height:1.7;color:#6B7280;word-break:break-word}
@@ -698,36 +706,188 @@
   .field input[type=date]{width:100%;background:var(--surface2);border:1px solid var(--line);
     border-radius:10px;padding:11px 12px;font-size:13px;color:var(--text);font-family:inherit}
   /* ============================================================
-     悬浮底座导航（只保留 dock 布局：5 项 + 中间圆形主入口）
-     视觉沿用原版浅灰底 / 白色面 / #0070D1 主色。
-     底色必须实心白：半透明 + backdrop-filter 会把身后蓝色按钮与光晕
-     一起吸上来，整条 dock 泛蓝紫，就是这个问题的根因。
+     iOS 形状与材质（参考 Apple HIG）— 配色沿用原版，DOM/JS 不动
+     · 白卡 + 细描边 + 轻投影，圆角 10 / 14 / 18 / 20
+     · 分割线 0.5px、数据等宽、输入填充式、弹层带 Grabber
+     · 配色不要动：1.11.0 换系统灰底/系统蓝后被判定不如原版
+     · dock 保留悬浮布局与中间圆形主入口
+     · dock 底色仍必须实心：半透明 blur 会吸身后蓝按钮光晕（偏色根因）
      ============================================================ */
+  .row,.importbar,.card,.item,.actitem,.cbrow,.platcard .pcc,.cover,.preview{
+    background:var(--surface);
+    border:1px solid var(--hair);
+    box-shadow:var(--shadow);
+  }
+  .row:active{background:var(--surface2);transform:scale(.99)}
+  .importbar:active{background:var(--surface2)}
+  .item:active,.actitem:active{background:var(--surface2)}
+  .row,.importbar,.card,.item,.actitem,.cbrow{
+    border-radius:14px;
+    border:1px solid var(--hair);
+  }
+  .card .item{border-radius:0;border-left:0;border-right:0;border-top:0}
+  .item:first-child{border-top-left-radius:14px;border-top-right-radius:14px}
+  .item:last-child{border-bottom:0;border-bottom-left-radius:14px;border-bottom-right-radius:14px}
+
+  /* 列表行：封面 8px 圆角、无重阴影 */
+  .row{box-shadow:var(--shadow);animation:pop .28s var(--ease) both}
+  .cover{border-radius:8px;box-shadow:0 0 0 1px var(--hair) inset;text-shadow:none}
+  .preview{border-radius:8px;box-shadow:0 0 0 1px var(--hair) inset;text-shadow:none}
+  .name{font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .sub{font-size:11px;font-weight:500;color:var(--muted)}
+  .tm b{font-size:12.5px;font-weight:600;color:var(--text)}
+  .tm b.played{color:var(--ps);font-size:9.5px;font-weight:600}
+  .idx{font-size:11px;font-weight:600;color:var(--dim)}
+  .chev{color:rgba(60,60,67,.28);font-size:17px}
+  .chev:active{color:var(--ps);background:var(--blue-soft)}
+
+  /* 难度条：iOS 分段控件感 */
+  .bars i{border-radius:1.5px;background:rgba(120,120,128,.20);width:5px;height:8px}
+
+  /* 白金目标卡：白卡 + 分区，去掉径向光斑 */
+  .goalcard{
+    background:var(--surface);
+    border:1px solid var(--hair);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+  }
+  .goalcard::after{display:none}
+  .ghead .gi{background:var(--blue-soft);color:var(--ps);box-shadow:none;border-radius:8px}
+  .ghead .gt{font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted)}
+  .ghead .gd{color:var(--ps);font-size:12px;font-weight:700}
+  .gstats{border-top:.5px solid var(--hair);padding-top:12px;margin-top:12px}
+  .gstat b{font-size:18px;font-weight:700;letter-spacing:-.02em}
+  .gstat b i{color:var(--dim)}
+  .gstat span{font-size:10.5px;color:var(--dim)}
+  .gstat + .gstat::before{
+    content:"";position:absolute;left:0;top:15%;height:70%;width:.5px;background:var(--hair);
+  }
+  .gprog,.gbar{margin-top:12px}
+  .gbar{height:6px;border-radius:999px;background:rgba(120,120,128,.12);overflow:hidden}
+  .gbar i{display:block;height:100%;border-radius:999px;background:var(--ps);transition:width .35s var(--ease)}
+
+  /* 导入横幅 */
+  .importbar .ib-ic{background:var(--blue-soft);color:var(--ps);border-radius:8px;box-shadow:none}
+  .importbar .ib-t b{font-size:13.5px;font-weight:600}
+  .importbar .ib-t span{font-size:11px;color:var(--dim)}
+  .importbar .ib-arrow{color:rgba(60,60,67,.28)}
+
+  /* 区块标题 */
+  .sechead{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:-.01em;padding:6px 4px 8px}
+  .listhead{color:var(--dim);font-size:10px;letter-spacing:.2px;padding-left:12px;padding-right:12px}
+
+  /* 筛选 chips：胶囊 */
+  .hchip,.filter{
+    padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;
+    background:var(--surface);border:1px solid var(--hair);color:var(--muted);box-shadow:none;
+  }
+  .hchip.on,.filter.on{background:var(--ps);border-color:var(--ps);color:#fff;box-shadow:none}
+  .tag{border-radius:6px;background:rgba(120,120,128,.12);color:var(--muted);font-size:10px;font-weight:500}
+  .tag.pct{background:var(--blue-soft);color:var(--ps)}
+  .tag.plat{background:rgba(175,82,222,.12);color:#AF52DE}
+
+  /* 输入框：iOS 填充式 */
+  .searchbar input,.pidbox input,.field input[type=text],.field input[type=date],.pidline input{
+    background:rgba(120,120,128,.12);
+    border:.5px solid transparent;
+    border-radius:10px;
+    box-shadow:none;
+    color:var(--text);
+  }
+  .searchbar input:focus,.pidbox input:focus,.field input:focus,.pidline input:focus{
+    background:var(--surface);border-color:var(--ps);box-shadow:0 0 0 3px rgba(0,112,209,.14);
+  }
+  .searchbar input::placeholder,.pidbox input::placeholder,.field input::placeholder{color:var(--dim)}
+  .pidbox button,.pidline button{
+    background:var(--ps);color:#fff;border-radius:10px;box-shadow:none;font-weight:600;
+  }
+  .pidline button{background:var(--blue-soft);color:var(--ps)}
+
+  /* 按钮 */
+  .btn{border-radius:12px;padding:13px 14px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .btn.primary{background:var(--ps);color:#fff;box-shadow:none}
+  .btn.danger{background:rgba(255,59,48,.12);color:#FF3B30}
+  .addmini{border:1px solid rgba(0,112,209,.30);background:var(--blue-soft);color:var(--ps);box-shadow:none}
+  .addmini.done{border-color:rgba(52,199,89,.40);background:rgba(52,199,89,.12);color:#34C759}
+
+  /* 分组卡（我的 / 收藏柜） */
+  .grid4{background:var(--hair);gap:.5px}
+  .g4{background:var(--surface)}
+  .g4 b{font-size:18px;font-weight:700;letter-spacing:-.02em}
+  .g4 span{font-size:10.5px;color:var(--dim)}
+  .card{box-shadow:var(--shadow)}
+  .pcard .pn{font-size:15px;font-weight:600}
+  .pavatar{
+    background:linear-gradient(140deg,#0070D1,#2E8BFF 55%,#6FD3FF);
+  }
+  .avatar{
+    background:linear-gradient(140deg,#0070D1,#2E8BFF 55%,#6FD3FF);
+  }
+  .actitem .aic{border-radius:8px;box-shadow:none}
+  .actitem .at b{font-size:14px;font-weight:600}
+  .actitem .at span{font-size:11px;color:var(--dim)}
+  .actitem .ar{color:rgba(60,60,67,.28)}
+
+  /* 进度条 */
+  .pbar{height:6px;border-radius:999px;background:rgba(120,120,128,.12)}
+  .pbar i{border-radius:999px;background:var(--ps);transition:width .35s var(--ease)}
+  .ppct{color:var(--ps);font-size:10px;font-weight:700}
+
+  /* hero 保持原版浅蓝渐变：深色渐变会与深色文字撞车，对比度崩 */
+
+  /* 底部弹层 */
+  .scrim{background:rgba(0,0,0,.32)}
+  .sheet{
+    background:var(--surface);
+    border-top:.5px solid var(--hair);
+    border-radius:20px 20px 0 0;
+    box-shadow:none;
+  }
+  .sheet.on{box-shadow:0 -1px 0 rgba(60,60,67,.12),0 -18px 40px -18px rgba(0,0,0,.18)}
+  .grab{width:36px;height:4px;border-radius:999px;background:rgba(120,120,128,.28);margin:2px auto 10px}
+  .sheethead{padding-bottom:10px;border-bottom:.5px solid var(--hair);margin-bottom:12px}
+  .sheethead h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .sheethead button{background:var(--blue-soft);color:var(--ps);border-radius:999px;font-weight:600}
+  .sheetfoot{border-top:.5px solid var(--hair);padding-top:12px}
+  .rangebox{background:var(--surface2);border:.5px solid var(--hair);border-radius:10px}
+  input[type=range]{background:rgba(120,120,128,.18);height:4px;border-radius:999px}
+  input[type=range]::-webkit-slider-thumb{
+    background:#fff;border:3px solid var(--ps);box-shadow:0 2px 5px rgba(15,23,42,.25);
+    width:16px;height:16px;
+  }
+  .sw{border-radius:8px;box-shadow:0 0 0 1px var(--hair) inset}
+  .sw.on::after{border-radius:12px;border:2px solid var(--ps)}
+
+  /* Toast */
+  .toast{background:rgba(28,28,30,.92);border-radius:999px;font-size:12.5px;font-weight:500;padding:9px 16px}
+
+  /* ---------- 悬浮 dock（保留布局，iOS 材质） ---------- */
   .tabbar{
     margin:0 10px calc(8px + env(safe-area-inset-bottom));
     padding:9px 2px 8px;align-items:center;
-    border:1px solid rgba(15,23,42,.07);
+    border:1px solid var(--hair);
     border-radius:22px;
     background:#FFFFFF;
-    box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 26px -18px rgba(15,23,42,.42);
+    box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 24px -16px rgba(0,0,0,.35);
   }
-  /* flex 用 auto 而不是 0：4 字的「游戏生涯」需要更宽，否则右侧两项会黏在一起 */
-  .tab{flex:1 1 auto;min-width:0;font-size:9px;gap:4px;font-weight:650;letter-spacing:0}
-  .tab svg{width:22px;height:22px;stroke-width:1.7;margin:4px 0}  /* 与 30px 圆盘等高，五项标签基线对齐 */
-  .tab.on{font-weight:800}
-  /* 中间主入口不再上浮：
-     上浮的 27px 会钻进「游戏生涯」原生 WebView 的图层里，被盖掉大半。
-     改为 dock 内 30px 实心圆盘，比 22px 描边图标大一号，靠底色+白图标突出。 */
+  /* flex 用 auto：4 字的「游戏生涯」需要更宽，否则右侧两项黏在一起 */
+  .tab{flex:1 1 auto;min-width:0;font-size:9px;gap:4px;font-weight:600;letter-spacing:0;color:var(--dim)}
+  .tab svg{width:22px;height:22px;stroke-width:1.75;margin:4px 0;stroke:currentColor;fill:none;
+    stroke-linecap:round;stroke-linejoin:round}
+  .tab.on{color:var(--ps);font-weight:650}
+  /* 中间圆形主入口：dock 内 30px 实心圆盘（不越界，不被游戏生涯 WebView 裁切） */
   .tab.mid svg{
     width:30px;height:30px;padding:6px;border-radius:50%;stroke-width:1.9;stroke:#fff;
     background:linear-gradient(160deg,#3E97FF,#0070D1 62%,#0B5AA8);
     box-shadow:0 3px 8px -3px rgba(0,112,209,.55);
   }
   .tab.on.mid svg{stroke:#fff}
-  .tab.mid span{margin-top:1px;font-size:9px;font-weight:800}
+  .tab.mid span{margin-top:1px;font-size:9px;font-weight:700}
   .tab.on.mid span{color:var(--ps)}
 
   .scroll{padding-bottom:24px}
+  .sechead,.note{color:var(--dim)}
+  .note{font-size:11px;line-height:1.85}
 
 </style>
 <script>
@@ -756,7 +916,7 @@
           '<button id="bootCopy" style="flex:1;padding:12px;border:none;border-radius:10px;' +
             'background:#0070D1;color:#fff;font-size:13px">复制诊断信息</button>' +
           '<button id="bootReload" style="flex:1;padding:12px;border:1px solid #D8DEE7;' +
-            'border-radius:10px;background:#fff;color:#1B2530;font-size:13px">重新加载</button>' +
+            'border-radius:10px;background:#fff;color:#1C1C1E;font-size:13px">重新加载</button>' +
         '</div>' +
         '<pre id="bootErr" style="font-size:10px;color:#8A4B00;white-space:pre-wrap;' +
           'background:#fff;border-radius:10px;padding:10px"></pre>';
@@ -1480,6 +1640,8 @@
       lv: v ? v.lv : 0, tier: v ? v.tier : 0, prog: v ? v.prog : 0,
       p: v ? v.p : 0, g: v ? v.g : 0, s: v ? v.s : 0, b: v ? v.b : 0,
       total: v ? ((v.p || 0) + (v.g || 0) + (v.s || 0) + (v.b || 0)) : 0,
+      // npc 为空时 hasNpc=false：三个衍生指标不能写 0，交给 PSNINE 兜底
+      hasNpc: npc.length > 0,
       games: games, perfect: perfect,
       rate: games ? Math.round(sum / games) : 0,
       src: 'PSN 官方'
@@ -2697,9 +2859,17 @@
       $('tS').textContent = st.s;
       $('tB').textContent = st.b;
       $('mTrophies').hidden = false;
-      $('hGames').textContent = st.games;
-      $('hPerfect').textContent = st.perfect;
-      $('hRate').innerHTML = st.rate + '<i>%</i>';
+      // 总游戏/完美数/完成率：官方奖杯组列表有才算，缺了按字段回退 PSNINE，
+      // 不能拿 0 顶上——0 会被当成真实数据，界面就变成三个洞。
+      var games = st.hasNpc ? st.games : null;
+      var perfect = st.hasNpc ? st.perfect : null;
+      var rate = st.hasNpc ? st.rate : null;
+      if(games == null && u) games = Number(u.games) || 0;
+      if(perfect == null && u) perfect = Number(u.perfect) || 0;
+      if(rate == null && u) rate = u.rate || 0;
+      $('hGames').textContent = (games == null) ? '—' : games;
+      $('hPerfect').textContent = (perfect == null) ? '—' : perfect;
+      $('hRate').innerHTML = ((rate == null) ? '—' : rate) + '<i>%</i>';
       $('hTrophies').textContent = st.total;
       $('mHStats').hidden = false;
       return true;
