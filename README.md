@@ -9,9 +9,9 @@
 
 |  |  |
 |---|---|
-| 版本 | 1.9.5 (versionCode 23) |
+| 版本 | 1.9.12 (versionCode 30) |
 | 平台 | Android 7.0+（minSdk 24，targetSdk 34） |
-| 包体 | 1.1 MB（无 so 库、无本地图片） |
+| 包体 | 1.2 MB（无 so 库、无本地图片） |
 | 构建 | 无 Gradle：aapt2 + javac + d8 + apksigner |
 | 数据 | 全部本地存储，无自有服务器 |
 
@@ -32,9 +32,18 @@ PSNINE 与 PSN 双源合并识别，同名 / 同 pid / 同 titleId 三重去重�
 
 **奖杯详情**
 完整奖杯组，按已获得 / 未获得筛选，获得时间精确到分钟，可一键跳转 PSNINE 攻略页。已白与未白共用同一入口。
+统计与进度走 PSN 官方接口（与 PS App 同源），**不必等 PSNINE 更新**；奖杯名按 `zh-Hans → zh-Hant → zh-CN → zh` 依次请求中文，全无中文时才回落英文。官方接口失败会显示原因与「重试」，不再静默回退到 PSNINE。
+
+**游戏收藏柜**
+底部独立标签页。待购 / 已入库 / 二手回血三种状态，竖向列表一屏可刷，记录平台、版本、区服、价格、日期。
+顶部金额拆分：已入库总额、待购总额、二手回血总额、净投入（已入库−回血）；回血默认不计入收藏总额，只在净投入里抵扣。
+
+**游戏生涯**
+底部独立标签页，App 内直接浏览 [拾光游记](https://www.gamewite.com/)，不跳浏览器。
+对方站点带 `X-Frame-Options: SAMEORIGIN`，iframe 无法嵌入，因此改为原生层叠加独立 WebView，底部让出导航栏高度：首次点开才加载，切走不销毁，返回键先退站内上一页。
 
 **PSN 同步**
-填 PSN ID 同步 PSNINE 资料（等级、四色奖杯、完美数、完成率）；用 NPSSO 读取官方游玩时长与最近游玩，同款记录按 titleId 去重后累加。
+填 PSN ID 同步 PSNINE 资料（等级、四色奖杯、完美数、完成率）；用 NPSSO 读取官方游玩时长与最近游玩，同款记录按 titleId 去重后累加。PSN 改过名的可单独填 PSNINE ID（曾用名），两个 ID 互不影响。
 
 **名称对齐**
 简繁转换 + 英文名 + NPWR 编号 + 相似度匹配。匹配不上可手动绑定，显示语言不影响时长统计。
@@ -117,6 +126,7 @@ localStorage + SharedPreferences（不经过任何自有服务器）
 - **时长**：只认 PSN 官方 `playDuration`（`PT228H56M33S` → 分钟）；PSNINE 的「总耗时」是首末游玩跨度，不作为已玩时长
 - **奖杯获得状态**：奖杯页需带 `?psnid=` 才有获得标记，年份在 `<em tips="2026年">` 属性里
 - **性能**：名称键预计算 + 哈希直取 + 相似度倒排候选，255 款已白金 × 1200 条 PSN 记录重建约 40 ms
+- **游戏生涯叠层**：`MainActivity` 的根容器是 `FrameLayout`，本地页在下、gamewite 的 WebView 在上，`bottomMargin` 取前端传上来的 tabbar 高度（CSS px × dpr）。隐藏必须用 `INVISIBLE`：`GONE` 时 WebView 尺寸为 0，SPA 会按 0 宽渲染，再显示出来响应式布局就错位了
 
 ### 目录结构
 
@@ -131,6 +141,7 @@ app/
     PsnineUserParser.java    用户资料解析
     PsnineAlias.java         中英/简繁名称别名
     PsnPlaytime.java         PSN 官方时长
+    PsnTrophies.java         PSN 官方奖杯定义与获得状态
     SyncActivity.java        PSN 登录 WebView 捕获 NPSSO
     LogProvider.java         日志导出 FileProvider
   res/                       图标与主题
@@ -139,6 +150,16 @@ build/
   *.js / *.java / *.json     离线测试与 mock 数据
 docs/                        应用说明（md / txt）
 ```
+
+---
+
+## 鸣谢
+
+- **[拾光游记 · gamewite.com](https://www.gamewite.com/)** —— 底栏「游戏生涯」标签页内嵌的正是这个站点。站点的设计、内容、数据与后端全部由 **gamewite.com 的作者**独立开发与维护，本 App 只用一个 WebView 把它呈现出来，没有改写任何内容，也没有抓取或缓存它的数据。喜欢这个页面的话，请直接去给作者捧场。
+- **PSNINE** —— 游戏资料、封面、奖杯攻略。应用只读取公开页面，并做了请求间隔节流。
+- **PlayStation Network** —— 官方游玩时长与奖杯统计接口。
+
+没有上面这些，这个 App 剩下不到一半的功能。
 
 ---
 
@@ -158,6 +179,7 @@ docs/                        应用说明（md / txt）
 ## 免责声明
 
 - 本项目为个人自用工具，仅供学习与技术交流
+- 「游戏生涯」内嵌的页面版权归 gamewite.com 作者所有，本项目未获得其授权、未与其存在隶属关系；如作者有异议，可随时移除该入口
 - 使用 NPSSO 读取 PSN 数据可能违反 PlayStation Network 服务条款，风险自负
 - 抓取 PSNINE 数据请遵守对方条款，不要高频请求
 - 游戏封面、奖杯图标等素材版权归各自权利人所有，本项目不做商业分发

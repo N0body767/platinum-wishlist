@@ -207,11 +207,27 @@
     padding:10px 8px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
     background:var(--surface);box-shadow:0 -6px 18px -14px rgba(15,23,42,.35)}
   .tab{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1 1 0;max-width:96px;
-    color:var(--dim);font-size:9.5px;letter-spacing:.3px;cursor:pointer;transition:color .2s}
+    color:var(--dim);font-size:9.5px;letter-spacing:.3px;cursor:pointer;transition:color .2s;
+    white-space:nowrap}
   .tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6;
     stroke-linecap:round;stroke-linejoin:round}
   .tab.on{color:var(--ps)}
   .tab.on svg{stroke:var(--ps)}
+  /* 游戏生涯（内嵌 gamewite） */
+  #page-career{background:var(--surface)}
+  .careerState{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:12px;padding:40px 28px;text-align:center}
+  .careerState .cspin{width:26px;height:26px;border-radius:50%;
+    border:2.5px solid rgba(0,112,209,.18);border-top-color:var(--ps);
+    animation:careerSpin .9s linear infinite}
+  @keyframes careerSpin{to{transform:rotate(360deg)}}
+  .careerState .cmsg{font-size:13px;color:var(--dim);max-width:270px;line-height:1.65}
+  .careerState .cbtns{display:flex;gap:10px}
+  .careerState .cbtn{padding:10px 20px;border-radius:12px;border:1px solid transparent;
+    background:var(--ps);color:#fff;font-size:13px;font-weight:600;font-family:inherit;
+    letter-spacing:.3px}
+  .careerState .cbtn.ghost{background:var(--surface);border-color:var(--line);color:var(--text)}
+  .careerState .chint{font-size:10.5px;color:#AEB6C0;letter-spacing:.2px;margin-top:4px}
   /* pages */
   .page{display:none;flex:1 1 auto;flex-direction:column;min-height:0}
   .page.on{display:flex}
@@ -846,6 +862,19 @@
   <div class="scroll" id="cabList"></div>
 </div>
 
+<!-- ============ 游戏生涯（内嵌拾光游记） ============ -->
+<div class="page" id="page-career">
+  <div class="careerState" id="careerState">
+    <div class="cspin"></div>
+    <div class="cmsg" id="careerMsg">正在加载 拾光游记…</div>
+    <div class="cbtns">
+      <button class="cbtn" id="careerRetry" hidden>重试</button>
+      <button class="cbtn ghost" id="careerOut" hidden>用浏览器打开</button>
+    </div>
+    <div class="chint">内容来自 gamewite.com · 拾光游记</div>
+  </div>
+</div>
+
 <!-- ============ 我的 ============ -->
 <div class="page" id="page-me">
   <div class="appbar">
@@ -971,6 +1000,10 @@
   <div class="tab" data-page="cab">
     <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17"/><path d="M9.5 9v10.5"/></svg>
     <span>收藏柜</span>
+  </div>
+  <div class="tab" data-page="career">
+    <svg viewBox="0 0 24 24"><path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.6 3.2A2.6 2.6 0 0 1 16.3 18c-.8 0-1.5-.4-2-.9L12.6 15.6h-1.2L9.7 17.1c-.5.5-1.2.9-2 .9a2.6 2.6 0 0 1-2.5-2l-.6-3.2A4.5 4.5 0 0 1 7.5 8Z"/><path d="M8 11.4v2M7 12.4h2"/><circle cx="16.2" cy="11.8" r=".9"/><circle cx="17.8" cy="13.4" r=".9"/></svg>
+    <span>游戏生涯</span>
   </div>
   <div class="tab" data-page="me">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20.2c.7-3.6 3.7-5.6 7.2-5.6s6.5 2 7.2 5.6"/></svg>
@@ -2367,6 +2400,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('.page'), function(p){ p.classList.remove('on'); });
       $('page-' + t.dataset.page).classList.add('on');
       closeSheet();
+      if(t.dataset.page === 'career') enterCareer();
+      else leaveCareer();
       if(t.dataset.page === 'cab' && typeof renderCab === 'function') renderCab();
       if(t.dataset.page === 'me' && localStorage.getItem(IDKEY) && !userCache){
         showLoadingProfile();
@@ -2378,6 +2413,64 @@
     var t = document.querySelector('.tab[data-page="' + name + '"]');
     if(t) t.click();
   }
+
+  /* ---------- 游戏生涯：内嵌拾光游记（gamewite.com） ----------
+     对方站点带 X-Frame-Options: SAMEORIGIN，iframe 会被拦，
+     所以由原生层叠一个独立 WebView，本地页只负责出加载/失败状态。 */
+  var CAREER_SITE = 'https://www.gamewite.com/';
+
+  function careerNative(){
+    return (typeof Android !== 'undefined' && Android.careerOpen) ? Android : null;
+  }
+  function tabbarPx(){
+    var tb = document.querySelector('.tabbar');
+    var h = tb ? tb.getBoundingClientRect().height : 58;
+    return Math.round(h * (window.devicePixelRatio || 1));
+  }
+  function careerState(show, msg, withBtns){
+    var box = $('careerState');
+    if(!box) return;
+    box.style.display = show ? 'flex' : 'none';
+    if(msg) $('careerMsg').textContent = msg;
+    $('careerRetry').hidden = !withBtns;
+    $('careerOut').hidden = !withBtns;
+    box.querySelector('.cspin').style.display = withBtns ? 'none' : '';
+  }
+  window.__careerBegin = function(){
+    careerState(true, '正在加载 拾光游记…', false);
+  };
+  window.__careerLoaded = function(){
+    careerState(false);
+  };
+  window.__careerFail = function(msg){
+    careerState(true, (msg ? msg + ' · ' : '') + '暂时打不开 拾光游记', true);
+  };
+
+  function enterCareer(){
+    var n = careerNative();
+    if(!n){
+      careerState(true, '当前环境不支持内嵌浏览，请在 App 内查看', true);
+      return;
+    }
+    careerState(true, '正在加载 拾光游记…', false);
+    try{ n.careerOpen(tabbarPx()); }catch(e){}
+  }
+  function leaveCareer(){
+    var n = careerNative();
+    if(n){ try{ n.careerClose(); }catch(e){} }
+  }
+
+  $('careerRetry').addEventListener('click', function(){
+    var n = careerNative();
+    if(!n) return;
+    careerState(true, '正在重试…', false);
+    try{ n.careerRetry(tabbarPx()); }catch(e){}
+  });
+  $('careerOut').addEventListener('click', function(){
+    var n = careerNative();
+    if(n){ try{ n.careerExternal(); return; }catch(e){} }
+    window.open(CAREER_SITE, '_blank');
+  });
 
   /* ---------- psnine search ---------- */
   var cbSeq = 0, cbs = {};

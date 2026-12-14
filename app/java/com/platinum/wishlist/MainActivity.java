@@ -10,8 +10,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.net.Uri;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -40,7 +42,16 @@ public class MainActivity extends Activity {
 
     private static final int REQ_SYNC = 1001;
 
+    /* 游戏生涯：内嵌拾光游记（gamewite.com）。对方有 X-Frame-Options: SAMEORIGIN，
+       不能在本地页里用 iframe，所以叠一层独立 WebView，底部让出 tabbar 的高度。 */
+    private static final String CAREER_URL = "https://www.gamewite.com/";
+
     private WebView web;
+    private WebView career;
+    private FrameLayout root;
+    private int careerBottomPx = 0;
+    private boolean careerWanted = false;
+    private boolean careerFailed = false;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -89,8 +100,137 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "Android");
 
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.WHITE);
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        career = buildCareer();
+        // 用 INVISIBLE 而不是 GONE：GONE 时 WebView 尺寸为 0，站点会按 0 宽渲染，
+        // 再显示出来时响应式布局就错位了。INVISIBLE 仍参与测量但不绘制、不吃触摸。
+        career.setVisibility(View.INVISIBLE);
+        root.addView(career, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        setContentView(root);
         web.loadUrl(HOME_URL);
+    }
+
+    /* ---------------- 游戏生涯（内嵌 gamewite） ---------------- */
+
+    private WebView buildCareer() {
+        WebView v = new WebView(this);
+        v.setBackgroundColor(Color.WHITE);
+
+        WebSettings cs = v.getSettings();
+        cs.setJavaScriptEnabled(true);
+        cs.setDomStorageEnabled(true);
+        cs.setDatabaseEnabled(true);
+        cs.setUseWideViewPort(true);
+        cs.setLoadWithOverviewMode(true);
+        cs.setSupportZoom(false);
+        cs.setBuiltInZoomControls(false);
+        cs.setCacheMode(WebSettings.LOAD_DEFAULT);
+        if (Build.VERSION.SDK_INT >= 21) {
+            cs.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+            try { CookieManager.getInstance().setAcceptThirdPartyCookies(v, true); } catch (Exception ignored) { }
+        }
+
+        v.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handoffNonHttp(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handoffNonHttp(request.getUrl() == null ? null : request.getUrl().toString());
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                careerFailed = false;
+                if (view.getAlpha() < 1f) {
+                    view.animate().alpha(1f).setDuration(160).start();
+                }
+                notifyPage("window.__careerLoaded&&window.__careerLoaded()");
+            }
+
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                careerFailed = true;
+                if (!careerWanted) return;
+                view.setAlpha(0f);
+                notifyPage("window.__careerFail&&window.__careerFail('" + esc(description) + "')");
+            }
+        });
+        v.setWebChromeClient(new WebChromeClient());
+        return v;
+    }
+
+    /** 站内的 http/https 全部留在 App 内，其余协议（intent/tel/mailto）交给系统。 */
+    private boolean handoffNonHttp(String url) {
+        if (url == null) return false;
+        String low = url.toLowerCase();
+        if (low.startsWith("http://") || low.startsWith("https://")) return false;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+        } catch (Exception ignored) { }
+        return true;
+    }
+
+    private void notifyPage(final String js) {
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) web.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private static String esc(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "").replace("'", " ").replace("\"", " ").replace("\n", " ");
+    }
+
+    private void showCareer(int bottomPx) {
+        if (career == null) return;
+        careerBottomPx = Math.max(0, bottomPx);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) career.getLayoutParams();
+        if (lp == null) {
+            lp = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT);
+        }
+        if (lp.bottomMargin != careerBottomPx) {
+            lp.bottomMargin = careerBottomPx;
+            career.setLayoutParams(lp);
+        }
+        careerWanted = true;
+        career.setVisibility(View.VISIBLE);
+        String cur = career.getUrl();
+        if (cur == null || cur.length() == 0 || careerFailed) {
+            careerFailed = false;
+            career.setAlpha(0f);
+            career.loadUrl(CAREER_URL);
+            notifyPage("window.__careerBegin&&window.__careerBegin()");
+        }
+    }
+
+    private void hideCareer() {
+        careerWanted = false;
+        if (career != null) career.setVisibility(View.INVISIBLE);
+    }
+
+    private void reloadCareer() {
+        if (career == null) return;
+        careerWanted = true;
+        careerFailed = false;
+        career.setAlpha(0f);
+        career.loadUrl(CAREER_URL);
+        notifyPage("window.__careerBegin&&window.__careerBegin()");
     }
 
     /**
@@ -124,6 +264,15 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (careerWanted) {
+            if (career != null && career.canGoBack()) {
+                career.goBack();
+                return;
+            }
+            hideCareer();
+            web.evaluateJavascript("goPage('home')", null);
+            return;
+        }
         web.evaluateJavascript(
                 "(function(){try{return !!(window.__onBack && window.__onBack())}catch(e){return false}})()",
                 new android.webkit.ValueCallback<String>() {
@@ -562,6 +711,83 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        /* --- 游戏生涯 tab --- */
+
+        @JavascriptInterface
+        public void careerOpen(final int bottomPx) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    showCareer(bottomPx);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void careerClose() {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    hideCareer();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void careerRetry(final int bottomPx) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    showCareer(bottomPx);
+                    reloadCareer();
+                }
+            });
+        }
+
+        /** 有网站在 App 内打不开时的兜底：用系统浏览器打开。 */
+        @JavascriptInterface
+        public void careerExternal() {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(CAREER_URL)));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "没有可用的浏览器", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (web != null) web.onPause();
+        if (career != null) {
+            career.onPause();
+            try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+        if (career != null && careerWanted) career.onResume();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (career != null) {
+            try {
+                if (root != null) root.removeView(career);
+                career.destroy();
+            } catch (Exception ignored) { }
+            career = null;
+        }
+        super.onDestroy();
     }
 
     @Override
