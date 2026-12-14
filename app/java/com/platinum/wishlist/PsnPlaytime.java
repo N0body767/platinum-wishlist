@@ -101,12 +101,17 @@ public class PsnPlaytime {
      * 未配置 NPSSO 时抛 PsnError(needNpsso=true)，调用方据此回退到别的数据源。
      */
     static String tokenOf(Context ctx) throws Exception {
+        return tokenOf(ctx, null);
+    }
+
+    /** 同上，但把授权过程写进调用方的日志（工作日志里能看到 token 是缓存/刷新/新取） */
+    static String tokenOf(Context ctx, StringBuilder log) throws Exception {
         SharedPreferences sp = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         String npsso = sp.getString("npsso", "");
         if (npsso == null || npsso.length() == 0) {
             throw new PsnError("还没有填写 NPSSO", true);
         }
-        StringBuilder log = new StringBuilder();
+        if (log == null) log = new StringBuilder();
         return token(sp, npsso, log);
     }
 

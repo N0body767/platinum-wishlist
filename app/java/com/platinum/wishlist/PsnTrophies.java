@@ -37,6 +37,12 @@ public class PsnTrophies {
     /** PS5 用 trophy，PS3/PSV 用 trophy2 */
     private static final String[] SERVICES = {"trophy", "trophy2"};
 
+    /**
+     * 奖杯名称/说明的语种由 Accept-Language 决定。
+     * 索尼各端接受的写法不同，按顺序试，取第一个含中文的响应；全都没中文就退回英文。
+     */
+    private static final String[] LANGS = {"zh-Hans", "zh-Hant", "zh-CN", "zh"};
+
     private static final String[] TY = {"platinum", "gold", "silver", "bronze"};
 
     /**
@@ -47,18 +53,23 @@ public class PsnTrophies {
     public static String fetch(Context ctx, String pid) {
         StringBuilder log = new StringBuilder();
         String digits = pid == null ? "" : pid.replaceAll("\\D+", "");
-        if (digits.length() == 0) return null;
+        if (digits.length() == 0) return fail("这条作品没有 PSN 奖杯组编号", log);
         String npc = "NPWR" + digits + "_00";
 
         try {
-            String token = PsnPlaytime.tokenOf(ctx);
             log.append("npc:").append(npc).append(' ');
+            String token;
+            try {
+                token = PsnPlaytime.tokenOf(ctx, log);
+            } catch (PsnPlaytime.PsnError e) {
+                return fail("PSN 授权失败：" + e.getMessage(), log);
+            }
             String accountId = PsnPlaytime.accountIdOf(token, log);
 
-            JSONObject defs = defs(npc, log);
+            // 定义接口同样要 Bearer，否则一律 401 Authentication required
+            JSONObject defs = defs(token, npc, log);
             if (defs == null) {
-                log.append("| 定义读取失败");
-                return null;
+                return fail("PSN 官方奖杯列表读取失败（见日志 defs 状态码）", log);
             }
             JSONObject earned = earned(token, accountId, npc, log);
 
@@ -72,8 +83,7 @@ public class PsnTrophies {
                 order.put(id, t);
             }
             if (order.isEmpty()) {
-                log.append("| 奖杯定义为空");
-                return null;
+                return fail("PSN 官方返回的奖杯列表是空的", log);
             }
 
             HashMap<Integer, JSONObject> state = new HashMap<Integer, JSONObject>();
@@ -135,11 +145,23 @@ public class PsnTrophies {
             out.put("items", items);
             out.put("dbg", log.toString());
             return out.toString();
-        } catch (PsnPlaytime.PsnError e) {
-            return null;
         } catch (Exception e) {
             log.append("| err:").append(e.getClass().getSimpleName());
-            return null;
+            return fail("读取 PSN 官方奖杯出错：" + e.getClass().getSimpleName(), log);
+        }
+    }
+
+    /** 失败也返回 JSON，调用方把原因带给前端，不再静默回退 */
+    private static String fail(String msg, StringBuilder log) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("ok", false);
+            o.put("src", "psn");
+            o.put("msg", msg);
+            o.put("dbg", log == null ? "" : log.toString());
+            return o.toString();
+        } catch (Exception e) {
+            return "{\"ok\":false,\"src\":\"psn\",\"msg\":\"读取失败\"}";
         }
     }
 
@@ -209,16 +231,57 @@ public class PsnTrophies {
 
     /* ---------------- 官方接口 ---------------- */
 
-    private static JSONObject defs(String npc, StringBuilder log) {
-        for (int h = 0; h < HOSTS.length; h++) {
-            for (int s = 0; s < SERVICES.length; s++) {
-                String url = HOSTS[h] + "/api/trophy/v1/npCommunicationIds/" + npc
-                        + "/trophyGroups/all/trophies?npServiceName=" + SERVICES[s];
-                JSONObject o = getJson(url, null, log, "defs" + (h + 1) + SERVICES[s]);
-                if (o != null) return o;
+    private static JSONObject defs(String token, String npc, StringBuilder log) {
+        JSONObject fallback = null;
+        for (int s = 0; s < SERVICES.length; s++) {
+            boolean any = false;
+            for (int l = 0; l < LANGS.length; l++) {
+                for (int h = 0; h < HOSTS.length; h++) {
+                    String url = HOSTS[h] + "/api/trophy/v1/npCommunicationIds/" + npc
+                            + "/trophyGroups/all/trophies?npServiceName=" + SERVICES[s];
+                    String tag = "defs" + (h + 1) + SERVICES[s] + "-" + LANGS[l];
+                    JSONObject o = getJson(url, token, LANGS[l], log, tag);
+                    if (o == null) continue;
+                    // 某些组合会 200 但奖杯列表为空（例如服务名与作品平台不符），继续试下一种
+                    ArrayList<JSONObject> probe = new ArrayList<JSONObject>();
+                    collect(o, probe);
+                    if (probe.isEmpty()) continue;
+                    any = true;
+                    if (hasCjk(o)) {
+                        log.append("| 中文:").append(LANGS[l]);
+                        return o;
+                    }
+                    if (fallback == null) fallback = o;
+                    break;   // 该语种已经有数据了，不用再换主机
+                }
+            }
+            // 这个服务名能拿到列表：要么已是中文，要么该作品没有中文，直接用它
+            if (any) {
+                if (fallback != null) log.append("| 无中文版奖杯");
+                return fallback;
             }
         }
-        return null;
+        return fallback;
+    }
+
+    /** 奖杯名或说明里出现汉字就算本地化成功 */
+    private static boolean hasCjk(JSONObject o) {
+        ArrayList<JSONObject> raw = new ArrayList<JSONObject>();
+        collect(o, raw);
+        for (int i = 0; i < raw.size(); i++) {
+            JSONObject t = raw.get(i);
+            if (cjk(t.optString("trophyName", "")) || cjk(t.optString("trophyDetail", ""))) return true;
+        }
+        return false;
+    }
+
+    private static boolean cjk(String s) {
+        if (s == null) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= 0x4E00 && c <= 0x9FFF) return true;
+        }
+        return false;
     }
 
     private static JSONObject earned(String token, String accountId, String npc, StringBuilder log) {
@@ -263,6 +326,11 @@ public class PsnTrophies {
     }
 
     private static JSONObject getJson(String urlStr, String token, StringBuilder log, String tag) {
+        return getJson(urlStr, token, null, log, tag);
+    }
+
+    private static JSONObject getJson(String urlStr, String token, String lang,
+                                      StringBuilder log, String tag) {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(urlStr).openConnection();
@@ -272,7 +340,9 @@ public class PsnTrophies {
                 c.setRequestProperty("Authorization", "Bearer " + token);
             }
             c.setRequestProperty("Accept", "application/json");
-            c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+            // 指定语种时只发单个值：带 q 权重的组合式写法索尼解析不了，会退回英文
+            c.setRequestProperty("Accept-Language",
+                    lang != null && lang.length() > 0 ? lang : "zh-Hans");
             c.setRequestProperty("User-Agent", UA);
             int code = c.getResponseCode();
             String body = read(code < 400 ? c.getInputStream() : c.getErrorStream());

@@ -566,6 +566,11 @@
   .trsrc{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--dim);
     padding:0 0 8px;line-height:1.4}
   .trsrc b{font-weight:700;color:#6B7280}
+  .trfail{display:flex;align-items:flex-start;gap:8px;font-size:9.5px;line-height:1.5;
+    color:#8A5A00;background:rgba(178,106,0,.09);border:1px solid rgba(178,106,0,.18);
+    border-radius:9px;padding:7px 9px;margin:0 0 9px}
+  .trretry{flex:0 0 auto;margin-left:auto;font-weight:700;color:var(--ps);cursor:pointer;
+    padding:0 2px;white-space:nowrap}
   .trtips{font-size:9px;font-weight:700;color:#A05F00;background:rgba(178,106,0,.11);
     border-radius:999px;padding:1px 5px;margin-left:5px}
   .trchips{display:flex;gap:7px;padding:2px 0 10px}
@@ -3903,7 +3908,7 @@
   $('psnListBtn').addEventListener('click', openPsnList);
 
   /* ---------- 单游戏奖杯详情 ---------- */
-  var TRKEY = 'ps-platinum-trophy-v3';
+  var TRKEY = 'ps-platinum-trophy-v4';
   var trSeq = 0, trCbs = {}, trOpen = '', trData = null, trFilter = 'all', trPid = '';
 
   function trLoad(pid){
@@ -3911,11 +3916,22 @@
       var all = JSON.parse(localStorage.getItem(TRKEY) || '{}');
       var v = all[pid];
       if(!v) return null;
-      // 官方数据变化快（PS App 一拿杯就有），缓存只留 3 小时；PSNINE 兜底数据留 24 小时
-      var ttl = (v.data && v.data.src === 'psn') ? 3 * 3600000 : 86400000;
-      if(Date.now() - v.ts < ttl) return v.data;
+      // 官方数据变化快（PS App 一拿杯就有），缓存只留 3 小时
+      // PSNINE 兜底数据：连了 PSN 就不再复用（否则填完 NPSSO 还一直看到旧来源），否则留 30 分钟
+      if(v.data && v.data.src !== 'psn'){
+        if(psnCache && psnCache.on) return null;
+        if(Date.now() - v.ts < 1800000) return v.data;
+        return null;
+      }
+      if(Date.now() - v.ts < 3 * 3600000) return v.data;
     }catch(e){}
     return null;
+  }
+  function trDrop(pid){
+    try{
+      var all = JSON.parse(localStorage.getItem(TRKEY) || '{}');
+      if(all[pid]){ delete all[pid]; localStorage.setItem(TRKEY, JSON.stringify(all)); }
+    }catch(e){}
   }
   function trSave(pid, data){
     try{
@@ -3963,11 +3979,15 @@
     var data;
     try{ data = JSON.parse(json); }catch(e){ return; }
     if(!data.ok){
+      log('奖杯读取失败 ' + pid + ': ' + (data.msg || '未知原因'));
       if(cid && trOpen === pid){
         $('trSum').textContent = '';
         $('trList').innerHTML = '<div class="trend">' + esc(data.msg || '读取失败') + '</div>';
       }
       return;
+    }
+    if(data.src !== 'psn' && data.psnFail){
+      log('奖杯回退 PSNINE ' + pid + ': ' + data.psnFail, data.psnDbg || '');
     }
     trSave(pid, data);
     if(trOpen === pid) paintTrophies(data);
@@ -4003,6 +4023,10 @@
     var srcTag = data.src === 'psn'
       ? '统计：<b>PSN 官方</b>（PS App 同步） · 攻略：<b>PSNINE</b>'
       : '统计与攻略：<b>PSNINE</b>（填写 NPSSO 后可改为官方实时数据）';
+    var failTag = (data.src !== 'psn' && data.psnFail)
+      ? '<div class="trfail">PSN 官方未读到：' + esc(data.psnFail) +
+        '<span class="trretry" id="trRetryPsn">重试</span></div>'
+      : '';
 
     var ch = {platinum: '白', gold: '金', silver: '银', bronze: '铜'};
     var html = '';
@@ -4035,7 +4059,7 @@
     }else{
       html += '<div class="trend">点任意奖杯查看 PSNINE 攻略</div>';
     }
-    $('trList').innerHTML = chips + '<div class="trsrc">' + srcTag + '</div>' + html;
+    $('trList').innerHTML = chips + '<div class="trsrc">' + srcTag + '</div>' + failTag + html;
   }
   function chipHtml(k, label){
     return '<span class="trchip' + (trFilter === k ? ' on' : '') + '" data-f="' + k + '">' + label + '</span>';
@@ -4047,6 +4071,12 @@
   });
 
   $('trList').addEventListener('click', function(e){
+    if(e.target.closest('#trRetryPsn')){
+      if(!trPid) return;
+      trDrop(trPid);
+      openTrophies(trPid, $('trTitle').textContent);
+      return;
+    }
     var row = e.target.closest('[data-guide]');
     if(!row) return;
     openExternal(row.dataset.guide);

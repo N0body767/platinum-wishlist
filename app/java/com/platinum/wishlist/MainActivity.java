@@ -322,22 +322,44 @@ public class MainActivity extends Activity {
                     String payload = null;
                     try {
                         // 统计走 PSN 官方：PS App 上一拿杯就能看到，不必等 PSNINE 同步
-                        payload = PsnTrophies.fetch(MainActivity.this, pid);
-                        if (payload != null) {
+                        String psn = PsnTrophies.fetch(MainActivity.this, pid);
+                        String psnFail = "", psnDbg = "";
+                        boolean psnOk = false;
+                        if (psn != null) {
+                            try {
+                                org.json.JSONObject o = new org.json.JSONObject(psn);
+                                psnOk = o.optBoolean("ok", false);
+                                if (!psnOk) {
+                                    psnFail = o.optString("msg", "PSN 官方读取失败");
+                                    psnDbg = o.optString("dbg", "");
+                                }
+                            } catch (Exception ignored) { }
+                        } else {
+                            psnFail = "PSN 官方无返回";
+                        }
+
+                        if (psnOk) {
+                            payload = psn;
                             // 攻略仍来自 PSNINE，只补「攻略页 id + 条数」，拿不到不影响统计
                             try {
                                 HttpResult r = psnineGet(PsnineTrophies.url(pid, psnId));
                                 if (r.code == 200) payload = PsnTrophies.mergeTips(payload, r.body);
                             } catch (Exception ignored) { }
                         } else {
-                            // 没配 NPSSO 或官方接口不可用 → 回退原来的 PSNINE 抓取
+                            // 官方不可用 → 回退 PSNINE，但把官方失败原因一起带给前端
                             HttpResult r = psnineGet(PsnineTrophies.url(pid, psnId));
                             if (r.code == 200) {
                                 payload = PsnineTrophies.parse(r.body);
+                                try {
+                                    org.json.JSONObject o = new org.json.JSONObject(payload);
+                                    o.put("psnFail", psnFail);
+                                    o.put("psnDbg", psnDbg);
+                                    payload = o.toString();
+                                } catch (Exception ignored) { }
                             } else {
                                 payload = "{\"ok\":false,\"msg\":" + JSONObject.quote(
-                                        "PSN 官方与 PSNINE 都读不到这组奖杯（PSNINE " + r.code
-                                        + "）。可在「我的」填写 NPSSO 后重试") + "}";
+                                        "PSN 官方：" + psnFail + "；PSNINE " + r.code
+                                        + "。可在「我的」检查 NPSSO 后重试") + "}";
                             }
                         }
                     } catch (Exception e) {
