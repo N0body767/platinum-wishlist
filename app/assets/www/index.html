@@ -519,6 +519,34 @@
     opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
+  /* 新手引导：清单页顶部提示条 + 首次安装弹窗 + 使用说明弹层 */
+  .guidebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:11px 13px;
+    border-radius:14px;background:var(--blue-soft);border:1px solid rgba(0,112,209,.14);cursor:pointer}
+  .guidebar .gic{width:26px;height:26px;border-radius:50%;background:var(--ps);color:#fff;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .guidebar .gt{flex:1;min-width:0}
+  .guidebar .gt b{display:block;font-size:12.5px;font-weight:700;color:var(--text)}
+  .guidebar .gt span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+  .guidebar .gx{width:24px;height:24px;border-radius:50%;border:none;background:rgba(15,23,42,.06);
+    color:var(--muted);font-size:12px;cursor:pointer;flex:0 0 auto;font-family:inherit}
+  .dstep{display:flex;gap:11px;padding:11px 0;border-top:.5px solid var(--hair)}
+  .dstep .dn{width:22px;height:22px;flex:0 0 auto;border-radius:50%;background:var(--blue-soft);color:var(--ps);
+    font-size:11.5px;font-weight:750;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .dstep .dc{flex:1;min-width:0}
+  .dstep .dc b{display:block;font-size:13px;font-weight:650;color:var(--text)}
+  .dstep .dc p{margin:3px 0 0;font-size:10.5px;color:var(--muted);line-height:1.75}
+  .dstep .dc a{color:var(--ps);text-decoration:none;font-weight:650}
+  .dlgscrim{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:50;opacity:0;pointer-events:none;
+    transition:opacity .26s var(--ease);display:flex;align-items:center;justify-content:center;padding:26px}
+  .dlgscrim.on{opacity:1;pointer-events:auto}
+  .dlg{width:100%;max-width:330px;background:var(--surface);border-radius:20px;padding:22px 20px 18px;
+    transform:scale(.96);transition:transform .26s var(--ease);box-shadow:0 24px 60px -18px rgba(15,23,42,.4)}
+  .dlgscrim.on .dlg{transform:scale(1)}
+  .dlg h3{margin:0 0 6px;font-size:16.5px;font-weight:750;letter-spacing:.2px}
+  .dlg .dsub{margin:0 0 10px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  .dlgbtns{display:flex;gap:10px;margin-top:16px}
+  .dlgbtns .btn{flex:1}
+
   /* ---------- 行内进度 / 奖杯 ---------- */
   .rowprog{grid-column:1 / -1;display:flex;align-items:center;gap:7px;margin:6px 0 0 53px;padding-right:2px}
   .pbar{flex:1 1 auto;min-width:40px;height:5px;border-radius:22px;background:rgba(15,23,42,.08);overflow:hidden}
@@ -861,6 +889,13 @@
   /* Toast */
   .toast{background:rgba(28,28,30,.92);border-radius:999px;font-size:12.5px;font-weight:500;padding:9px 16px}
 
+  /* 新手引导 */
+  .guidebar{border-radius:12px;border:.5px solid var(--hair);background:var(--surface);box-shadow:var(--shadow)}
+  .guidebar .gic{border-radius:8px;box-shadow:none}
+  .dlg{border-radius:16px;box-shadow:0 24px 60px -18px rgba(0,0,0,.3)}
+  .dlgbtns .btn{border-radius:11px;font-size:14px}
+  .dstep .dn{border-radius:7px}
+
   /* ---------- 悬浮 dock（保留布局，iOS 材质） ---------- */
   .tabbar{
     margin:0 10px calc(8px + env(safe-area-inset-bottom));
@@ -971,6 +1006,13 @@
   </div>
 
   <div class="scroll" id="list"><div id="listHead">
+  <!-- 如何使用（常驻提示入口，点开使用说明） -->
+  <div class="guidebar" id="guideBar">
+    <div class="gic">?</div>
+    <div class="gt"><b>如何使用 · 快速上手</b><span>新玩家三步：PS App 资料公开 → PSNINE 绑定 → gamewite 绑定</span></div>
+    <div class="gx">›</div>
+  </div>
+
   <!-- 我的白金目标 -->
   <div class="goalcard">
     <div class="ghead">
@@ -1423,6 +1465,65 @@
   <div class="sheetfoot">
     <button class="btn danger" id="cabDel">删除</button>
     <button class="btn primary" id="cabSave">保存</button>
+  </div>
+</div>
+
+<!-- ============ 使用说明弹层（如何使用 README） ============ -->
+<div class="sheet tall" id="guideSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3>如何使用白金鹅</h3><button id="guideClose">关闭</button></div>
+  <div class="sheetbody">
+    <div class="hnote" style="margin:0 0 10px">完整说明见 GitHub README；这里是上手必做的三步。</div>
+    <div class="dstep">
+      <div class="dn">1</div>
+      <div class="dc"><b>注册 PS App（PlayStation App）</b>
+        <p>用 PSN 账号登录官方 PS App。<strong>注意把奖杯与游戏资料设为「公开」</strong>（PS App 或主机：设置 → 隐私与安全 → 游戏与应用 → 奖杯/游戏 均设公开），否则本应用读不到你的记录。</p></div>
+    </div>
+    <div class="dstep">
+      <div class="dn">2</div>
+      <div class="dc"><b>注册 PSNINE 并绑定</b>
+        <p>到 psnine.com 注册账号，资料页绑定 PSN ID；然后在本应用「我的」页填写 PSN ID，同步后自动带出白金数、游戏库与攻略。</p></div>
+    </div>
+    <div class="dstep">
+      <div class="dn">3</div>
+      <div class="dc"><b>注册 gamewite.com 并绑定</b>
+        <p>到 gamewite.com 注册并绑定 PSN，沉淀你的游戏生涯；底部「游戏生涯」页即内嵌该站，绑定后数据互通。</p></div>
+    </div>
+    <div class="dstep">
+      <div class="dn">✓</div>
+      <div class="dc"><b>然后就能用了</b>
+        <p>清单加目标游戏 → 发现页搜索 PSNINE 一键加入 → 同步按钮刷新官方奖杯与时长 → 白金后自动进「已白金」。</p></div>
+    </div>
+  </div>
+  <div class="sheetfoot">
+    <button class="btn primary" id="guideOk">知道了，开始使用</button>
+  </div>
+</div>
+
+<!-- ============ 首次安装引导弹窗 ============ -->
+<div class="dlgscrim" id="guideDlg">
+  <div class="dlg">
+    <h3>欢迎使用白金鹅</h3>
+    <p class="dsub">新玩家先完成三步绑定，才能读到奖杯、时长与游戏生涯：</p>
+    <div class="dstep">
+      <div class="dn">1</div>
+      <div class="dc"><b>注册 PS App</b>
+        <p>登录 PlayStation App，<strong>奖杯与游戏资料设为公开</strong>，否则读不到记录。</p></div>
+    </div>
+    <div class="dstep">
+      <div class="dn">2</div>
+      <div class="dc"><b>注册 PSNINE 并绑定</b>
+        <p>psnine.com 注册并绑定 PSN ID，同步白金数据与攻略。</p></div>
+    </div>
+    <div class="dstep">
+      <div class="dn">3</div>
+      <div class="dc"><b>注册 gamewite.com 并绑定</b>
+        <p>gamewite.com 注册绑定，沉淀游戏生涯。</p></div>
+    </div>
+    <div class="dlgbtns">
+      <button class="btn" id="guideLater" style="background:var(--surface2);color:var(--muted)">不再提示</button>
+      <button class="btn primary" id="guideGo">查看使用说明</button>
+    </div>
   </div>
 </div>
 
@@ -2354,6 +2455,7 @@
     $('logSheet').classList.remove('on');
     var lvs = $('lvSheet'); if(lvs) lvs.classList.remove('on');
     var cbs2 = $('cabSheet'); if(cbs2) cbs2.classList.remove('on');
+    var gs2 = $('guideSheet'); if(gs2) gs2.classList.remove('on');
     var lb = $('logBody'); if(lb) lb.setAttribute('data-live', '0');
     editing = -1;
     actIndex = -1;
@@ -4763,6 +4865,23 @@
   });
   $('cabClose').addEventListener('click', closeSheet);
 
+  /* ---------- 新手引导：首装弹窗 + 清单页常驻「如何使用」 ---------- */
+  var GKEY = 'ps-platinum-guide-v1';
+  function guideDismiss(){
+    try{ localStorage.setItem(GKEY, '1'); }catch(e){}
+    $('guideDlg').classList.remove('on');
+  }
+  function openGuide(){
+    $('guideDlg').classList.remove('on');
+    $('scrim').classList.add('on');
+    $('guideSheet').classList.add('on');
+  }
+  $('guideBar').addEventListener('click', openGuide);
+  $('guideClose').addEventListener('click', closeSheet);
+  $('guideOk').addEventListener('click', function(){ guideDismiss(); closeSheet(); });
+  $('guideLater').addEventListener('click', guideDismiss);
+  $('guideGo').addEventListener('click', function(){ guideDismiss(); openGuide(); });
+
   progMap = loadProgCache();
   recoData = loadRecoCache();
   psnCache = loadPsn();
@@ -4782,6 +4901,10 @@
   window.__ready = true;
   var __lc = $('logCount'); if(__lc) __lc.textContent = logLoad().length + ' 条 · 导出';
   renderProfile();
+  // 首次安装弹出新手引导；「不再提示」后只留清单页常驻入口
+  try{
+    if(!localStorage.getItem(GKEY)) $('guideDlg').classList.add('on');
+  }catch(e){}
   setTimeout(function(){
     syncProgress();
     fetchPlats(false);
