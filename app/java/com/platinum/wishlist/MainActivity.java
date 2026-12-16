@@ -141,16 +141,34 @@ public class MainActivity extends Activity {
         }, 2200);
     }
 
+    /**
+     * 是否在 Wi-Fi / 有线网络下（用于决定要不要静默预热）。
+     * 不能看 getActiveNetworkInfo().getType()：挂 VPN 时活跃网络是 TYPE_VPN，
+     * 会误判为「非 Wi-Fi」而跳过预热。改为遍历所有网络，只要底层有
+     * TRANSPORT_WIFI / TRANSPORT_ETHERNET 就算（VPN 叠加层不影响判断）。
+     */
     private boolean onWifiOrEthernet() {
         try {
             android.net.ConnectivityManager cm =
                     (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm == null) return false;
-            android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
-            if (ni == null || !ni.isConnected()) return false;
-            int t = ni.getType();
-            return t == android.net.ConnectivityManager.TYPE_WIFI
-                    || t == android.net.ConnectivityManager.TYPE_ETHERNET;
+            android.net.Network[] nets = cm.getAllNetworks();
+            if (nets != null) {
+                for (android.net.Network n : nets) {
+                    android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                    if (nc == null) continue;
+                    if (nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                            || nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)) {
+                        return true;
+                    }
+                }
+            }
+            // 兜底：极少数 ROM getAllNetworks 为空，退回活跃网络能力判断
+            android.net.Network act = cm.getActiveNetwork();
+            android.net.NetworkCapabilities ac = act == null ? null : cm.getNetworkCapabilities(act);
+            if (ac == null) return false;
+            return ac.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                    || ac.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET);
         } catch (Exception e) {
             return false;
         }

@@ -9,7 +9,7 @@
 
 |  |  |
 |---|---|
-| 版本 | 1.11.3 (versionCode 39) |
+| 版本 | 1.11.4 (versionCode 40) |
 | 平台 | Android 7.0+（minSdk 24，targetSdk 34） |
 | 包体 | 1.2 MB（无 so 库、无本地图片） |
 | 构建 | 无 Gradle：aapt2 + javac + d8 + apksigner |
@@ -162,7 +162,7 @@ docs/                        应用说明（md / txt）
 
 ## 鸣谢
 
-- **[拾光游记 · gamewite.com](https://www.gamewite.com/)** —— 底栏「游戏生涯」标签页内嵌的正是这个站点。站点的设计、内容、数据与后端全部由 **gamewite.com 的作者**独立开发与维护，本 App 只用一个 WebView 把它呈现出来，没有改写任何内容，也没有抓取或缓存它的数据。喜欢这个页面的话，请直接去给作者捧场。
+- **[拾光游记 · gamewite.com](https://www.gamewite.com/)** —— 底栏「游戏生涯」标签页内嵌的正是这个站点，**已获得 gamewite.com 作者授权**。站点的设计、内容、数据与后端全部由 **gamewite.com 的作者**独立开发与维护，本 App 只用一个 WebView 把它呈现出来，没有改写任何内容，也没有抓取或缓存它的数据。喜欢这个页面的话，请直接去给作者捧场。
 - **PSNINE** —— 游戏资料、封面、奖杯攻略。应用只读取公开页面，并做了请求间隔节流。
 - **PlayStation Network** —— 官方游玩时长与奖杯统计接口。
 
