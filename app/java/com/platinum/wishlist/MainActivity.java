@@ -469,6 +469,81 @@ public class MainActivity extends Activity {
 
     private class Bridge {
 
+        /** 当前 App 版本号（versionName），供前端「检查更新」对比用 */
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /**
+         * 检查更新：优先读 GitHub 网页的 releases.atom（不限流），
+         * 失败再退回 api.github.com 的 /releases/latest（匿名 60 次/小时，容易 403 限流）。
+         * 两条路都归一成同一份 JSON 交给前端解析。
+         */
+        @JavascriptInterface
+        public void checkUpdate(final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload = null;
+                    String err = null;
+                    // 1) atom 源：github.com 网页端点，无 API 限流
+                    try {
+                        HttpResult r = githubGet(
+                                "https://github.com/N0body767/platinum-wishlist/releases.atom",
+                                "application/atom+xml,application/xml;q=0.9,*/*;q=0.8");
+                        if (r.code == 200) {
+                            String p = GitHubAtomParser.parseLatest(r.body);
+                            if (p != null && p.startsWith("{\"ok\":true")) payload = p;
+                            else err = p;
+                        } else {
+                            err = "{\"ok\":false,\"msg\":" + JSONObject.quote(
+                                    "GitHub 返回 " + r.code + "，请稍后重试") + "}";
+                        }
+                    } catch (Exception e) {
+                        err = "{\"ok\":false,\"msg\":" + JSONObject.quote(
+                                "无法连接 GitHub：" + msgOf(e)) + "}";
+                    }
+                    // 2) 兜底 API
+                    if (payload == null) {
+                        try {
+                            HttpResult r2 = githubGet(
+                                    "https://api.github.com/repos/N0body767/platinum-wishlist/releases/latest",
+                                    "application/vnd.github+json");
+                            if (r2.code == 404) {
+                                payload = "{\"ok\":false,\"msg\":\"还没有已发布的版本\"}";
+                            } else if (r2.code == 403 || r2.code == 429) {
+                                payload = err != null ? err
+                                        : "{\"ok\":false,\"msg\":\"GitHub 接口限流，请稍后再试\"}";
+                            } else if (r2.code != 200) {
+                                payload = err != null ? err
+                                        : "{\"ok\":false,\"msg\":" + JSONObject.quote(
+                                                "GitHub 返回 " + r2.code + "，请稍后重试") + "}";
+                            } else {
+                                payload = r2.body;
+                            }
+                        } catch (Exception e) {
+                            payload = err != null ? err
+                                    : "{\"ok\":false,\"msg\":" + JSONObject.quote(
+                                            "无法连接 GitHub：" + msgOf(e)) + "}";
+                        }
+                    }
+                    final String js = "window.__onUpdate&&window.__onUpdate("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public void search(final String keyword, final String callbackId) {
             new Thread(new Runnable() {
@@ -976,6 +1051,36 @@ public class MainActivity extends Activity {
     private static class HttpResult {
         int code;
         String body;
+    }
+
+    /** GitHub 专用请求：不带 PSNINE 的 Referer，超时放宽，Accept 由调用方指定 */
+    private HttpResult githubGet(String urlStr, String accept) throws Exception {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(urlStr).openConnection();
+            c.setRequestMethod("GET");
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(15000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", UA);
+            c.setRequestProperty("Accept", accept);
+            HttpResult r = new HttpResult();
+            r.code = c.getResponseCode();
+            if (r.code == 200) {
+                InputStream in = c.getInputStream();
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                in.close();
+                r.body = new String(bos.toByteArray(), "UTF-8");
+            } else {
+                r.body = "";
+            }
+            return r;
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     private HttpResult httpGet(String urlStr) throws Exception {

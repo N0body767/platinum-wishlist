@@ -924,6 +924,17 @@
   .sechead,.note{color:var(--dim)}
   .note{font-size:11px;line-height:1.85}
 
+  /* ---------- 检查更新 ---------- */
+  .updhead{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 4px;
+    font-variant-numeric:tabular-nums}
+  .updcur{font-size:13px;color:var(--dim);font-weight:600}
+  .updarrow{color:var(--dim);font-size:13px}
+  .updnew{font-size:16px;color:var(--ps);font-weight:700}
+  .upddate{font-size:10.5px;color:var(--dim);text-align:center;margin:0 0 12px}
+  .updbody{font-size:12px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word;
+    background:var(--surface2);border-radius:12px;padding:12px 14px;max-height:36vh;overflow:auto;
+    -webkit-user-select:text;user-select:text}
+
 </style>
 <script>
 /* 启动看门狗：主脚本挂掉时不留白屏，至少能把错误交出去 */
@@ -1209,9 +1220,13 @@
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></span>
         <span class="t">数据来源</span><span class="v">psnine + PSN</span>
       </div>
+      <div class="item" id="chkUpd">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 5v4.5h-4.5"/></svg></span>
+        <span class="t">检查更新</span><span class="v" id="updVal">GitHub</span>
+      </div>
       <div class="item">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7L12 4Z"/></svg></span>
-        <span class="t">版本</span><span class="v">1.9.5</span>
+        <span class="t">版本</span><span class="v" id="appVer">—</span>
       </div>
     </div>
     <div class="note">
@@ -1497,6 +1512,21 @@
   </div>
   <div class="sheetfoot">
     <button class="btn primary" id="guideOk">知道了，开始使用</button>
+  </div>
+</div>
+
+<!-- ============ 检查更新 ============ -->
+<div class="sheet" id="updSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3>发现新版本</h3><button id="updClose">关闭</button></div>
+  <div class="sheetbody">
+    <div class="updhead"><span class="updcur" id="updCur"></span><span class="updarrow">→</span><span class="updnew" id="updNew"></span></div>
+    <div class="upddate" id="updDate"></div>
+    <div class="updbody" id="updBody"></div>
+  </div>
+  <div class="sheetfoot">
+    <button class="btn ghost" id="updPage">查看 Release</button>
+    <button class="btn primary" id="updDl">下载 APK</button>
   </div>
 </div>
 
@@ -2456,6 +2486,7 @@
     var lvs = $('lvSheet'); if(lvs) lvs.classList.remove('on');
     var cbs2 = $('cabSheet'); if(cbs2) cbs2.classList.remove('on');
     var gs2 = $('guideSheet'); if(gs2) gs2.classList.remove('on');
+    var us2 = $('updSheet'); if(us2) us2.classList.remove('on');
     var lb = $('logBody'); if(lb) lb.setAttribute('data-live', '0');
     editing = -1;
     actIndex = -1;
@@ -4882,6 +4913,89 @@
   $('guideLater').addEventListener('click', guideDismiss);
   $('guideGo').addEventListener('click', function(){ guideDismiss(); openGuide(); });
 
+  /* ---------- 检查更新（GitHub 最新 Release） ---------- */
+  var updState = null, updLoading = false, cbUpd = {}, updSeq = 0;
+  function verParts(v){
+    return String(v || '').replace(/^v/i, '').split(/[.\-+]/).slice(0, 3)
+      .map(function(n){ return parseInt(n, 10) || 0; });
+  }
+  function cmpVer(a, b){
+    var x = verParts(a), y = verParts(b);
+    for(var i = 0; i < 3; i++){
+      if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1;
+    }
+    return 0;
+  }
+  function curAppVer(){
+    try{
+      if(typeof Android !== 'undefined' && Android.appVersion){
+        var v = Android.appVersion();
+        if(v) return v;
+      }
+    }catch(e){}
+    return '1.11.5';
+  }
+  function paintAppVer(){
+    var el = $('appVer');
+    if(el) el.textContent = curAppVer() || '—';
+  }
+  function updDone(msg){
+    updLoading = false;
+    $('chkUpd').style.opacity = '';
+    $('updVal').textContent = 'GitHub';
+    if(msg) toast(msg);
+  }
+  function showUpdate(st, cur, latest){
+    $('updCur').textContent = 'v' + cur;
+    $('updNew').textContent = 'v' + latest;
+    var dt = (st.date || '').slice(0, 10);
+    $('updDate').textContent = dt ? ('发布于 ' + dt) : '';
+    $('updBody').textContent = st.body || '该版本没有附带更新说明。';
+    $('scrim').classList.add('on');
+    $('updSheet').classList.add('on');
+  }
+  window.__onUpdate = function(cid, raw){
+    if(!cbUpd[cid]) return;
+    cbUpd[cid] = false;
+    var d;
+    try{ d = JSON.parse(raw); }catch(e){ updDone('返回数据解析失败'); return; }
+    if(!d || d.ok === false || !d.tag_name){ updDone((d && d.msg) || '检查更新失败'); return; }
+    var latest = String(d.tag_name).replace(/^v/i, '');
+    var cur = curAppVer();
+    if(cmpVer(latest, cur) <= 0){ updDone('当前已是最新版本 v' + cur); return; }
+    var apk = '', assets = d.assets || [];
+    for(var i = 0; i < assets.length; i++){
+      if(/\.apk$/i.test(assets[i].name || '')){ apk = assets[i].browser_download_url || ''; break; }
+    }
+    updState = { tag: d.tag_name, name: d.name || latest, body: d.body || '',
+      html: d.html_url || '', apk: apk, date: d.published_at || '' };
+    showUpdate(updState, cur, latest);
+    updDone('');
+  };
+  $('chkUpd').addEventListener('click', function(){
+    if(updLoading) return;
+    if(typeof Android === 'undefined' || !Android.checkUpdate){ toast('请在 App 内检查更新'); return; }
+    updLoading = true;
+    $('updVal').textContent = '检查中…';
+    $('chkUpd').style.opacity = '.6';
+    var cid = 'up' + (++updSeq);
+    cbUpd[cid] = true;
+    try{ Android.checkUpdate(cid); }
+    catch(e){ cbUpd[cid] = false; updDone('检查更新失败'); return; }
+    setTimeout(function(){
+      if(cbUpd[cid]){ cbUpd[cid] = false; updDone('检查超时，请检查网络'); }
+    }, 25000);
+  });
+  $('updClose').addEventListener('click', closeSheet);
+  $('updDl').addEventListener('click', function(){
+    if(updState && updState.apk){
+      if(typeof Android !== 'undefined' && Android.openUrl) Android.openUrl(updState.apk);
+    }else toast('该版本没有附带 APK');
+  });
+  $('updPage').addEventListener('click', function(){
+    if(updState && updState.html && typeof Android !== 'undefined' && Android.openUrl) Android.openUrl(updState.html);
+  });
+
   progMap = loadProgCache();
   recoData = loadRecoCache();
   psnCache = loadPsn();
@@ -4890,6 +5004,7 @@
   fillIconSlots();
   paintLevel();
   logEnv();
+  paintAppVer();
   log('载入 · 清单 ' + items.length + ' 项 · 已白金缓存 ' +
       ((platCache && platCache.items) ? platCache.items.length : 0) + ' 款 · PSN 记录 ' +
       ((psnCache && psnCache.titles) ? psnCache.titles.length : 0) + ' 条');
