@@ -52,6 +52,9 @@ public class MainActivity extends Activity {
     private int careerBottomPx = 0;
     private boolean careerWanted = false;
     private boolean careerFailed = false;
+    private boolean careerLoaded = false;
+    // career.onPause() 之后必须成对 onResume()，否则隐藏预热中的 WebView 会一直停在暂停态，点开就是白屏
+    private boolean careerPaused = false;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -189,7 +192,9 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                careerFailed = false;
+                // 主文档报错后 WebView 仍会回调 onPageFinished（错误页），不能当成加载成功
+                if (careerFailed) return;
+                careerLoaded = true;
                 if (view.getAlpha() < 1f) {
                     view.animate().alpha(1f).setDuration(160).start();
                 }
@@ -199,9 +204,33 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
                 careerFailed = true;
+                careerLoaded = false;
                 if (!careerWanted) return;
                 view.setAlpha(0f);
                 notifyPage("window.__careerFail&&window.__careerFail('" + esc(description) + "')");
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse errorResponse) {
+                if (request == null || !request.isForMainFrame()) return;
+                if (errorResponse == null || errorResponse.getStatusCode() < 400) return;
+                careerFailed = true;
+                careerLoaded = false;
+                if (!careerWanted) return;
+                view.setAlpha(0f);
+                notifyPage("window.__careerFail&&window.__careerFail('HTTP " + errorResponse.getStatusCode() + "')");
+            }
+
+            /**
+             * 切后台被系统回收内存 / 厂商省电策略杀进程时，WebView 渲染进程会直接死掉。
+             * 不接管的话旧 WebView 会永久白屏，只能杀 App 重开；这里重建一个并重新加载。
+             */
+            @Override
+            @android.annotation.TargetApi(26)
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                if (view != career) return false;
+                recreateCareer();
+                return true;
             }
         });
         v.setWebChromeClient(new WebChromeClient() {
@@ -253,14 +282,27 @@ public class MainActivity extends Activity {
             lp.bottomMargin = careerBottomPx;
             career.setLayoutParams(lp);
         }
+        if (careerPaused) {
+            career.onResume();
+            careerPaused = false;
+        }
         careerWanted = true;
         career.setVisibility(View.VISIBLE);
         String cur = career.getUrl();
         if (cur == null || cur.length() == 0 || careerFailed) {
             careerFailed = false;
+            careerLoaded = false;
             career.setAlpha(0f);
             career.loadUrl(CAREER_URL);
             notifyPage("window.__careerBegin&&window.__careerBegin()");
+        } else {
+            // 已加载完成：确保完全不透明，并主动触发一次重绘，避免离屏预热回来只有白底
+            if (careerLoaded) {
+                career.setAlpha(1f);
+                notifyPage("window.__careerLoaded&&window.__careerLoaded()");
+            }
+            career.requestLayout();
+            career.invalidate();
         }
     }
 
@@ -273,9 +315,52 @@ public class MainActivity extends Activity {
         if (career == null) return;
         careerWanted = true;
         careerFailed = false;
+        careerLoaded = false;
         career.setAlpha(0f);
         career.loadUrl(CAREER_URL);
         notifyPage("window.__careerBegin&&window.__careerBegin()");
+    }
+
+    /** 渲染进程被系统回收后，旧 WebView 已不可用，只能整个换新并按原状态恢复。 */
+    private void recreateCareer() {
+        if (career == null || root == null) return;
+        final boolean wasWanted = careerWanted;
+        final int bottom = careerBottomPx;
+        try {
+            root.removeView(career);
+            career.destroy();
+        } catch (Exception ignored) { }
+        careerFailed = false;
+        careerLoaded = false;
+        careerPaused = false;
+        careerWanted = false;
+        career = buildCareer();
+        career.setAlpha(0f);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT);
+        lp.bottomMargin = bottom;
+        career.setVisibility(View.INVISIBLE);
+        root.addView(career, lp);
+        if (wasWanted) {
+            careerWanted = true;
+            career.setVisibility(View.VISIBLE);
+            career.setAlpha(0f);
+            career.loadUrl(CAREER_URL);
+            notifyPage("window.__careerBegin&&window.__careerBegin()");
+        } else {
+            // 用户不在游戏生涯页：补一次静默预热，下次点开就有内容
+            ui.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (career == null || careerWanted || careerFailed) return;
+                    String cur = career.getUrl();
+                    if (cur != null && cur.length() > 0) return;
+                    career.setAlpha(0f);
+                    career.loadUrl(CAREER_URL);
+                }
+            }, 600);
+        }
     }
 
     /**
@@ -812,6 +897,7 @@ public class MainActivity extends Activity {
         if (web != null) web.onPause();
         if (career != null) {
             career.onPause();
+            careerPaused = true;
             try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
         }
     }
@@ -820,7 +906,13 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
-        if (career != null && careerWanted) career.onResume();
+        // 必须和 onPause 成对：不管当前是否停在游戏生涯页都要恢复，
+        // 否则后台待过的隐藏 WebView 会一直暂停，之后点开只有白屏。
+        if (career != null && careerPaused) {
+            career.onResume();
+            careerPaused = false;
+            if (careerWanted) career.invalidate();
+        }
     }
 
     @Override
