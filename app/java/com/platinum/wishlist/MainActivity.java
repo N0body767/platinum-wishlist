@@ -1,20 +1,27 @@
 package com.platinum.wishlist;
 
 import android.app.Activity;
+import android.content.ContentValues;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
+import android.media.MediaScannerConnection;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.net.Uri;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -25,6 +32,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -41,6 +49,11 @@ public class MainActivity extends Activity {
           + "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
 
     private static final int REQ_SYNC = 1001;
+    private static final int REQ_BACKUP_SAVE = 1002;
+    private static final int REQ_BACKUP_OPEN = 1003;
+
+    private String backupPendingText = null;
+    private String backupPendingCid = null;
 
     /* 游戏生涯：内嵌拾光游记（gamewite.com）。对方有 X-Frame-Options: SAMEORIGIN，
        不能在本地页里用 iframe，所以叠一层独立 WebView，底部让出 tabbar 的高度。 */
@@ -120,6 +133,8 @@ public class MainActivity extends Activity {
         setContentView(root);
         web.loadUrl(HOME_URL);
         preloadCareer();
+        // 后台每 2 小时记一次 PSN 游玩时长增量：报告页的 当日/当月/当年 时长不用手动同步
+        try { PlayLedger.schedule(getApplicationContext(), PlayLedger.interval()); } catch (Exception ignored) { }
     }
 
     /**
@@ -877,6 +892,38 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** 跳 B 站 App 搜索攻略视频：优先唤起 B 站客户端，没装则退回浏览器搜索页 */
+        @JavascriptInterface
+        public void openBilibili(final String keyword) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    String kw = keyword == null ? "" : keyword.trim();
+                    String enc = Uri.encode(kw);
+                    String[] pkgs = {"tv.danmaku.bili", "tv.danmaku.bilibilihd"};
+                    for (String pkg : pkgs) {
+                        try {
+                            Intent it = new Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("bilibili://search?keyword=" + enc));
+                            it.setPackage(pkg);
+                            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(it);
+                            return;
+                        } catch (Exception ignored) { }
+                    }
+                    try {
+                        Intent it = new Intent(Intent.ACTION_VIEW,
+                                Uri.parse("https://search.bilibili.com/all?keyword=" + enc));
+                        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(it);
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "打不开链接，请检查是否安装了 B 站或浏览器",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void copy(final String text) {
             ui.post(new Runnable() {
@@ -920,6 +967,52 @@ public class MainActivity extends Activity {
                         } catch (Exception ignored) { }
                         Toast.makeText(MainActivity.this, "已复制到剪贴板（分享失败: "
                                 + e.getClass().getSimpleName() + "）", Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+
+        /** 导出备份：弹系统“保存文件”选择器，选好位置后把 JSON 写过去（免存储权限） */
+        @JavascriptInterface
+        public void exportBackup(final String json, final String name) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        backupPendingText = json == null ? "" : json;
+                        Intent it = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        it.addCategory(Intent.CATEGORY_OPENABLE);
+                        it.setType("application/json");
+                        it.putExtra(Intent.EXTRA_TITLE,
+                                (name == null || name.isEmpty()) ? "platinum-backup.json" : name);
+                        startActivityForResult(it, REQ_BACKUP_SAVE);
+                    } catch (Exception e) {
+                        backupPendingText = null;
+                        Toast.makeText(MainActivity.this, "打不开文件选择器",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
+        /** 恢复备份：弹系统“选择文件”，把文本读回交给前端校验 */
+        @JavascriptInterface
+        public void pickBackup(final String callbackId) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        backupPendingCid = callbackId;
+                        Intent it = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        it.addCategory(Intent.CATEGORY_OPENABLE);
+                        it.setType("*/*");
+                        it.putExtra(Intent.EXTRA_MIME_TYPES,
+                                new String[]{"application/json", "text/plain", "application/octet-stream"});
+                        startActivityForResult(it, REQ_BACKUP_OPEN);
+                    } catch (Exception e) {
+                        backupPendingCid = null;
+                        Toast.makeText(MainActivity.this, "打不开文件选择器",
+                                Toast.LENGTH_SHORT).show();
                     }
                 }
             });
@@ -982,6 +1075,274 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        /* --- 拾光游记（gamewite）游玩日记：用内嵌 WebView 的登录会话读 PS 端当日记录 --- */
+
+        /**
+         * 同步某一天的游玩日记（仅 PlayStation 端）。
+         * 直接带 WebView 里的 gamewite 登录 Cookie 调站内只读接口 /api/me/archive/playtime-calendar，
+         * 返回 {"ok":true,"day":"YYYY-MM-DD","totalSeconds":秒,"games":[{"titleId","name","imageUrl",
+         * "platform","psnCategory","seconds","sessions":[{"startedAt","endedAt","active"}]}]}；
+         * 未登录返回 {"ok":false,"code":"NO_LOGIN",...}，前端提示去「游戏生涯」登录拾光游记。
+         */
+        @JavascriptInterface
+        public void gwDiary(final String day, final String weekStart, final String throughDay, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String payload;
+                    try {
+                        if (!isYmd(day) || !isYmd(weekStart) || !isYmd(throughDay)) {
+                            payload = gwErr("BAD_DAY", "日期参数不正确");
+                        } else {
+                            String ck = "";
+                            try { ck = CookieManager.getInstance().getCookie("https://www.gamewite.com"); } catch (Exception ignored) { }
+                            if (ck == null || ck.length() == 0) {
+                                payload = gwErr("NO_LOGIN", "请先在「游戏生涯」里登录拾光游记");
+                            } else {
+                                String base = "https://www.gamewite.com/api/me/archive";
+                                String q = "/playtime-calendar?weekStart=" + weekStart + "&includeGames=true&throughDay="
+                                        + throughDay + "&preferredDay=" + day + "&platform=psn";
+                                HttpResult r = gwGet(base + q, ck);
+                                JSONObject root = null;
+                                if (r.body != null && r.body.length() > 0) {
+                                    try { root = new JSONObject(r.body); } catch (Exception ignored) { }
+                                }
+                                String code = root == null ? "" : root.optString("code");
+                                if (r.code == 401 || "UNAUTHENTICATED".equals(code)) {
+                                    payload = gwErr("NO_LOGIN", "请先在「游戏生涯」里登录拾光游记");
+                                } else if (r.code != 200 || root == null || root.optJSONObject("data") == null) {
+                                    String m = root == null ? "" : root.optString("message");
+                                    payload = gwErr("GW_HTTP", m.length() > 0 ? m : ("拾光游记返回 " + r.code + "，请稍后重试"));
+                                } else {
+                                    JSONObject data = root.optJSONObject("data");
+                                    long total = 0;
+                                    JSONArray days = data.optJSONArray("days");
+                                    if (days != null) {
+                                        for (int i = 0; i < days.length(); i++) {
+                                            JSONObject dd = days.optJSONObject(i);
+                                            if (dd == null) continue;
+                                            if (day.equals(dd.optString("playDay")) && "psn".equals(dd.optString("platform"))) {
+                                                total = dd.optLong("seconds", 0);
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    JSONArray games = null;
+                                    JSONObject fp = data.optJSONObject("firstPage");
+                                    if (fp != null && day.equals(fp.optString("day"))) {
+                                        String fplat = fp.optString("platform");
+                                        if (fplat.length() == 0 || "psn".equals(fplat)) games = fp.optJSONArray("games");
+                                    }
+                                    // firstPage 可能给的是本周另一天（当天没记录时）；有总时长却没拿到明细，再单查当天
+                                    if (games == null && total > 0) {
+                                        HttpResult r2 = gwGet(base + "/playtime-calendar/games?day=" + day + "&platform=psn&page=1", ck);
+                                        if (r2.code == 200 && r2.body != null && r2.body.length() > 0) {
+                                            JSONObject r2root = new JSONObject(r2.body);
+                                            JSONObject d2 = r2root.optJSONObject("data");
+                                            if (d2 != null) games = d2.optJSONArray("items");
+                                        }
+                                    }
+                                    JSONArray out = new JSONArray();
+                                    if (games != null) {
+                                        for (int i = 0; i < games.length(); i++) {
+                                            JSONObject g = games.optJSONObject(i);
+                                            if (g == null) continue;
+                                            String plat = g.optString("platform");
+                                            // 只保留 PlayStation 端记录
+                                            if (plat.length() > 0 && !"psn".equals(plat)) continue;
+                                            JSONObject o = new JSONObject();
+                                            o.put("titleId", g.optString("titleId"));
+                                            o.put("name", g.optString("name"));
+                                            String imgU = g.optString("imageUrl");
+                                            if (imgU.startsWith("/")) imgU = "https://www.gamewite.com" + imgU;
+                                            o.put("imageUrl", imgU);
+                                            o.put("platform", "psn");
+                                            o.put("psnCategory", g.optString("psnCategory"));
+                                            o.put("seconds", g.optLong("seconds", 0));
+                                            JSONArray ss = g.optJSONArray("sessions");
+                                            JSONArray so = new JSONArray();
+                                            if (ss != null) {
+                                                for (int j = 0; j < ss.length() && j < 24; j++) {
+                                                    JSONObject s = ss.optJSONObject(j);
+                                                    if (s == null) continue;
+                                                    JSONObject x = new JSONObject();
+                                                    x.put("startedAt", s.optLong("startedAt", 0));
+                                                    x.put("endedAt", s.optLong("endedAt", 0));
+                                                    x.put("active", s.optBoolean("active", false));
+                                                    so.put(x);
+                                                }
+                                            }
+                                            o.put("sessions", so);
+                                            out.put(o);
+                                        }
+                                    }
+                                    JSONObject res = new JSONObject();
+                                    res.put("ok", true);
+                                    res.put("day", day);
+                                    res.put("totalSeconds", total);
+                                    res.put("games", out);
+                                    payload = res.toString();
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        String m = e.getMessage();
+                        payload = gwErr("GW_NET", "同步失败：" + (m == null || m.length() == 0 ? "请检查网络后重试" : m));
+                    }
+                    final String js = "window.__onGwDiary&&window.__onGwDiary("
+                            + JSONObject.quote(callbackId) + "," + JSONObject.quote(payload) + ")";
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        /** 海报导出用：取远程封面图转成 dataURL，避免 Canvas 跨域污染（失败返回空串，前端用渐变首字兜底） */
+        @JavascriptInterface
+        public String gwImage(final String urlStr) {
+            HttpURLConnection c = null;
+            try {
+                if (urlStr == null) return "";
+                String u = urlStr.trim();
+                if (!(u.startsWith("https://") || u.startsWith("http://"))) return "";
+                c = (HttpURLConnection) new URL(u).openConnection();
+                c.setRequestMethod("GET");
+                c.setConnectTimeout(6000);
+                c.setReadTimeout(9000);
+                c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("User-Agent", UA);
+                c.setRequestProperty("Accept", "image/avif,image/webp,image/*,*/*;q=0.8");
+                c.setRequestProperty("Referer", "https://www.gamewite.com/");
+                try {
+                    String ck = CookieManager.getInstance().getCookie("https://www.gamewite.com");
+                    if (ck != null && ck.length() > 0) c.setRequestProperty("Cookie", ck);
+                } catch (Exception ignored) { }
+                if (c.getResponseCode() != 200) return "";
+                InputStream in = c.getInputStream();
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    bos.write(buf, 0, n);
+                    if (bos.size() > 3 * 1024 * 1024) { in.close(); return ""; }
+                }
+                in.close();
+                byte[] data = bos.toByteArray();
+                if (data.length == 0) return "";
+                String ct = c.getContentType();
+                String mime = "image/jpeg";
+                if (ct != null) {
+                    String low = ct.toLowerCase();
+                    if (low.contains("png")) mime = "image/png";
+                    else if (low.contains("webp")) mime = "image/webp";
+                    else if (low.contains("gif")) mime = "image/gif";
+                }
+                return "data:" + mime + ";base64," + Base64.encodeToString(data, Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+
+        /* --- 游玩时长账本（后台定时记录 PSN 时长增量） --- */
+
+        /** 读原生账本 JSON：{"days":{"yyyy-MM-dd":{tid:分钟}},"snap":{...}} */
+        @JavascriptInterface
+        public String playLedger() {
+            try { return PlayLedger.read(getApplicationContext()); } catch (Exception e) { return ""; }
+        }
+
+        /** 前端拿到 PSN 游玩列表后回写账本（JS 桥线程直接写，不走主线程） */
+        @JavascriptInterface
+        public void playTick(final String json) {
+            try {
+                if (PlayLedger.tickJson(getApplicationContext(), json) > 0) {
+                    // 有新增量时把下一次后台记录往后顺延，避免刚记完又立刻拉一遍
+                    PlayLedger.schedule(getApplicationContext(), PlayLedger.interval());
+                }
+            } catch (Exception ignored) { }
+        }
+
+        /* --- 报告导出图片：保存到相册 Pictures/PlatinumWishlist --- */
+
+        @JavascriptInterface
+        public void saveImage(final String base64, final String name, final String callbackId) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String msg = "";
+                    boolean ok = false;
+                    try {
+                        String b = base64 == null ? "" : base64;
+                        int comma = b.indexOf(',');
+                        if (b.startsWith("data:") && comma > 0) b = b.substring(comma + 1);
+                        byte[] data = Base64.decode(b, Base64.DEFAULT);
+                        if (data == null || data.length == 0) throw new Exception("图片数据为空");
+                        String fn = (name == null || name.isEmpty())
+                                ? ("PlatinumWishlist-" + System.currentTimeMillis() + ".png") : name;
+                        if (!fn.toLowerCase().endsWith(".png")) fn = fn + ".png";
+                        Context app = getApplicationContext();
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            ContentValues cv = new ContentValues();
+                            cv.put(MediaStore.Images.Media.DISPLAY_NAME, fn);
+                            cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                            cv.put(MediaStore.Images.Media.RELATIVE_PATH,
+                                    Environment.DIRECTORY_PICTURES + "/PlatinumWishlist");
+                            cv.put(MediaStore.Images.Media.IS_PENDING, 1);
+                            Uri uri = app.getContentResolver()
+                                    .insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                            if (uri == null) throw new Exception("无法创建图片文件");
+                            java.io.OutputStream os = app.getContentResolver().openOutputStream(uri);
+                            if (os == null) throw new Exception("无法写入图片");
+                            os.write(data);
+                            os.flush();
+                            os.close();
+                            cv.clear();
+                            cv.put(MediaStore.Images.Media.IS_PENDING, 0);
+                            app.getContentResolver().update(uri, cv, null, null);
+                        } else {
+                            File dir = new File(Environment.getExternalStoragePublicDirectory(
+                                    Environment.DIRECTORY_PICTURES), "PlatinumWishlist");
+                            if (!dir.exists() && !dir.mkdirs()) throw new Exception("无法创建目录");
+                            File f = new File(dir, fn);
+                            FileOutputStream fos = new FileOutputStream(f);
+                            fos.write(data);
+                            fos.flush();
+                            fos.close();
+                            try {
+                                MediaScannerConnection.scanFile(app,
+                                        new String[]{f.getAbsolutePath()},
+                                        new String[]{"image/png"}, null);
+                            } catch (Exception ignored) { }
+                        }
+                        ok = true;
+                        msg = "已保存到相册 · Pictures/PlatinumWishlist";
+                    } catch (Exception e) {
+                        msg = "保存失败：" + e.getClass().getSimpleName()
+                                + (e.getMessage() == null ? "" : (" " + e.getMessage()));
+                    }
+                    final boolean fok = ok;
+                    final String fmsg = msg;
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this, fmsg, Toast.LENGTH_LONG).show();
+                            if (web != null) {
+                                web.evaluateJavascript("window.__onImageSaved&&window.__onImageSaved("
+                                        + JSONObject.quote(callbackId) + "," + fok + ","
+                                        + JSONObject.quote(fmsg) + ")", null);
+                            }
+                        }
+                    });
+                }
+            }).start();
+        }
     }
 
     @Override
@@ -1006,6 +1367,15 @@ public class MainActivity extends Activity {
             careerPaused = false;
             if (careerWanted) career.invalidate();
         }
+        // 回到前台：让前端静默刷新 PSN 时长并重画报告（超过 5 分钟没同步才拉）
+        ui.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) {
+                    web.evaluateJavascript("window.__onAppResume&&window.__onAppResume()", null);
+                }
+            }
+        }, 600);
     }
 
     @Override
@@ -1023,6 +1393,99 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_BACKUP_SAVE) {
+            final boolean picked = resultCode == RESULT_OK && data != null && data.getData() != null;
+            final Uri uri = picked ? data.getData() : null;
+            final String text = backupPendingText;
+            backupPendingText = null;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    boolean done = false;
+                    java.io.OutputStream os = null;
+                    try {
+                        if (picked && uri != null) {
+                            os = getContentResolver().openOutputStream(uri, "wt");
+                            if (os == null) os = getContentResolver().openOutputStream(uri);
+                            if (os != null) {
+                                os.write((text == null ? "" : text).getBytes("UTF-8"));
+                                os.flush();
+                                done = true;
+                            }
+                        }
+                    } catch (Exception ignored) { }
+                    finally {
+                        try { if (os != null) os.close(); } catch (Exception ignored) { }
+                    }
+                    final boolean okDone = done;
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this,
+                                    okDone ? "备份已导出"
+                                            : (picked ? "导出失败，请换个位置重试" : "已取消导出"),
+                                    Toast.LENGTH_SHORT).show();
+                            if (web != null) {
+                                web.evaluateJavascript("window.__onBackupSaved&&window.__onBackupSaved("
+                                        + (okDone ? "true" : "false") + ")", null);
+                            }
+                        }
+                    });
+                }
+            }).start();
+            return;
+        }
+        if (requestCode == REQ_BACKUP_OPEN) {
+            final Uri uri = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+            final String cid = backupPendingCid;
+            backupPendingCid = null;
+            if (uri == null) {
+                if (web != null && cid != null) {
+                    web.evaluateJavascript("window.__onBackupPicked&&window.__onBackupPicked("
+                            + JSONObject.quote(cid) + ",\"\",\"cancel\")", null);
+                }
+                return;
+            }
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String text = "";
+                    String err = "";
+                    InputStream in = null;
+                    try {
+                        in = getContentResolver().openInputStream(uri);
+                        if (in == null) {
+                            err = "读取失败：无法打开文件";
+                        } else {
+                            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                            byte[] buf = new byte[8192];
+                            int n;
+                            while ((n = in.read(buf)) > 0) {
+                                bos.write(buf, 0, n);
+                                if (bos.size() > 8 * 1024 * 1024) { err = "文件过大，不是白金鹅备份"; break; }
+                            }
+                            if (err.isEmpty()) text = new String(bos.toByteArray(), "UTF-8");
+                        }
+                    } catch (Exception e) {
+                        err = "读取失败：" + e.getClass().getSimpleName();
+                    } finally {
+                        try { if (in != null) in.close(); } catch (Exception ignored) { }
+                    }
+                    final String fText = text, fErr = err;
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null && cid != null) {
+                                web.evaluateJavascript("window.__onBackupPicked&&window.__onBackupPicked("
+                                        + JSONObject.quote(cid) + "," + JSONObject.quote(fText)
+                                        + "," + JSONObject.quote(fErr) + ")", null);
+                            }
+                        }
+                    });
+                }
+            }).start();
+            return;
+        }
         if (requestCode != REQ_SYNC) return;
         try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
         final boolean ok = resultCode == RESULT_OK;
@@ -1051,6 +1514,55 @@ public class MainActivity extends Activity {
     private static class HttpResult {
         int code;
         String body;
+    }
+
+    /** gamewite 请求：带 WebView 会话 Cookie 的只读 GET，非 200 也带回响应体便于取错误信息 */
+    private HttpResult gwGet(String urlStr, String cookie) throws Exception {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(urlStr).openConnection();
+            c.setRequestMethod("GET");
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(15000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", UA);
+            c.setRequestProperty("Accept", "application/json, text/plain, */*");
+            c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9");
+            c.setRequestProperty("Referer", "https://www.gamewite.com/me/archive");
+            if (cookie != null && cookie.length() > 0) c.setRequestProperty("Cookie", cookie);
+            HttpResult r = new HttpResult();
+            r.code = c.getResponseCode();
+            InputStream in = (r.code >= 200 && r.code < 400) ? c.getInputStream() : c.getErrorStream();
+            if (in != null) {
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                in.close();
+                r.body = new String(bos.toByteArray(), "UTF-8");
+            } else {
+                r.body = "";
+            }
+            return r;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private static boolean isYmd(String s) {
+        return s != null && s.matches("\\d{4}-\\d{2}-\\d{2}");
+    }
+
+    private static String gwErr(String code, String msg) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("ok", false);
+            o.put("code", code);
+            o.put("msg", msg);
+            return o.toString();
+        } catch (Exception e) {
+            return "{\"ok\":false,\"code\":\"" + code + "\",\"msg\":\"" + msg + "\"}";
+        }
     }
 
     /** GitHub 专用请求：不带 PSNINE 的 Referer，超时放宽，Accept 由调用方指定 */

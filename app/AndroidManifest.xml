@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.platinum.wishlist"
-    android:versionCode="41"
-    android:versionName="1.11.5">
+    android:versionCode="48"
+    android:versionName="1.15.2">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
     <application
         android:allowBackup="true"
@@ -45,5 +47,20 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/AppTheme" />
+
+        <!-- 后台定时记录 PSN 游玩时长增量（把累计时长的两次差值记到当天） -->
+        <receiver
+            android:name=".PlayTicker"
+            android:exported="false" />
+
+        <!-- 开机 / 应用升级后重新排上后台记录 -->
+        <receiver
+            android:name=".PlayBoot"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

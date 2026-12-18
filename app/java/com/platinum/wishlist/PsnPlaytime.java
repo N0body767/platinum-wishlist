@@ -92,6 +92,25 @@ public class PsnPlaytime {
         }
     }
 
+    /**
+     * 只拉游玩列表（后台定时记账用）：不查奖杯组与奖杯汇总，少打两个接口。
+     *
+     * @return {"ok":true,"titles":[{tid,n,ln,img,min,...}]} 或 {"ok":false}
+     */
+    public static String fetchTitlesOnly(Context ctx) {
+        StringBuilder log = new StringBuilder();
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+            String npsso = sp.getString("npsso", "");
+            if (npsso == null || npsso.length() == 0) return "{\"ok\":false}";
+            String token = token(sp, npsso, log);
+            JSONArray arr = titles(token, log);
+            return "{\"ok\":true,\"titles\":" + arr.toString() + "}";
+        } catch (Exception e) {
+            return "{\"ok\":false}";
+        }
+    }
+
     public static void forget(Context ctx) {
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().clear().apply();
     }

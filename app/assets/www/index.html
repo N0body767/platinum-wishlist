@@ -456,6 +456,7 @@
   .actitem .aic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round}
   .actitem.blue .aic{background:var(--blue-soft);color:var(--ps)}
+  .actitem.pink .aic{background:#FFE9F1;color:#FB7299}
   .actitem.gray .aic{background:#F1F3F6;color:#4B5563}
   .actitem .at{flex:1;min-width:0}
   .actitem .at b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}
@@ -519,16 +520,16 @@
     opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
-  /* 新手引导：清单页顶部提示条 + 首次安装弹窗 + 使用说明弹层 */
-  .guidebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:11px 13px;
-    border-radius:14px;background:var(--blue-soft);border:1px solid rgba(0,112,209,.14);cursor:pointer}
-  .guidebar .gic{width:26px;height:26px;border-radius:50%;background:var(--ps);color:#fff;flex:0 0 auto;
-    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
-  .guidebar .gt{flex:1;min-width:0}
-  .guidebar .gt b{display:block;font-size:12.5px;font-weight:700;color:var(--text)}
-  .guidebar .gt span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
-  .guidebar .gx{width:24px;height:24px;border-radius:50%;border:none;background:rgba(15,23,42,.06);
-    color:var(--muted);font-size:12px;cursor:pointer;flex:0 0 auto;font-family:inherit}
+  /* 新手引导：侧边悬浮小按钮（不占清单布局）+ 首次安装弹窗 + 使用说明弹层 */
+  .guidefab{position:fixed;left:0;top:72%;transform:translateY(-50%);z-index:36;display:none;
+    flex-direction:column;align-items:center;gap:3px;padding:8px 12px 9px 11px;border-radius:0 13px 13px 0;
+    background:linear-gradient(160deg,#1E88E5,var(--ps));color:#fff;cursor:pointer;
+    box-shadow:4px 8px 18px -8px rgba(0,112,209,.85);transition:transform .18s var(--ease),opacity .18s}
+  .guidefab .gfq{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.22);flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;line-height:1}
+  .guidefab .gft{font-size:9.5px;font-weight:650;line-height:1.25;letter-spacing:.5px;writing-mode:vertical-rl}
+  .guidefab.on{display:flex}
+  .guidefab:active{transform:translateY(-50%) scale(.92);opacity:.88}
   .dstep{display:flex;gap:11px;padding:11px 0;border-top:.5px solid var(--hair)}
   .dstep .dn{width:22px;height:22px;flex:0 0 auto;border-radius:50%;background:var(--blue-soft);color:var(--ps);
     font-size:11.5px;font-weight:750;display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -546,6 +547,19 @@
   .dlg .dsub{margin:0 0 10px;font-size:11.5px;color:var(--muted);line-height:1.7}
   .dlgbtns{display:flex;gap:10px;margin-top:16px}
   .dlgbtns .btn{flex:1}
+  .pvpv{width:100%;max-width:372px;height:86vh;display:flex;flex-direction:column;background:var(--surface);
+    border-radius:20px;padding:14px 14px 12px;transform:scale(.96);transition:transform .26s var(--ease);
+    box-shadow:0 24px 60px -18px rgba(15,23,42,.4)}
+  .dlgscrim.on .pvpv{transform:scale(1)}
+  .pvhead{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;margin-bottom:10px}
+  .pvhead b{font-size:15px;font-weight:650;color:var(--text)}
+  .pvhead button{border:none;background:var(--surface2);color:var(--muted);border-radius:22px;
+    font-size:11.5px;padding:6px 12px;font-family:inherit;cursor:pointer}
+  .pvbody{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;border-radius:12px;
+    background:#E9EDF3;padding:8px}
+  .pvbody::-webkit-scrollbar{display:none}
+  .pvbody img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 8px 22px -12px rgba(15,23,42,.4)}
+  .pvfoot{display:flex;gap:10px;flex:0 0 auto;padding-top:12px}
 
   /* ---------- 行内进度 / 奖杯 ---------- */
   .rowprog{grid-column:1 / -1;display:flex;align-items:center;gap:7px;margin:6px 0 0 53px;padding-right:2px}
@@ -584,6 +598,40 @@
   .rec .add{position:absolute;right:7px;top:46px;width:24px;height:24px;border-radius:50%;
     background:var(--ps);color:#fff;font-size:16px;line-height:22px;text-align:center;
     box-shadow:0 4px 10px -4px rgba(0,112,209,.9)}
+
+  /* ---------- 发现页 · 综合推荐 ---------- */
+  .drhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:2px 2px 8px}
+  .drhead b{display:block;font-size:13.5px;font-weight:700;color:var(--text)}
+  .drhead span{display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .drhead .drref{flex:0 0 auto;font-size:10.5px;font-weight:650;color:var(--ps);background:var(--blue-soft);
+    border-radius:99px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+  .drprof{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 12px}
+  .drprof span{font-size:9.5px;font-weight:600;color:var(--muted);background:var(--surface2);border-radius:99px;padding:3px 8px}
+  .drprof span b{color:var(--ps);font-weight:700}
+  .drlist{display:flex;flex-direction:column;gap:8px}
+  .drcard{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:14px;background:var(--surface);
+    border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;transition:transform .15s var(--ease)}
+  .drcard:active{transform:scale(.985)}
+  .drcard .dcv{width:56px;height:72px;border-radius:9px;overflow:hidden;flex:0 0 auto;background:#EEF1F5;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px}
+  .drcard .dcv img{width:100%;height:100%;object-fit:cover;display:block}
+  .drcard .dcm{flex:1;min-width:0}
+  .drcard .dcn{font-size:13px;font-weight:650;color:var(--text);line-height:1.35;display:-webkit-box;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .drcard .dct{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+  .drcard .dct span{font-size:9.5px;color:var(--muted);background:rgba(15,23,42,.05);padding:2px 6px;border-radius:6px}
+  .drcard .dct span.pct{color:var(--ps);background:var(--blue-soft)}
+  .drcard .dcw{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .drcard .dcw em{font-style:normal;font-size:9px;font-weight:650;color:var(--ps);background:var(--blue-soft);
+    border-radius:99px;padding:2px 6px}
+  .drcard .dcadd{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--ps);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;
+    box-shadow:0 5px 12px -6px rgba(0,112,209,.9)}
+  .drcard .dcadd.done{background:rgba(14,159,110,.14);color:#0E9F6E;box-shadow:none;font-size:15px}
+  .drnone{padding:26px 12px;text-align:center;font-size:11.5px;color:var(--dim);line-height:1.9}
+  .drnone b{display:block;font-size:12.5px;color:var(--text);margin-bottom:4px}
+  .discback{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;color:var(--ps);
+    background:var(--blue-soft);border-radius:99px;padding:5px 11px;margin:0 0 8px;cursor:pointer}
 
   /* ---------- 奖杯详情 ---------- */
   .sheet.tall{max-height:82vh}
@@ -890,8 +938,7 @@
   .toast{background:rgba(28,28,30,.92);border-radius:999px;font-size:12.5px;font-weight:500;padding:9px 16px}
 
   /* 新手引导 */
-  .guidebar{border-radius:12px;border:.5px solid var(--hair);background:var(--surface);box-shadow:var(--shadow)}
-  .guidebar .gic{border-radius:8px;box-shadow:none}
+  .guidefab{border-radius:0 13px 13px 0;box-shadow:4px 6px 16px -8px rgba(0,0,0,.5)}
   .dlg{border-radius:16px;box-shadow:0 24px 60px -18px rgba(0,0,0,.3)}
   .dlgbtns .btn{border-radius:11px;font-size:14px}
   .dstep .dn{border-radius:7px}
@@ -935,6 +982,218 @@
     background:var(--surface2);border-radius:12px;padding:12px 14px;max-height:36vh;overflow:auto;
     -webkit-user-select:text;user-select:text}
 
+  /* ---------- 白金教练（下一个白金推荐） ---------- */
+  .coach{display:none;margin:2px 0 12px;padding:11px 14px 4px;border-radius:18px;
+    background:var(--surface);border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .coach.on{display:block}
+  .coach .chead{display:flex;align-items:center;gap:8px;padding-bottom:4px}
+  .coach .chead .ci{width:23px;height:23px;border-radius:10px;display:flex;align-items:center;
+    justify-content:center;background:var(--blue-soft);color:var(--ps);flex:0 0 auto}
+  .coach .chead .ci svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .coach .chead b{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:.3px}
+  .coach .chead span{margin-left:auto;font-size:9.5px;color:var(--dim);white-space:nowrap}
+  .crow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+  .crow:active{opacity:.7}
+  .crow .rk{width:22px;height:22px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:11px;font-weight:800;color:#fff;
+    background:linear-gradient(150deg,#8AB4F8,#0070D1)}
+  .crow:nth-child(2) .rk{background:linear-gradient(150deg,#C3CBD6,#98A2AE)}
+  .crow:nth-child(3) .rk{background:linear-gradient(150deg,#E0B48A,#B07C4F)}
+  .crow .cm{flex:1;min-width:0}
+  .crow .cm b{display:block;font-size:12.5px;font-weight:650;color:var(--text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .crow .cm span{display:block;font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .crow .cv{flex:0 0 auto;text-align:right;font-size:11.5px;font-weight:700;color:var(--ps);
+    font-variant-numeric:tabular-nums;line-height:1.35}
+  .crow .cv em{display:block;font-style:normal;font-size:9px;font-weight:600;color:var(--dim);margin-top:1px}
+
+  /* ---------- 奖杯标签 + B站入口 ---------- */
+  .trtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .trtag{font-size:9px;font-weight:700;border-radius:22px;padding:1px 6px;white-space:nowrap;cursor:pointer}
+  .trtag.online{color:#0A7A46;background:rgba(16,185,129,.13)}
+  .trtag.miss{color:#B42318;background:rgba(239,68,68,.11)}
+  .trtag.ng{color:#6D28D9;background:rgba(124,58,237,.11)}
+  .trbili{display:inline-flex;align-items:center;justify-content:center;gap:3px;margin-top:5px;
+    padding:3px 8px;border-radius:22px;background:#FFE9F1;color:#FB7299;font-size:9.5px;font-weight:700;
+    border:none;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .trbili svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .trbili:active{filter:brightness(.94)}
+
+  /* ============ 1.13.0：已白金成就 / 游戏报告 / 推荐海报 / P9 文字攻略按钮 ============ */
+  /* 已白金成就：紧贴「我的白金目标」下方，深色鎏金质感突出成就感 */
+  .platwrap{position:relative;margin:0 0 12px;padding:12px 0 10px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(135deg,#0F172A 0%,#1C2A4D 52%,#3B2C18 100%);
+    box-shadow:0 14px 30px -18px rgba(15,23,42,.75)}
+  .platwrap::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 95% at 100% 0%,rgba(246,210,150,.34),transparent 56%),
+      radial-gradient(90% 70% at 0% 100%,rgba(110,165,255,.2),transparent 60%)}
+  .platwrap .plathead{position:relative;display:flex;align-items:center;gap:9px;padding:0 14px 9px}
+  .platwrap .plathead .pi{width:28px;height:28px;border-radius:9px;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;background:linear-gradient(150deg,#FFE9AE,#EFC257 55%,#B8862B);
+    box-shadow:0 4px 10px -4px rgba(239,194,87,.75)}
+  .platwrap .plathead .pi svg{width:15px;height:15px;stroke:#3B2A08;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  .platwrap .plathead .pt{flex:1;min-width:0}
+  .platwrap .plathead .pt b{display:block;font-size:13px;font-weight:750;color:#FFF7E6;letter-spacing:.4px}
+  .platwrap .plathead .pt span{display:block;font-size:9.5px;color:rgba(255,240,214,.66);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .platwrap .plathead em{flex:0 0 auto;font-style:normal;font-size:12px;font-weight:800;color:#FFE1A0;
+    background:rgba(255,225,160,.14);border:1px solid rgba(255,225,160,.28);border-radius:22px;
+    padding:3px 10px;font-variant-numeric:tabular-nums}
+  .platwrap .plathead em.warn{color:#FFD08A;border-color:rgba(255,208,138,.42)}
+  .platwrap .platrail{margin:0;gap:11px;padding:2px 14px 8px}
+  .platwrap .platcard{width:72px}
+  .platwrap .platcard .pcc{width:72px;height:96px;border-radius:11px;background:#1B2438;
+    box-shadow:0 8px 16px -10px rgba(0,0,0,.85),0 0 0 1px rgba(255,225,160,.28)}
+  .platwrap .platcard .pcb{background:rgba(10,15,28,.78);color:#FFE1A0;left:4px;bottom:4px}
+  .platwrap .platcard .pcb svg{stroke:#FFE1A0}
+  .platwrap .platcard .pct{background:rgba(255,255,255,.92);color:#1C5FA8}
+  .platwrap .platcard .pcn{color:rgba(255,255,255,.86)}
+  .platwrap .platempty{color:rgba(255,240,214,.66);padding:2px 14px 10px}
+
+  /* 下一个白金：海报缩略图 */
+  .crow .cpic{position:relative;width:38px;height:50px;border-radius:8px;overflow:hidden;flex:0 0 auto;
+    background:#E9EDF2;box-shadow:0 0 0 1px var(--hair) inset}
+  .crow .cpic img{width:100%;height:100%;object-fit:cover;display:block}
+  .crow .cpic em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+
+  /* 奖杯行：P9 文字攻略按钮（在 B 站按钮前方） */
+  .trmeta{display:flex;flex-direction:column;align-items:flex-end}
+  .trbtns{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:5px}
+  .trbtns .trbili{margin-top:0}
+  .trp9{display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    padding:3px 8px;border-radius:22px;background:var(--blue-soft);color:var(--ps);font-size:9.5px;
+    font-weight:700;border:none;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .trp9 svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .trp9:active{filter:brightness(.94)}
+  .trtips{cursor:default}
+
+  /* ---------- 游戏报告：日报 / 月报 / 年报 ---------- */
+  .rpttabs{display:flex;gap:6px;padding:0 0 10px;flex:0 0 auto}
+  .rpttab{flex:1;text-align:center;padding:8px 0;border-radius:10px;font-size:12.5px;font-weight:600;
+    color:var(--muted);background:var(--surface2);cursor:pointer}
+  .rpttab.on{background:var(--ps);color:#fff}
+  .rptnav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;padding:0 0 10px}
+  .rptnav b{font-size:13.5px;font-weight:650;color:var(--text)}
+  .rptarrow{width:30px;height:30px;border-radius:50%;border:none;background:var(--surface2);color:var(--text);
+    font-size:17px;line-height:1;cursor:pointer;font-family:inherit}
+  .rptarrow:disabled{opacity:.3}
+  .rptbody{padding-bottom:6px}
+  .rpttools{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .rptsync{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10.5px;font-weight:650;color:var(--ps);
+    background:var(--blue-soft);border-radius:99px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+  .rptsync.off{opacity:.55;pointer-events:none}
+  .rptfresh{flex:1;min-width:0;font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpthero{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;
+    background:var(--surface2);border:1px solid var(--hair);margin-bottom:10px}
+  .rpthero .rh{flex:1;min-width:0}
+  .rpthero .rh span{display:block;font-size:10px;color:var(--muted);letter-spacing:.3px}
+  .rpthero .rh b{display:block;font-size:26px;font-weight:750;color:var(--text);line-height:1.15;margin-top:2px;
+    font-variant-numeric:tabular-nums}
+  .rpthero .rh b i{font-style:normal;font-size:11px;font-weight:600;color:var(--dim);margin-left:2px}
+  .rpthero em,.rptcell em{display:inline-block;font-style:normal;font-size:9px;font-weight:650;color:var(--muted);
+    margin-top:4px;background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:1px 6px}
+  .rpthero em.up,.rptcell em.up{color:#0E9F6E;border-color:rgba(14,159,110,.25)}
+  .rpttys{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,auto);gap:6px 12px}
+  .rpttyc{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--muted);white-space:nowrap}
+  .rpttyc b{font-size:12.5px;font-weight:700;color:var(--text);margin-left:1px;font-variant-numeric:tabular-nums}
+  .rptgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .rptcell{padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--hair)}
+  .rptcell b{display:block;font-size:17px;font-weight:700;color:var(--text);line-height:1.2;font-variant-numeric:tabular-nums}
+  .rptcell b i{font-style:normal;font-size:10px;font-weight:600;color:var(--dim);margin-left:2px}
+  .rptcell span{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+  .rptplay3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+  .rp3{padding:11px 10px;border-radius:12px;background:linear-gradient(165deg,rgba(0,112,209,.10),rgba(0,112,209,.03));
+    border:1px solid rgba(0,112,209,.16)}
+  .rp3 span{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .rp3 b{display:block;font-size:18px;font-weight:750;color:var(--text);line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums}
+  .rp3 b i{font-style:normal;font-size:10px;font-weight:600;color:var(--dim);margin-left:2px}
+  .rp3.hl{background:linear-gradient(165deg,rgba(0,112,209,.2),rgba(0,112,209,.06));border-color:rgba(0,112,209,.34)}
+  .rptplaynote{font-size:9.5px;color:var(--dim);margin:0 2px 10px;line-height:1.6}
+  .sheethead .rptacts{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+  .sheethead .rptacts button.primary{background:var(--ps);color:#fff;font-weight:650}
+  .rptsec{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);
+    letter-spacing:.2px;margin:14px 0 7px}
+  .rptsec em{margin-left:auto;font-style:normal;font-weight:500;font-size:9.5px;color:var(--dim)}
+  .rptrows{border:1px solid var(--hair);border-radius:12px;overflow:hidden;background:var(--surface)}
+  .rptrow{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:.5px solid var(--hair)}
+  .rptrow:last-child{border-bottom:none}
+  .rptrow .rpic{position:relative;width:34px;height:44px;border-radius:7px;overflow:hidden;flex:0 0 auto;
+    background:#E9EDF2;display:flex;align-items:center;justify-content:center}
+  .rptrow .rpic.tri{background:transparent;width:24px}
+  .rptrow .rpic img{width:100%;height:100%;object-fit:cover;display:block}
+  .rptrow .rpic em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:12px;font-weight:700;color:#fff}
+  .rptrow .rm{flex:1;min-width:0}
+  .rptrow .rm b{display:block;font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .rptrow .rm span{display:block;font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .rptrow .rv{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--ps);font-variant-numeric:tabular-nums;
+    text-align:right;line-height:1.3;white-space:nowrap}
+  .rptgenres{display:flex;flex-direction:column;gap:8px}
+  .rptg{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text)}
+  .rptg .gn{width:66px;flex:0 0 auto;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rptg .gb{flex:1;height:6px;border-radius:99px;background:rgba(120,120,128,.12);overflow:hidden}
+  .rptg .gb i{display:block;height:100%;border-radius:99px;background:var(--ps)}
+  .rptg .gv{flex:0 0 auto;min-width:88px;text-align:right;color:var(--muted);font-size:10.5px;
+    font-variant-numeric:tabular-nums}
+  .rptchips{display:flex;flex-wrap:wrap;gap:6px}
+  .rptchip{font-size:10px;font-weight:600;color:var(--muted);background:var(--surface2);
+    border:1px solid var(--hair);border-radius:99px;padding:3px 9px}
+  .rptchip b{color:var(--text);font-weight:700}
+  .rptbars{display:flex;align-items:stretch;gap:3px;height:66px;padding:4px 2px 0}
+  .rptbar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+  .rptbar i{display:block;width:100%;max-width:14px;border-radius:3px 3px 1px 1px;background:var(--ps);min-height:2px}
+  .rptbar i.z{background:rgba(120,120,128,.18)}
+  .rptbar em{font-style:normal;font-size:8px;color:var(--dim);line-height:1;white-space:nowrap}
+  .rptplats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+  .rptplats::-webkit-scrollbar{display:none}
+  .rptplat{flex:0 0 auto;width:66px;text-align:center}
+  .rptplat .pp{position:relative;width:66px;height:88px;border-radius:9px;overflow:hidden;background:#E9EDF2}
+  .rptplat .pp img{width:100%;height:100%;object-fit:cover;display:block}
+  .rptplat .pp em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-weight:700;color:#fff;font-size:16px}
+  .rptplat .pp b{position:absolute;left:3px;bottom:3px;display:flex;align-items:center;gap:2px;
+    background:rgba(12,18,32,.8);color:#FFE1A0;font-size:8px;font-weight:700;border-radius:9px;padding:1px 5px}
+  .rptplat span{display:block;font-size:9px;color:var(--muted);margin-top:4px;line-height:1.3;height:23px;overflow:hidden}
+  .rptempty{padding:22px 10px;text-align:center;font-size:11.5px;color:var(--dim);line-height:1.8;
+    border:1px dashed var(--hair);border-radius:12px}
+  .rptempty span{font-size:10px;color:var(--dim)}
+  .rptmore{text-align:center;font-size:10px;color:var(--dim);padding:6px 0 0}
+  .rptnote{font-size:10px;color:var(--dim);line-height:1.7;margin:14px 0 4px}
+
+  /* 游玩日记（拾光游记同步）：行卡片 + 时段胶囊 + 登录引导 */
+  .gwlist{border:1px solid var(--hair);border-radius:14px;overflow:hidden;background:var(--surface)}
+  .gwrow{display:flex;align-items:center;gap:10px;padding:10px 11px;border-bottom:.5px solid var(--hair)}
+  .gwrow:last-child{border-bottom:none}
+  .gwrow .gcover{position:relative;width:84px;height:52px;border-radius:8px;overflow:hidden;flex:0 0 auto;
+    background:#E9EDF2;box-shadow:0 0 0 1px var(--hair) inset}
+  .gwrow .gcover img{width:100%;height:100%;object-fit:cover;display:block}
+  .gwrow .gcover em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:17px;font-weight:700;color:#fff}
+  .gwrow .gmain{flex:1;min-width:0}
+  .gwrow .gmain b{display:block;font-size:12.5px;font-weight:650;color:var(--text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .gwrow .gmain .gsub{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .gwps{display:inline-flex;align-items:center;font-size:8.5px;font-weight:700;color:var(--ps);
+    background:var(--blue-soft);border-radius:4px;padding:1px 5px;letter-spacing:.2px;line-height:1.5}
+  .gwsess{display:inline-flex;align-items:center;font-size:9px;font-weight:600;color:var(--muted);
+    background:var(--surface2);border:1px solid var(--hair);border-radius:99px;padding:1px 6px;
+    font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.5}
+  .gwsess.live{color:#14996a;border-color:rgba(20,153,106,.35);background:rgba(20,153,106,.09)}
+  .gwrow .gtail{flex:0 0 auto;text-align:right}
+  .gwrow .gtail b{display:inline-flex;align-items:center;font-size:11px;font-weight:700;color:var(--ps);
+    background:var(--blue-soft);border-radius:99px;padding:3px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rptgo{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;padding:8px 16px;
+    border-radius:99px;border:none;background:var(--ps);color:#fff;font-size:11.5px;font-weight:650;
+    font-family:inherit;cursor:pointer}
+  .rptgo.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--hair)}
 </style>
 <script>
 /* 启动看门狗：主脚本挂掉时不留白屏，至少能把错误交出去 */
@@ -1017,12 +1276,7 @@
   </div>
 
   <div class="scroll" id="list"><div id="listHead">
-  <!-- 如何使用（常驻提示入口，点开使用说明） -->
-  <div class="guidebar" id="guideBar">
-    <div class="gic">?</div>
-    <div class="gt"><b>如何使用 · 快速上手</b><span>新玩家三步：PS App 资料公开 → PSNINE 绑定 → gamewite 绑定</span></div>
-    <div class="gx">›</div>
-  </div>
+  <!-- 如何使用：已改为右侧悬浮小按钮（页面底部 #guideBar），不再占用清单布局 -->
 
   <!-- 我的白金目标 -->
   <div class="goalcard">
@@ -1042,6 +1296,26 @@
     <div class="gbar"><i id="sBar" style="width:0%"></i></div>
   </div>
 
+  <!-- 已白金成就（PSNINE + PSN）：紧贴「我的白金目标」下方，突出白金成就感 -->
+  <div class="platwrap" id="platWrap" hidden>
+    <div class="plathead">
+      <span class="pi"><svg viewBox="0 0 24 24"><path d="M7.5 4h9v3.6a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 5.4H5.6a1.9 1.9 0 0 0 1.9 3.9"/><path d="M16.5 5.4h1.9a1.9 1.9 0 0 1-1.9 3.9"/><path d="M12 12.1V16"/><path d="M8.6 20h6.8"/><path d="M10.1 20v-2.2h3.8V20"/></svg></span>
+      <div class="pt"><b>已白金成就</b><span id="platSub">每一座白金杯，都是通关的勋章</span></div>
+      <em id="platCount">—</em>
+    </div>
+    <div class="platrail" id="platRail"></div>
+  </div>
+
+  <!-- 下一个白金推荐 -->
+  <div class="coach" id="coachCard">
+    <div class="chead">
+      <span class="ci"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 8.8l5.9.7-4.3 4.1 1.1 5.8L12 16.6 6.7 19.4l1.1-5.8-4.3-4.1 5.9-.7L12 3.5Z"/></svg></span>
+      <b>下一个白金 · 推荐</b>
+      <span>按剩余时长 + 难度排序</span>
+    </div>
+    <div id="coachBody"></div>
+  </div>
+
   <!-- 从 PSN 账号导入 -->
   <div class="importbar" id="importBtn">
     <div class="ib-ic">
@@ -1052,12 +1326,6 @@
       <span id="importSub">读取 PSNINE 游戏记录，一键加入未完成的</span>
     </div>
     <div class="ib-arrow">›</div>
-  </div>
-
-  <!-- 已白金（PSNINE + PSN） -->
-  <div class="platwrap" id="platWrap" hidden>
-    <div class="hsec"><span>已白金</span><em id="platCount">—</em></div>
-    <div class="platrail" id="platRail"></div>
   </div>
 
   <div class="hsec"><span>待白金清单</span><em id="hsecCount">0 款</em></div>
@@ -1081,12 +1349,15 @@
     <button class="sbtn" id="goBtn">搜索</button>
   </div>
   <div class="chips" id="chips"></div>
-  <div class="scroll" id="sres">
-    <div class="srchint">
-      输入游戏名，实时抓取 PSNINE 游戏库：<br>
-      · 自动带出封面、白金率、奖杯数量<br>
-      · 预计时长按奖杯数估算，可在详情中手动修改<br>
-      · 已玩时长读取 PSN 官方游玩记录
+  <div class="scroll" id="searchScroll">
+    <div id="discReco"></div>
+    <div id="sres">
+      <div class="srchint">
+        输入游戏名，实时抓取 PSNINE 游戏库：<br>
+        · 自动带出封面、白金率、奖杯数量<br>
+        · 预计时长按奖杯数估算，可在详情中手动修改<br>
+        · 已玩时长读取 PSN 官方游玩记录
+      </div>
     </div>
   </div>
 </div>
@@ -1171,12 +1442,6 @@
       </div>
     </div>
 
-    <!-- 最近游玩 -->
-    <div id="recentWrap" hidden>
-      <div class="sechead">最近游玩</div>
-      <div class="card" style="margin-top:0" id="recentList"></div>
-    </div>
-
     <!-- PSN ID 设置 -->
     <div class="pidbox">
       <input id="psnId" placeholder="填写 PSN ID" autocomplete="off" spellcheck="false">
@@ -1187,6 +1452,14 @@
       <button id="saveP9Id">保存</button>
     </div>
     <div class="pidtip">PSNINE 按首次绑定的 ID 建档。PSN 改过名的话，第二个框填旧 ID，留空则与 PSN ID 相同。PSNINE 每 <b>60 分钟</b>只允许同步一次。</div>
+
+    <div class="sechead">游戏报告</div>
+    <div class="card" style="margin-top:0">
+      <div class="item" id="reportOpen">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 19.5V11"/><path d="M10 19.5V5"/><path d="M15 19.5v-6"/><path d="M20 19.5V8"/></svg></span>
+        <span class="t">游戏报告</span><span class="v">当日游玩日记 ›</span>
+      </div>
+    </div>
 
     <div class="sechead">本地清单</div>
     <div class="card" style="margin-top:0">
@@ -1200,6 +1473,18 @@
 
     <div class="sechead">数据</div>
     <div class="card" style="margin-top:0">
+      <div class="item" id="backupExport">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 15V5"/><path d="m8 9 4-4 4 4"/><path d="M5 19h14"/></svg></span>
+        <span class="t">备份数据</span><span class="v">导出 JSON 文件</span>
+      </div>
+      <div class="item" id="backupImport">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v10"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg></span>
+        <span class="t">恢复备份</span><span class="v">从文件导入</span>
+      </div>
+      <div class="item" id="backupUndo" style="display:none">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 4.5V9h4.5"/></svg></span>
+        <span class="t">撤销上次恢复</span><span class="v">换回恢复前的数据</span>
+      </div>
       <div class="item" id="logBtn">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span>
         <span class="t">工作日志</span><span class="v" id="logCount">查看 / 导出</span>
@@ -1230,7 +1515,7 @@
       </div>
     </div>
     <div class="note">
-      资料、奖杯与最近游玩来自 PSNINE 个人主页实时抓取；已玩时长由 PSN 官方接口按秒统计，比 PSNINE 的「总耗时」准确。<br>
+      资料与奖杯来自 PSNINE 个人主页实时抓取；已玩时长与游戏报告时长由 PSN 官方接口按秒统计，比 PSNINE 的「总耗时」准确。<br>
       未登录状态只能读取公开信息；若主页设置为私密，部分数据会缺失。
     </div>
   </div>
@@ -1259,6 +1544,8 @@
     <span>我的</span>
   </div>
 </div>
+
+<div class="guidefab" id="guideBar" role="button" aria-label="如何使用快速上手"><span class="gfq">?</span><span class="gft">如何上手</span></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet">
@@ -1380,6 +1667,11 @@
     <div class="actitem blue" id="actGuide">
       <div class="aic"><svg viewBox="0 0 24 24"><path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 1 6 17V4.5Z"/><path d="M9.5 8.5h5"/><path d="M9.5 12h5"/></svg></div>
       <div class="at"><b>查看 PSNINE 攻略</b><span id="actGuideSub">psnine.com</span></div>
+      <div class="ar">›</div>
+    </div>
+    <div class="actitem pink" id="actBili">
+      <div class="aic"><svg viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="3"/><path d="m8 3 4 4 4-4"/><path d="M9.5 11.5v4.5"/><path d="M14.5 11.5v4.5"/></svg></div>
+      <div class="at"><b>B 站找攻略视频</b><span id="actBiliSub">bilibili.com</span></div>
       <div class="ar">›</div>
     </div>
     <div class="actitem gray" id="actEdit">
@@ -1527,6 +1819,53 @@
   <div class="sheetfoot">
     <button class="btn ghost" id="updPage">查看 Release</button>
     <button class="btn primary" id="updDl">下载 APK</button>
+  </div>
+</div>
+
+<!-- ============ 备份 / 恢复 ============ -->
+<div class="sheet" id="backupSheet">
+  <div class="grab"></div>
+  <div class="sheethead"><h3>恢复备份</h3><button id="bkClose">关闭</button></div>
+  <div class="sheetbody">
+    <div class="updbody" id="bkBody" style="margin-bottom:4px"></div>
+    <div class="note" style="margin-top:10px">恢复会覆盖当前全部数据；恢复前会自动保留一份当前快照，可在「我的 → 撤销上次恢复」找回。</div>
+  </div>
+  <div class="sheetfoot">
+    <button class="btn ghost" id="bkCancel" style="background:var(--surface2);color:var(--muted)">取消</button>
+    <button class="btn primary" id="bkApply">确认恢复</button>
+  </div>
+</div>
+
+<!-- ============ 游戏报告：当日游玩日记（来自拾光游记 gamewite） ============ -->
+<div class="sheet tall" id="reportSheet">
+  <div class="grab"></div>
+  <div class="sheethead">
+    <div style="min-width:0">
+      <h3 id="rptTitle">游玩日记</h3>
+      <div class="trsum" id="rptSub">来自拾光游记 · 仅 PlayStation 端</div>
+    </div>
+    <div class="rptacts">
+      <button id="rptExport" class="primary">导出海报</button>
+      <button id="rptClose">关闭</button>
+    </div>
+  </div>
+  <div class="rptnav">
+    <button class="rptarrow" id="rptPrev" aria-label="上一期">‹</button>
+    <b id="rptPeriod">—</b>
+    <button class="rptarrow" id="rptNext" aria-label="下一期">›</button>
+  </div>
+  <div class="sheetbody rptbody" id="rptBody"></div>
+</div>
+
+<!-- ============ 海报预览（导出前确认） ============ -->
+<div class="dlgscrim" id="posterPrev">
+  <div class="pvpv">
+    <div class="pvhead"><b>海报预览</b><button id="pvClose">关闭</button></div>
+    <div class="pvbody" id="pvBody"></div>
+    <div class="pvfoot">
+      <button class="btn" id="pvCancel" style="background:var(--surface2);color:var(--muted)">取消</button>
+      <button class="btn primary" id="pvSave">保存到相册</button>
+    </div>
   </div>
 </div>
 
@@ -2096,6 +2435,23 @@
   function paintPlats(){
     var wrap = $('platWrap'), rail = $('platRail');
     if(!wrap || !rail) return;
+    // 成就副标题：白金款数 · 累计游玩时长 · 平均难度
+    var subEl = $('platSub');
+    if(subEl){
+      if(plats.length){
+        var sumH = 0, sumD = 0, cntD = 0;
+        plats.forEach(function(p){
+          var ph = Number(p.played) || 0; if(ph > 0) sumH += ph;
+          var dv = Number(p.diff) || 0; if(dv > 0){ sumD += dv; cntD++; }
+        });
+        var bits = [plats.length + ' 款白金'];
+        if(sumH > 0) bits.push('累计 ' + Math.round(sumH) + ' 小时');
+        if(cntD) bits.push('平均难度 ' + (sumD / cntD).toFixed(1));
+        subEl.textContent = bits.join(' · ');
+      }else{
+        subEl.textContent = '每一座白金杯，都是通关的勋章';
+      }
+    }
     var sig = (platBusy ? 'b' : '') + platShown + '#' + plats.length + '#' +
       plats.slice(0, platShown).map(function(p){ return (p.pid || '') + ':' + p.name + ':' + p.played + ':' + (p.psnName || ''); }).join('|');
     if(sig === platSig) return;
@@ -2222,6 +2578,7 @@
     paintPlats();
     render();
     platAliasFill();
+    try{ recoMaybeRebuild(); }catch(e){}
   };
 
   /* ---------- 一键同步：PSNINE 资料 + 已白金 + PSN 官方时长 ---------- */
@@ -2234,7 +2591,7 @@
     // 没填 PSN ID 也能同步：奖杯统计已经走 PSN 官方，PSNINE 只补充资料与攻略
     if(!id){
       if(psnCache && psnCache.on){
-        psnSync('');
+        psnSync('', true);
         toast('正在刷新 PSN 官方奖杯与时长…');
         return;
       }
@@ -2253,7 +2610,7 @@
     // PSN 官方：只在已连接过时静默刷新，避免突然要求填 NPSSO
     psnCache = psnCache || loadPsn();
     var psnOn = !!(psnCache && psnCache.on && psnCache.titles);
-    if(psnOn){ psnSync(''); }
+    if(psnOn){ psnSync('', true); }
     var t0 = Date.now();
     (function wait(){
       var busy = loadingUser || platBusy || (psnOn && psnBusy);
@@ -2349,7 +2706,6 @@
         '<div class="chev">›</div>' + progHtml(it);
       listEl.appendChild(row);
     });
-    appendExtras(listEl);
 
     // 统计口径：待白清单（不含已白金）+ 已白金区，一起算成「我的白金目标」
     var nWish = items.length;
@@ -2411,6 +2767,7 @@
     $('mHours').innerHTML = Math.round(totalH) + '<i>h</i>';
     $('mDiff').textContent = avg ? avg.toFixed(1) : '0';
     $('mHard').textContent = hard;
+    paintCoach();
     paintPlats();
     updatePsnCard();
     if(rt0 && performance.now() - rt0 > 120){
@@ -2487,6 +2844,8 @@
     var cbs2 = $('cabSheet'); if(cbs2) cbs2.classList.remove('on');
     var gs2 = $('guideSheet'); if(gs2) gs2.classList.remove('on');
     var us2 = $('updSheet'); if(us2) us2.classList.remove('on');
+    var bks = $('backupSheet'); if(bks) bks.classList.remove('on');
+    var rps = $('reportSheet'); if(rps) rps.classList.remove('on');
     var lb = $('logBody'); if(lb) lb.setAttribute('data-live', '0');
     editing = -1;
     actIndex = -1;
@@ -2543,8 +2902,6 @@
       if(items[pi]) openTrophies(items[pi].pid, items[pi].name);
       return;
     }
-    var rec = e.target.closest('[data-rec]');
-    if(rec){ addReco(Number(rec.dataset.rec)); return; }
     var row = e.target.closest('.row');
     if(!row) return;
     var i = Number(row.dataset.i);
@@ -2573,6 +2930,7 @@
     $('actGuideSub').textContent = it.pid
       ? 'psnine.com/psngame/' + it.pid + '/topic'
       : '按游戏名在 PSNINE 搜索';
+    $('actBiliSub').textContent = 'B 站搜索：' + biliKeyword(it);
     $('scrim').classList.add('on');
     $('actSheet').classList.add('on');
   }
@@ -2581,6 +2939,23 @@
     if(!it) return;
     openExternal(guideUrl(it));
     closeSheet();
+  });
+  function biliKeyword(it){
+    var n = String((it && it.name) || '').trim();
+    return n ? (n + ' 白金攻略') : 'PS 白金攻略';
+  }
+  function openBili(kw){
+    if(typeof Android !== 'undefined' && Android.openBilibili){
+      try{ Android.openBilibili(kw); return; }catch(e){}
+    }
+    window.open('https://search.bilibili.com/all?keyword=' + encodeURIComponent(kw), '_blank');
+  }
+  $('actBili').addEventListener('click', function(){
+    var it = items[actIndex];
+    if(!it) return;
+    var kw = biliKeyword(it);
+    closeSheet();
+    openBili(kw);
   });
   $('actEdit').addEventListener('click', function(){
     var i = actIndex;
@@ -2727,9 +3102,12 @@
       Array.prototype.forEach.call(document.querySelectorAll('.page'), function(p){ p.classList.remove('on'); });
       $('page-' + t.dataset.page).classList.add('on');
       closeSheet();
+      var gfab = $('guideBar');
+      if(gfab){ if(t.dataset.page === 'me') gfab.classList.add('on'); else gfab.classList.remove('on'); }
       if(t.dataset.page === 'career') enterCareer();
       else leaveCareer();
       if(t.dataset.page === 'cab' && typeof renderCab === 'function') renderCab();
+      if(t.dataset.page === 'search'){ try{ paintDiscover(); }catch(e){} }
       if(t.dataset.page === 'me' && localStorage.getItem(IDKEY) && !userCache){
         showLoadingProfile();
         fetchUser(false);
@@ -2840,13 +3218,15 @@
     }catch(e){ cb.reject(e); }
   };
 
+  var SRES_HINT = ($('sres') && $('sres').querySelector('.srchint')) ? $('sres').innerHTML : '';
+  var DISC_BACK = '<div class="discback" id="discBack">‹ 返回同类推荐</div>';
   function renderResults(list){
     var box = $('sres');
     if(!list.length){
-      box.innerHTML = '<div class="empty">没有找到相关游戏<br>换个关键词试试</div>';
+      box.innerHTML = DISC_BACK + '<div class="empty">没有找到相关游戏<br>换个关键词试试</div>';
       return;
     }
-    var html = '';
+    var html = DISC_BACK;
     list.forEach(function(g, i){
       var added = addedIds[g.id] || items.some(function(o){ return o.pid === g.id; });
       html += '<div class="res" data-i="' + i + '">' +
@@ -2885,15 +3265,23 @@
   function doSearch(){
     var kw = $('kw').value.trim();
     if(!kw){ toast('请输入游戏名'); return; }
+    var dcr0 = $('discReco'); if(dcr0) dcr0.style.display = 'none';
     $('sres').innerHTML = '<div class="loading"><span class="spin"></span>正在从 PSNINE 抓取…</div>';
     nativeSearch(kw).then(function(list){
       renderResults(list);
       if(!list.length) toast('没有匹配结果');
     }).catch(function(err){
-      $('sres').innerHTML = '<div class="empty">' + esc(err.message || '抓取失败') +
+      $('sres').innerHTML = DISC_BACK + '<div class="empty">' + esc(err.message || '抓取失败') +
         '<br><span style="font-size:11px">可手动点右上角 + 添加游戏</span></div>';
     });
   }
+  $('sres').addEventListener('click', function(e){
+    if(!e.target.closest || !e.target.closest('#discBack')) return;
+    $('sres').innerHTML = SRES_HINT;
+    var dc = $('discReco'); if(dc) dc.style.display = '';
+    try{ paintDiscover(); }catch(err){}
+    try{ $('searchScroll').scrollTop = 0; }catch(err){}
+  });
   $('goBtn').addEventListener('click', doSearch);
   $('kw').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); doSearch(); } });
 
@@ -2929,7 +3317,6 @@
     $('mLv').hidden = true;
     $('mTrophies').hidden = true;
     $('mHStats').hidden = true;
-    $('recentWrap').hidden = true;
     $('hAvatarImg').hidden = true;
     $('hAvatarImg').removeAttribute('src');
     $('hAvatarTxt').hidden = false;
@@ -2947,7 +3334,6 @@
     $('mLv').hidden = true;
     $('mTrophies').hidden = true;
     $('mHStats').hidden = true;
-    $('recentWrap').hidden = true;
     $('hAvatarImg').hidden = true;
     $('hAvatarTxt').hidden = false;
     $('hAvatarTxt').textContent = '…';
@@ -3054,28 +3440,6 @@
       setHomeAvatar('', u.name);
     }
 
-    var box = $('recentList');
-    if(recent && recent.length){
-      var html = '';
-      recent.slice(0, 4).forEach(function(g){
-        var sub = [];
-        if(g.plat) sub.push(g.plat);
-        if(g.pct) sub.push('完美 ' + g.pct + '%');
-        if(g.day) sub.push(g.day);
-        html += '<div class="rrow">' +
-          '<div class="rcover">' + (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '') + '</div>' +
-          '<div class="rmeta"><div class="rname">' + esc(g.name) + '</div>' +
-          '<div class="rsub">' + esc(sub.join(' · ')) + '</div></div>' +
-          '<div class="rprog"><div class="rbar"><i style="width:' + (g.prog || 0) + '%"></i></div>' +
-          '<div class="rpct">' + (g.prog || 0) + '%</div></div>' +
-        '</div>';
-      });
-      box.innerHTML = html;
-      $('recentWrap').hidden = false;
-    }else{
-      box.innerHTML = '<div class="rrow" style="color:var(--dim);font-size:11.5px">暂无公开的游玩记录</div>';
-      $('recentWrap').hidden = false;
-    }
   }
 
   function failUser(msg){
@@ -3366,7 +3730,7 @@
   var PSNKEY = 'ps-platinum-psn-v1';
   var psnCache = null, psnIdx = null, npcIdx = null, psnSeq = 0, psnCbs = {},
       titlesForCache = {}, looseIdx = null,
-      psnBusy = false, aliasCbs = {}, aliasCache = null;
+      psnBusy = false, psnSilent = false, aliasCbs = {}, aliasCache = null;
   var ALIASKEY = 'ps-platinum-alias-v1';
 
   /* ---------- psnine 英文别名（pid → 英文名 + NPWR） ---------- */
@@ -3406,8 +3770,9 @@
     try{ localStorage.setItem(PSNKEY, JSON.stringify(psnCache)); }catch(e){}
   }
   function psnFresh(){
+    // 报告页的 当日/当月/当年 时长靠累计时长的增量记账，间隔越短越准，5 分钟内不重复拉
     return !!(psnCache && psnCache.on && psnCache.titles
-              && Date.now() - (psnCache.ts || 0) < cacheTtl(43200000));
+              && Date.now() - (psnCache.ts || 0) < cacheTtl(300000));
   }
 
   var EDITION = /重制版|复刻版|决定版|完全版|豪华版|终极版|年度版|导演剪辑版|高清版|remastered|remake|deluxe|ultimate|definitive|complete edition|goty/gi;
@@ -3895,8 +4260,9 @@
     b.style.opacity = on ? '.6' : '';
   }
 
-  function psnSync(npsso){
-    if(psnBusy){ toast('正在读取，请稍候'); return; }
+  function psnSync(npsso, silent){
+    if(psnBusy){ if(!silent) toast('正在读取，请稍候'); return; }
+    psnSilent = !!silent;
     if(typeof Android === 'undefined' || !Android.psn){
       psnStat('err', '当前不在 App 内，无法调用 PSN 接口');
       return;
@@ -4079,6 +4445,7 @@
     delete psnCbs[cid];
     psnBusy = false;
     psnBusyUi(false);
+    var wasSilent = psnSilent; psnSilent = false;
     var data;
     try{ data = JSON.parse(json); }catch(e){ psnStat('err', '返回数据解析失败'); return; }
     if(!data.ok){
@@ -4094,6 +4461,7 @@
                 npc: data.npc || [], sum: data.sum || null, dbg: data.dbg || ''};
     psnIdx = null; npcIdx = null; titlesForCache = {}; looseIdx = null;
     savePsn();
+    try{ recordPlayLog(); }catch(e){}
     // 官方奖杯组到位：清单进度、「我的」统计都改用它，不再等 PSNINE 同步
     fillProgFromPsn();
     paintStats(userCache && userCache.user);
@@ -4103,7 +4471,10 @@
         ' · 等级 ' + ((data.sum && data.sum.lv) || '?') +
         ' · ' + String(data.dbg || '').slice(0, 80));
     psnSummary(data.count || 0, data.dbg || '', true);
-    toast('已读取 ' + (data.count || 0) + ' 个游戏');
+    if(!wasSilent) toast('已读取 ' + (data.count || 0) + ' 个游戏');
+    // 报告页开着时，PSN 时长一到就重画（当日/当月/当年 自动更新）
+    try{ if($('reportSheet') && $('reportSheet').classList.contains('on')) paintReport(); }catch(e){}
+    try{ recoMaybeRebuild(); }catch(e){}
   };
 
   /** 已玩时长明细：逐款看 PS App 有没有记录，方便核对哪一款没算上 */
@@ -4415,6 +4786,13 @@
   }
 
   window.__onTrophies = function(cid, json){
+    // 报告页「同步本期奖杯」的独立回调
+    if(arcCbs[cid]){
+      var ad = null;
+      try{ ad = JSON.parse(json); }catch(e){}
+      arcCbs[cid](ad);
+      return;
+    }
     var pid = trCbs[cid];
     if(!pid) return;
     delete trCbs[cid];
@@ -4432,6 +4810,7 @@
       log('奖杯回退 PSNINE ' + pid + ': ' + data.psnFail, data.psnDbg || '');
     }
     trSave(pid, data);
+    trArcMerge(pid, gameNameOfPid(pid), data.items || []);
     if(trOpen === pid) paintTrophies(data);
   };
 
@@ -4439,6 +4818,7 @@
     trData = data;
     var c = data.counts || {};
     var items = (data.items || []).slice();
+    if(trPid && items.length){ trArcMerge(trPid, $('trTitle').textContent, items); }
     var total = Number(c.t) || items.length;
     var got = Number(data.got);
     if(isNaN(got)) got = items.filter(function(t){ return t.e; }).length;
@@ -4457,10 +4837,21 @@
       return 0;
     });
 
+    var tagLists = items.map(function(t){ return trTagList(t); });
+    var tagCnt = {online: 0, missable: 0, ng: 0};
+    tagLists.forEach(function(a){
+      if(a.indexOf('online') >= 0) tagCnt.online++;
+      if(a.indexOf('miss') >= 0) tagCnt.missable++;
+      if(a.indexOf('ng') >= 0) tagCnt.ng++;
+    });
     var chips = '<div class="trchips">' +
       chipHtml('all', '全部 ' + total) +
       chipHtml('got', '已获得 ' + got) +
-      chipHtml('miss', '未获得 ' + Math.max(0, total - got)) + '</div>';
+      chipHtml('miss', '未获得 ' + Math.max(0, total - got)) +
+      (tagCnt.online ? chipHtml('online', '联机 ' + tagCnt.online) : '') +
+      (tagCnt.missable ? chipHtml('missable', '易错过 ' + tagCnt.missable) : '') +
+      (tagCnt.ng ? chipHtml('ng', '二周目 ' + tagCnt.ng) : '') +
+      '</div>';
 
     var srcTag = data.src === 'psn'
       ? '统计：<b>PSN 官方</b>（PS App 同步） · 攻略：<b>PSNINE</b>'
@@ -4472,9 +4863,13 @@
 
     var ch = {platinum: '白', gold: '金', silver: '银', bronze: '铜'};
     var html = '';
-    items.forEach(function(t){
+    items.forEach(function(t, ti){
       if(trFilter === 'got' && !t.e) return;
       if(trFilter === 'miss' && t.e) return;
+      var tags = tagLists[ti] || [];
+      if(trFilter === 'online' && tags.indexOf('online') < 0) return;
+      if(trFilter === 'missable' && tags.indexOf('miss') < 0) return;
+      if(trFilter === 'ng' && tags.indexOf('ng') < 0) return;
       var when = '';
       if(t.e){
         when = t.et
@@ -4487,19 +4882,34 @@
       var guide = t.id
         ? 'https://www.psnine.com/trophy/' + t.id
         : 'https://www.psnine.com/psngame/' + trPid;
+      var tagsHtml = '';
+      tags.forEach(function(tg){
+        var lb = TRTAG_LABEL[tg];
+        if(!lb) return;
+        tagsHtml += '<span class="trtag ' + tg + '" data-trtag="' + tg + '" data-trkey="' + esc(trTagKey(t)) + '">' + lb + ' ×</span>';
+      });
+      var biliKw = trBiliKw(t);
       html += '<div class="trrow' + (t.e ? ' got' : ' dim') + '" data-guide="' + esc(guide) + '">' +
         '<div class="trdot ' + esc(t.ty) + '">' + troIc(t.ty, 24) + '</div>' +
         '<div class="trmain"><div class="trn">' + esc(t.n) +
-          (Number(t.tips) > 0 ? '<span class="trtips">攻略 ' + t.tips + '</span>' : '') +
+          (Number(t.tips) > 0 ? '<span class="trtips" title="PSNINE 文字攻略数">P9文字攻略 ' + t.tips + '</span>' : '') +
           (t.pct ? '<span class="trr">' + esc(t.pct) + '%</span>' : '') + '</div>' +
-          '<div class="trd">' + esc(t.d || '') + '</div></div>' +
-        '<div class="trmeta">' + when + '</div>' +
+          '<div class="trd">' + esc(t.d || '') + '</div>' +
+          (tagsHtml ? '<div class="trtags">' + tagsHtml + '</div>' : '') + '</div>' +
+        '<div class="trmeta">' + when +
+          '<div class="trbtns">' +
+            '<button class="trp9" type="button" data-p9="' + esc(guide) + '" title="打开 PSNINE 文字攻略">' +
+              '<svg viewBox="0 0 24 24"><path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 1 6 17V4.5Z"/><path d="M9.5 8.5h5"/><path d="M9.5 12h5"/></svg>P9攻略</button>' +
+            '<button class="trbili" type="button" data-bili="' + esc(biliKw) + '">' +
+              '<svg viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="3"/><path d="m8 3 4 4 4-4"/><path d="M9.5 11.5v4.5"/><path d="M14.5 11.5v4.5"/></svg>B站</button>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     });
     if(!html){
       html = '<div class="trend">' + (trFilter === 'got' ? '还没有获得任何奖杯' : '这里没有奖杯') + '</div>';
     }else{
-      html += '<div class="trend">点任意奖杯查看 PSNINE 攻略</div>';
+      html += '<div class="trend">点奖杯或 P9 攻略看 PSNINE 文字攻略 · 右侧 B 站看视频 · 点标签可移除误判</div>';
     }
     $('trList').innerHTML = chips + '<div class="trsrc">' + srcTag + '</div>' + failTag + html;
   }
@@ -4519,150 +4929,399 @@
       openTrophies(trPid, $('trTitle').textContent);
       return;
     }
+    if(e.target.closest('.trtips')) return;   // 「P9文字攻略 N」只作说明，不从这里跳转
+    var p9b = e.target.closest('.trp9');
+    if(p9b){ openExternal(p9b.getAttribute('data-p9') || ''); return; }
+    var bi = e.target.closest('.trbili');
+    if(bi){ openBili(bi.getAttribute('data-bili') || ''); return; }
+    var tg = e.target.closest('.trtag');
+    if(tg){
+      trTagDrop(tg.getAttribute('data-trkey'), tg.getAttribute('data-trtag'));
+      if(trData) paintTrophies(trData);
+      return;
+    }
     var row = e.target.closest('[data-guide]');
     if(!row) return;
     openExternal(row.dataset.guide);
   });
   $('trClose').addEventListener('click', closeSheet);
 
-  /* ---------- 同类推荐 ---------- */
-  var RECOKEY = 'ps-platinum-reco-v1';
-  var recoData = null, recoBusy = false;
+  /* ---------- 发现页 · 综合推荐（时长 + 类型 + 难度 + 喜欢的系列） ---------- */
+  var RECOKEY = 'ps-platinum-reco-v3';
+  var recoData = null, recoView = null, recoBusy = false, recoProf = null, recoSigAtBuild = '';
+  var RECO_GENRE_KW = {
+    '角色扮演': ['最终幻想'],
+    '动作冒险': ['战神', '刺客信条'],
+    '射击': ['使命召唤', '战地'],
+    '恐怖生存': ['生化危机', '寂静岭'],
+    '平台跳跃': ['宇宙机器人', '瑞奇与叮当'],
+    '肉鸽': ['哈迪斯', '死亡细胞'],
+    '格斗': ['街头霸王', '铁拳'],
+    '体育竞速': ['GT赛车', '极品飞车'],
+    '音乐节奏': ['太鼓', '初音'],
+    '策略模拟': ['文明', '三国志'],
+    '解谜冒险': ['逆转裁判', '传送门']
+  };
 
   function seriesKey(n){
     var s = String(n || '').replace(/[（(【\[][^)）】\]]*[)）】\]]/g, ' ').replace(/[™®]/g, ' ');
     s = s.split(/[:：]/)[0];
     s = s.split(/[\s·]+/)[0];
+    s = s.replace(/[《》「」『』]/g, '');
     return s.trim();
   }
-
-  function recoSig(){
-    return items.filter(function(o){ return o.pid; })
-                .map(function(o){ return o.pid; }).sort().join(',');
+  function recoNum(v){
+    var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, ''));
+    return isNaN(n) ? 0 : n;
   }
-
+  function recoSig(){
+    var sig = items.map(function(o){ return (o.pid || '') + ':' + nmKey(o.name || ''); }).sort().join(',');
+    sig += '|' + plats.map(function(p){ return (p.pid || '') + ':' + nmKey(p.name || ''); }).sort().join(',');
+    sig += '|' + ((psnCache && psnCache.titles && psnCache.titles.length) || 0);
+    return sig;
+  }
+  /** 推荐用的名称归一：nmKey 基础上再去掉 PS4/PS5 版本标注 */
+  function recoBaseKey(n){
+    return nmKey(n).replace(/playstation[45]?|ps[45]/g, '');
+  }
+  /** 已白金 / 已在清单（含待白金）的游戏集合：推荐时一律排除 */
+  function recoDoneSets(){
+    var pids = {}, keys = {}, i, k;
+    function addName(n){
+      var b = recoBaseKey(n), o = nmKey(n);
+      if(b) keys[b] = 1;
+      if(o) keys[o] = 1;
+    }
+    for(i = 0; i < plats.length; i++){
+      var p = plats[i]; if(!p) continue;
+      if(p.pid) pids[String(p.pid)] = 1;
+      addName(p.name);
+      if(p.psnName) addName(p.psnName);
+      if(p.psnEn) addName(p.psnEn);
+    }
+    for(i = 0; i < items.length; i++){
+      var o = items[i]; if(!o) continue;
+      if(o.pid) pids[String(o.pid)] = 1;
+      addName(o.name);
+    }
+    try{
+      if(platKeys){ for(k in platKeys){ if(platKeys.hasOwnProperty(k)) keys[k] = 1; } }
+      if(platPids){ for(k in platPids){ if(platPids.hasOwnProperty(k)) pids[String(k)] = 1; } }
+    }catch(e){}
+    return {pids: pids, keys: keys};
+  }
+  function recoBlocked(g, done){
+    if(!g || !g.name) return true;
+    if(g.id && done.pids[String(g.id)]) return true;
+    var b = recoBaseKey(g.name), o = nmKey(g.name);
+    if((b && done.keys[b]) || (o && done.keys[o])) return true;
+    return false;
+  }
+  /** PSN 里已经玩过（但还没白金）的游戏：续白金成本更低 */
+  function recoPlayed(n){
+    var k = recoBaseKey(n); if(!k) return false;
+    var arr = (psnCache && psnCache.titles) || [];
+    for(var i = 0; i < arr.length; i++){
+      var t = arr[i] || {};
+      if(!(Number(t.min) > 0)) continue;
+      if(recoBaseKey(t.ln || t.n || '') === k) return true;
+    }
+    return false;
+  }
   function loadRecoCache(){
     try{
       var v = JSON.parse(localStorage.getItem(RECOKEY) || 'null');
-      if(v && v.sig === recoSig() && Date.now() - v.ts < 21600000) return v.items;
+      if(v && v.sig === recoSig() && Date.now() - v.ts < 21600000){
+        recoProf = v.prof || null; recoSigAtBuild = v.sig || '';
+        return v.items || [];
+      }
     }catch(e){}
     return null;
   }
   function saveRecoCache(){
-    try{ localStorage.setItem(RECOKEY, JSON.stringify({sig: recoSig(), ts: Date.now(), items: recoData || []})); }catch(e){}
+    try{ localStorage.setItem(RECOKEY, JSON.stringify({sig: recoSig(), ts: Date.now(), items: recoData || [], prof: recoProf || null})); }catch(e){}
+  }
+
+  /**
+   * 口味画像：
+   *  - 喜欢的系列：已白金（权重 3）> 待白金清单（权重 2），按系列名归并
+   *  - 常玩类型：PSN 实际游玩时长（封顶 50h/款）+ 已白金 + 清单加权
+   *  - 时长偏好：清单预计时长均值（没有就看已白金）
+   *  - 难度偏好：清单 / 已白金难度均值
+   */
+  function recoProfile(){
+    var prof = {series: {}, genres: {}, hours: 0, diff: 0, topSeries: [], topGenres: []};
+    var i;
+    function addSeries(n, w){
+      var k = seriesKey(n);
+      if(!k || k.length < 2) return;
+      prof.series[k] = (prof.series[k] || 0) + w;
+    }
+    for(i = 0; i < plats.length; i++){ addSeries(plats[i].name, 3); }
+    for(i = 0; i < items.length; i++){
+      if(isPlatItem(items[i])) continue;
+      addSeries(items[i].name, 2);
+    }
+    var tArr = (psnCache && psnCache.titles) || [];
+    for(i = 0; i < tArr.length; i++){
+      var t = tArr[i] || {};
+      var nm = t.ln || t.n || '';
+      var mins = Number(t.min) || 0;
+      if(!nm || mins <= 0) continue;
+      var gn0 = genreOf(nm);
+      if(gn0 === '其他') continue;
+      prof.genres[gn0] = (prof.genres[gn0] || 0) + Math.min(mins, 3000) / 60;
+    }
+    for(i = 0; i < plats.length; i++){
+      var g1 = genreOf(plats[i].name);
+      if(g1 !== '其他') prof.genres[g1] = (prof.genres[g1] || 0) + 4;
+    }
+    for(i = 0; i < items.length; i++){
+      if(isPlatItem(items[i])) continue;
+      var g2 = genreOf(items[i].name);
+      if(g2 !== '其他') prof.genres[g2] = (prof.genres[g2] || 0) + 2;
+    }
+    var hs = [], df = [];
+    for(i = 0; i < items.length; i++){
+      if(isPlatItem(items[i])) continue;
+      var h = recoNum(items[i].hours); if(h > 0 && h <= 400) hs.push(h);
+      var d = Number(items[i].diff) || 0; if(d > 0) df.push(d);
+    }
+    if(!hs.length){
+      for(i = 0; i < plats.length; i++){ var ph = recoNum(plats[i].hours); if(ph > 0 && ph <= 400) hs.push(ph); }
+    }
+    if(!df.length){
+      for(i = 0; i < plats.length; i++){ var pd = Number(plats[i].diff) || 0; if(pd > 0) df.push(pd); }
+    }
+    if(hs.length){ var sh = 0; for(i = 0; i < hs.length; i++) sh += hs[i]; prof.hours = Math.round(sh / hs.length); }
+    if(df.length){ var sd = 0; for(i = 0; i < df.length; i++) sd += df[i]; prof.diff = Math.round(sd / df.length * 10) / 10; }
+    prof.topSeries = Object.keys(prof.series).sort(function(a, b){ return prof.series[b] - prof.series[a]; }).slice(0, 4);
+    prof.topGenres = Object.keys(prof.genres).sort(function(a, b){ return prof.genres[b] - prof.genres[a]; }).slice(0, 3);
+    return prof;
+  }
+
+  /** 口味画像变了（新同步了 PSN / 已白金）就重新分析一次 */
+  function recoMaybeRebuild(){
+    if(recoBusy) return;
+    try{
+      if(recoSigAtBuild !== recoSig()) buildRecos();
+    }catch(e){}
   }
 
   function buildRecos(){
     if(recoBusy) return;
-    var seeds = items.filter(function(o){ return o.pid; }).slice(0, 4);
-    if(!seeds.length) return;
     if(typeof Android === 'undefined' || !Android.search) return;
+    var prof = recoProfile();
+    recoProf = prof;
+    var done = recoDoneSets();
+    // 候选关键词：喜欢的系列 → 玩得最久的系列 → 常玩类型的代表作（最多 10 个，控制请求量）
+    var kws = [], seenKw = {};
+    function pushKw(k, label){
+      k = String(k || '').trim();
+      var kk = nmKey(k);
+      if(!k || k.length < 2 || seenKw[kk]) return;
+      seenKw[kk] = 1;
+      kws.push({k: k, series: label === 'series'});
+    }
+    prof.topSeries.forEach(function(k){ pushKw(k, 'series'); });
+    var tArr = ((psnCache && psnCache.titles) || []).slice().sort(function(a, b){ return (Number(b.min) || 0) - (Number(a.min) || 0); });
+    for(var ti = 0; ti < tArr.length && ti < 3; ti++){ pushKw(seriesKey(tArr[ti].ln || tArr[ti].n || ''), 'played'); }
+    for(var gi = 0; gi < prof.topGenres.length; gi++){
+      var gws = RECO_GENRE_KW[prof.topGenres[gi]] || [];
+      for(var gk = 0; gk < gws.length && gk < 2; gk++) pushKw(gws[gk], 'genre');
+    }
+    // 兜底入坑系列，保证候选池够用（已白金 / 已在清单的会在下面被过滤掉）
+    ['战神', '最终幻想', '生化危机', '怪物猎人', '地平线', '刺客信条', '神秘海域', '荒野大镖客'].forEach(function(k){
+      if(kws.length < 10) pushKw(k, 'genre');
+    });
+    kws = kws.slice(0, 10);
+    if(!kws.length){ recoSigAtBuild = recoSig(); paintDiscover(); return; }
     recoBusy = true;
+    paintDiscover();
 
-    var have = {};
-    items.forEach(function(o){ if(o.pid) have[o.pid] = 1; });
     var pool = {}, order = [];
     var chain = Promise.resolve();
 
-    seeds.forEach(function(seed){
+    kws.forEach(function(item){
+      var kw = item.k;
       chain = chain.then(function(){
-        var kw = seriesKey(seed.name);
-        if(!kw || kw.length < 2) return null;
-        return nativeSearch(kw).then(function(res){
+        // 每个词之间停 320ms，避免密集请求被 PSNINE 拦
+        return new Promise(function(res){ setTimeout(res, 320); }).then(function(){
+          return nativeSearch(kw);
+        }).then(function(res){
           var arr = (res && res.items) || res || [];
           arr.forEach(function(g){
-            if(!g.id || have[g.id]) return;
+            if(!g || !g.id) return;
+            if(recoBlocked(g, done)) return;          // 已白金 / 已在清单 / 已在奖杯档案
+            var bk = recoBaseKey(g.name);
+            if(!bk) return;
             var score = 0, why = [];
-            if(g.name && g.name.indexOf(kw) >= 0){ score += 6; why.push('同系列'); }
-            var dd = Math.abs((g.diff || 0) - (seed.diff || 0));
-            if(dd <= 1){ score += 3; why.push('难度相近'); }
-            else if(dd <= 2){ score += 1; }
-            var h1 = Number(g.hours) || 0, h2 = Number(seed.hours) || 0;
-            if(h1 && h2 && Math.abs(h1 - h2) <= h2 * 0.35){ score += 2; why.push('时长相近'); }
+            var gn = genreOf(g.name);
+            var nk = nmKey(g.name), kwk = nmKey(kw);
+            var sameSeries = (nk && kwk && nk.indexOf(kwk) >= 0);
+            if(sameSeries){
+              if(item.series){
+                score += 4 + Math.min(3, (prof.series[kw] || 1) * 0.5);
+                why.push('喜欢的系列');
+              }else{
+                score += 3;
+                why.push('同类作品');
+              }
+            }
+            if(gn !== '其他' && prof.genres[gn] !== undefined){
+              var gRank = prof.topGenres.indexOf(gn);
+              if(gRank === 0){ score += 2.5; why.push('常玩 ' + gn); }
+              else if(gRank > 0){ score += 1.5; why.push(gn); }
+            }
+            var gh = recoNum(g.hours);
+            if(gh && prof.hours){
+              var dh = Math.abs(gh - prof.hours) / prof.hours;
+              if(dh <= 0.3){ score += 2; why.push('时长相近'); }
+              else if(dh <= 0.6){ score += 1; }
+            }
+            var gd = Number(g.diff) || 0;
+            if(gd && prof.diff){
+              var dd = Math.abs(gd - prof.diff);
+              if(dd <= 1){ score += 2; why.push('难度相近'); }
+              else if(dd <= 2){ score += 1; }
+            }
+            if(recoPlayed(g.name)){ score += 1.2; why.push('已在 PSN 玩过'); }
+            var gp = recoNum(g.pct);
+            if(gp > 0 && gp < 5) score -= 1.2;        // 白金率过低的硬骨头不优先
             if(score <= 0) return;
-            var prev = pool[g.id];
-            if(prev){ if(score > prev.score){ prev.score = score; prev.why = why; } return; }
-            pool[g.id] = {g: g, score: score, why: why, from: seed.name};
-            order.push(g.id);
+            // 同名同款（PS4/PS5 双版本、重制版）只留一条，取分高的
+            var prev = pool[bk];
+            if(prev){
+              if(score > prev.score) pool[bk] = {g: g, score: score, why: why};
+              return;
+            }
+            pool[bk] = {g: g, score: score, why: why};
+            order.push(bk);
           });
         }).catch(function(){ return null; });
       });
     });
 
     chain.then(function(){
-      recoData = order.map(function(k){ return pool[k]; })
-                      .sort(function(a, b){ return b.score - a.score; })
-                      .slice(0, 10);
+      var list = order.map(function(k){ return pool[k]; })
+        .filter(function(r){ return r && r.g && !recoBlocked(r.g, done); })
+        .sort(function(a, b){
+          return (b.score - a.score) || ((recoNum(a.g.hours) || 999) - (recoNum(b.g.hours) || 999));
+        });
+      // 同一系列最多 3 款，避免满屏同一 IP
+      var perSeries = {}, picked = [];
+      for(var i2 = 0; i2 < list.length && picked.length < 12; i2++){
+        var sk = seriesKey(list[i2].g.name) || list[i2].g.name;
+        if((perSeries[sk] || 0) >= 3) continue;
+        perSeries[sk] = (perSeries[sk] || 0) + 1;
+        picked.push(list[i2]);
+      }
+      recoData = picked;
       recoBusy = false;
+      recoSigAtBuild = recoSig();
       saveRecoCache();
-      appendExtras($('list'));
-
+      paintDiscover();
     });
   }
 
-  function whyText(list){
-    if(!list || !list.length) return '相近';
-    for(var i = 0; i < list.length; i++){ if(list[i] === '同系列') return '同系列'; }
-    return list[0];
-  }
-
-  function recoBlock(){
-    if(!items.length) return '';
-    var data = recoData || loadRecoCache();
-    if(!data){
-      return '<div class="rechead"><b>同类推荐</b><span>正在分析…</span></div>';
+  function paintDiscover(){
+    var box = $('discReco');
+    if(!box) return;
+    if(!items.length && !plats.length && !(psnCache && psnCache.titles && psnCache.titles.length)){
+      box.innerHTML = '<div class="drnone"><b>先建立你的口味画像</b>在清单里加几款想白金的游戏，或在「我的」里连接 PSN 读取游玩时长，这里会按「时长 · 类型 · 难度 · 喜欢的系列」综合推荐。</div>';
+      return;
     }
-    if(!data.length) return '';
-    var html = '<div class="rechead"><b>同类推荐</b><span>按系列与难度挑的</span></div>' +
-               '<div class="recrow">';
-    data.forEach(function(r, i){
-      var g = r.g;
-      var cover = g.cover
-        ? '<div style="width:116px;height:64px;border-radius:9px;background:#EEF1F5 url(' + esc(g.cover) + ') center/cover no-repeat"></div>'
-        : '<div class="ph" style="background:' + GRADS[i % GRADS.length] + '">' + esc(initial(g.name)) + '</div>';
-      html += '<div class="rec" data-rec="' + i + '">' + cover +
-        '<div class="rn">' + esc(g.name) + '</div>' +
-        '<div class="rm"><span>' + esc(g.pct || '—') + '%</span>' +
-          '<i>' + esc(diffMeta(g.diff || 6).t) + '</i>' +
-          '<span>预计 ' + (g.hours || '—') + 'h</span></div>' +
-        '<div class="why">' + esc(whyText(r.why)) + '</div>' +
-        '<div class="add">+</div>' +
-      '</div>';
-    });
-    return html + '</div>';
-  }
-
-  function appendExtras(listEl){
-    var old = listEl.querySelector('.extra');
-    if(old) old.parentNode.removeChild(old);
-    var html = recoBlock();
-    if(!html) return;
-    var box = document.createElement('div');
-    box.className = 'extra';
+    var prof = recoProfile();
+    var raw = recoData || loadRecoCache();
+    var done = recoDoneSets();
+    var data = [], seenBk = {};
+    if(raw && raw.length){
+      raw.forEach(function(r){
+        if(!r || !r.g) return;
+        if(recoBlocked(r.g, done)) return;
+        var bk = recoBaseKey(r.g.name);
+        if(!bk || seenBk[bk]) return;
+        seenBk[bk] = 1;
+        data.push(r);
+      });
+      if(data.length !== raw.length){
+        if(!recoBusy){ recoData = data; saveRecoCache(); }
+        // 过滤后没有可推的了，自动重算一轮
+        if(!data.length && !recoBusy){
+          setTimeout(function(){ if(!recoBusy && typeof Android !== 'undefined' && Android.search) buildRecos(); }, 60);
+        }
+      }
+    }
+    recoView = data;
+    var chips = '';
+    if(prof.topSeries.length) chips += '<span>喜欢的系列 <b>' + esc(prof.topSeries.slice(0, 3).join(' / ')) + '</b></span>';
+    if(prof.topGenres.length) chips += '<span>常玩类型 <b>' + esc(prof.topGenres.slice(0, 2).join(' / ')) + '</b></span>';
+    if(prof.diff) chips += '<span>难度偏好 <b>' + esc(String(prof.diff)) + '</b></span>';
+    if(prof.hours) chips += '<span>时长偏好 <b>约 ' + esc(String(prof.hours)) + 'h</b></span>';
+    var html = '<div class="drhead"><div><b>同类推荐</b><span>按 时长 · 类型 · 难度 · 喜欢的系列 综合推荐</span></div>' +
+      '<span class="drref" id="drRef">' + (recoBusy ? '分析中…' : '重新分析') + '</span></div>' +
+      (chips ? '<div class="drprof">' + chips + '</div>' : '');
+    if(recoBusy && !data){
+      html += '<div class="drnone">正在按你的口味分析 PSNINE 游戏库…</div>';
+    }else if(data && data.length){
+      html += '<div class="drlist">';
+      data.forEach(function(r, i){
+        var g = r.g;
+        var cv = g.cover
+          ? '<div class="dcv"><img src="' + esc(g.cover) + '" alt="" loading="lazy"></div>'
+          : '<div class="dcv" style="background:' + GRADS[i % GRADS.length] + '">' + esc(initial(g.name)) + '</div>';
+        var whys = '';
+        (r.why || []).slice(0, 3).forEach(function(w){ whys += '<em>' + esc(w) + '</em>'; });
+        var added = items.some(function(o){ return o.pid === g.id; });
+        html += '<div class="drcard" data-drec="' + i + '">' + cv +
+          '<div class="dcm"><div class="dcn">' + esc(g.name) + '</div>' +
+            '<div class="dct">' +
+              (g.plat ? '<span>' + esc(g.plat) + '</span>' : '') +
+              (g.pct ? '<span class="pct">白金率 ' + esc(g.pct) + '%</span>' : '') +
+              (g.hours ? '<span>预计 ' + esc(String(g.hours)) + 'h</span>' : '') +
+              '<span>' + esc(diffMeta(g.diff || 6).t) + ' · 难度 ' + esc(String(g.diff || 6)) + '</span>' +
+              '<span>' + esc(genreOf(g.name)) + '</span>' +
+            '</div>' +
+            (whys ? '<div class="dcw">' + whys + '</div>' : '') +
+          '</div>' +
+          '<div class="dcadd' + (added ? ' done' : '') + '">' + (added ? '✓' : '+') + '</div>' +
+        '</div>';
+      });
+      html += '</div>';
+    }else{
+      html += '<div class="drnone">暂时没分析出更多同类作品，稍后点「重新分析」再试一次。</div>';
+    }
     box.innerHTML = html;
-    listEl.appendChild(box);
   }
 
-  function addReco(i){
-    var data = recoData || loadRecoCache();
-    var r = data && data[i];
-    if(!r) return;
-    if(items.some(function(o){ return o.pid === r.g.id; })){ toast('已经在清单里了'); return; }
-    items.push({
-      name: r.g.name,
-      sub: (r.g.plat ? r.g.plat + ' · ' : '') + (r.g.pct ? '白金率 ' + r.g.pct + '%' : 'PSNINE'),
-      hours: String(r.g.hours || ''),
-      diff: r.g.diff || 6,
-      grad: curGrad,
-      cover: r.g.cover || '',
-      pid: r.g.id
+  (function(){
+    var box = $('discReco');
+    if(!box) return;
+    box.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('#drRef')){ buildRecos(); return; }
+      var card = e.target.closest ? e.target.closest('[data-drec]') : null;
+      if(!card) return;
+      var data = recoView || recoData || loadRecoCache();
+      var r = data && data[Number(card.dataset.drec)];
+      if(!r) return;
+      // 与搜索结果一致：打开确认弹层再加入清单
+      if(items.some(function(o){ return o.pid === r.g.id; })){ toast('已经在清单里了'); return; }
+      openSheet(-1, {
+        name: r.g.name,
+        sub: (r.g.plat ? r.g.plat + ' · ' : '') + (r.g.pct ? '白金率 ' + r.g.pct + '%' : 'PSNINE'),
+        hours: String(r.g.hours || ''),
+        diff: r.g.diff || 6,
+        grad: curGrad,
+        cover: r.g.cover || ''
+      });
+      pendingPid = r.g.id;
     });
-    persist(); render(); syncProgress();
-    toast('已加入：' + r.g.name);
-  }
+  })();
 
   /* ---------- back ---------- */
   window.__onBack = function(){
+    var pv0 = $('posterPrev');
+    if(pv0 && pv0.classList.contains('on')){ pv0.classList.remove('on'); return true; }
     if($('sheet').classList.contains('on') || $('actSheet').classList.contains('on')
        || $('pickSheet').classList.contains('on')
        || $('trophySheet').classList.contains('on')
@@ -4933,7 +5592,7 @@
         if(v) return v;
       }
     }catch(e){}
-    return '1.11.5';
+    return '1.14.0';
   }
   function paintAppVer(){
     var el = $('appVer');
@@ -4996,8 +5655,1529 @@
     if(updState && updState.html && typeof Android !== 'undefined' && Android.openUrl) Android.openUrl(updState.html);
   });
 
+  /* ---------- 奖杯标签（按描述关键词自动识别，可点掉误判） ---------- */
+  var TRTAGKEY = 'ps-platinum-trtags-v1';
+  var TRTAG_LABEL = {online: '联机', miss: '易错过', ng: '二周目'};
+  var trTagCache = null;
+  function trTagMap(){
+    if(trTagCache) return trTagCache;
+    try{ trTagCache = JSON.parse(localStorage.getItem(TRTAGKEY) || '{}') || {}; }
+    catch(e){ trTagCache = {}; }
+    return trTagCache;
+  }
+  function trTagKey(t){
+    return trPid + ':' + (t.id || t.n || '');
+  }
+  function trAutoTags(t){
+    var txt = String(t.d || '') + ' ' + String(t.n || '');
+    var out = [];
+    if(/联机|多人|在线|线上|合作|双人|组队|匹配|服务器|好友|co-?op|online|multiplayer/i.test(txt)) out.push('online');
+    if(/错过|不可错过|最后一次|离开前|选择前|再也无法|无法再次|不可返回|通关前|missable/i.test(txt)) out.push('miss');
+    if(/二周目|new game\+|ng\+|最高难度|难度通关|难度下|高难度|hard mode|hardest/i.test(txt)) out.push('ng');
+    return out;
+  }
+  function trTagList(t){
+    var key = trTagKey(t);
+    var m = trTagMap();
+    if(Object.prototype.hasOwnProperty.call(m, key) && m[key] && m[key].length !== undefined){
+      return m[key].slice();
+    }
+    return trAutoTags(t);
+  }
+  function trTagDrop(key, tag){
+    var list = (trData && trData.items) || [];
+    var t = null;
+    for(var i = 0; i < list.length; i++){
+      if(trTagKey(list[i]) === key){ t = list[i]; break; }
+    }
+    if(!t) return;
+    var cur = trTagList(t).filter(function(x){ return x !== tag; });
+    var m = trTagMap();
+    m[key] = cur;
+    try{ localStorage.setItem(TRTAGKEY, JSON.stringify(m)); }catch(e){}
+    toast('已移除「' + (TRTAG_LABEL[tag] || tag) + '」标签');
+  }
+  function trBiliKw(t){
+    var g = String($('trTitle').textContent || '').trim();
+    if(!g) g = 'PS';
+    if(t && t.ty === 'platinum') return g + ' 白金攻略';
+    return g + ' ' + String((t && t.n) || '').trim();
+  }
+
+  /* ---------- 白金教练：下一个白金推荐 ---------- */
+  function coachData(){
+    var out = [];
+    items.forEach(function(it, i){
+      if(!it || !it.pid) return;
+      var h = parseFloat(String(it.hours).replace(/[^\d.]/g, ''));
+      if(!(h > 0)) return;
+      if(isPlatItem(it)) return;
+      var p = progOf(it);
+      var pct = p ? Math.max(0, Math.min(100, Number(p.prog) || 0)) : 0;
+      var rem = Math.max(0.5, h * (1 - pct / 100));
+      var diff = Number(it.diff) || 0;
+      var pl = playedOf(it);
+      var playedH = pl ? (Number(pl.v) || 0) : 0;
+      var score = rem + (diff / 10) * 12 - playedH * 0.05;
+      var remT = -1;
+      try{
+        var tr = trLoad(it.pid);
+        if(tr && tr.items && tr.items.length){
+          var got = 0;
+          tr.items.forEach(function(x){ if(x.e) got++; });
+          remT = Math.max(0, tr.items.length - got);
+        }
+      }catch(e){}
+      out.push({it:it, i:i, rem:rem, diff:diff, pct:pct, remT:remT, score:score});
+    });
+    out.sort(function(a, b){ return a.score - b.score; });
+    return out.slice(0, 3);
+  }
+  function paintCoach(){
+    var card = $('coachCard'), body = $('coachBody');
+    if(!card || !body) return;
+    var top = coachData();
+    if(!top.length){ card.classList.remove('on'); body.innerHTML = ''; return; }
+    var html = '';
+    top.forEach(function(c, idx){
+      var bits = [];
+      if(c.remT >= 0) bits.push('还差 ' + c.remT + ' 杯');
+      bits.push('约 ' + Math.max(1, Math.round(c.rem)) + 'h');
+      if(c.diff) bits.push('难度 ' + c.diff + '/10');
+      if(c.pct > 0) bits.push('已完成 ' + c.pct + '%');
+      var pcover = c.it.cover
+        ? '<img src="' + esc(c.it.cover) + '" alt="" loading="lazy" decoding="async">'
+        : '<em style="background:' + GRADS[(Number(c.it.grad) || 0) % GRADS.length] + '">' + esc(initial(c.it.name)) + '</em>';
+      html += '<div class="crow" data-coach="' + c.i + '">' +
+        '<div class="cpic">' + pcover + '</div>' +
+        '<span class="rk">' + (idx + 1) + '</span>' +
+        '<div class="cm"><b>' + esc(c.it.name) + '</b><span>' + esc(bits.join(' · ')) + '</span></div>' +
+        '<div class="cv">约 ' + Math.max(1, Math.round(c.rem)) + 'h<em>预计剩余</em></div>' +
+        '</div>';
+    });
+    body.innerHTML = html;
+    card.classList.add('on');
+  }
+  $('coachBody').addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('[data-coach]') : null;
+    if(!row) return;
+    var i = Number(row.getAttribute('data-coach'));
+    var it = items[i];
+    if(!it) return;
+    if(it.pid) openTrophies(it.pid, it.name);
+    else openSheet(i);
+  });
+
+  /* ---------- 数据备份 / 恢复 ---------- */
+  var UNDOKEY = 'ps-platinum-undo-v1', bkPending = null, bkSeq = 0;
+  function backupKeys(){
+    var o = {};
+    try{
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf('ps-platinum-') === 0 && k !== UNDOKEY){
+          o[k] = localStorage.getItem(k);
+        }
+      }
+    }catch(e){}
+    return o;
+  }
+  function backupNow(){
+    var b = backupKeys();
+    if(!b[KEY]) b[KEY] = JSON.stringify(items);
+    return b;
+  }
+  function doExportBackup(){
+    var keys = backupNow();
+    var d = new Date();
+    function p2(n){ return (n < 10 ? '0' : '') + n; }
+    var stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes());
+    var obj = {app:'platinum-wishlist', schema:1, exportedAt:d.toISOString(),
+      version: curAppVer(),
+      counts:{items:items.length, plats:plats.length, cab:(cabItems || []).length},
+      keys: keys};
+    var txt = JSON.stringify(obj);
+    
+    if(typeof Android !== 'undefined' && Android.exportBackup){
+      try{ Android.exportBackup(txt, 'platinum-backup-' + stamp + '.json'); return; }catch(e){}
+    }
+    try{
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], {type:'application/json'}));
+      a.download = 'platinum-backup-' + stamp + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('备份已导出');
+    }catch(e){ toast('导出失败'); }
+  }
+  window.__onBackupSaved = function(ok){
+    if(ok){ try{ log('备份已导出'); }catch(e){} }
+  };
+  function doPickBackup(){
+    if(typeof Android !== 'undefined' && Android.pickBackup){
+      var cid = 'bk' + (++bkSeq);
+      try{ Android.pickBackup(cid); return; }catch(e){}
+    }
+    var inp = $('bkFile');
+    if(!inp){
+      inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.id = 'bkFile'; inp.style.display = 'none';
+      document.body.appendChild(inp);
+      inp.addEventListener('change', function(){
+        var f = inp.files && inp.files[0];
+        if(!f) return;
+        var r = new FileReader();
+        r.onload = function(){ onBackupText(String(r.result || '')); inp.value = ''; };
+        r.onerror = function(){ toast('读取失败'); };
+        r.readAsText(f);
+      });
+    }
+    inp.click();
+  }
+  window.__onBackupPicked = function(cid, text, err){
+    if(err === 'cancel') return;
+    if(err){ toast(err); return; }
+    onBackupText(text || '');
+  };
+  function onBackupText(text){
+    var d;
+    try{ d = JSON.parse(text); }catch(e){ toast('不是有效的备份文件'); return; }
+    if(!d || d.app !== 'platinum-wishlist' || !d.keys || typeof d.keys !== 'object'){
+      toast('不是白金鹅的备份文件'); return;
+    }
+    if(Number(d.schema) > 1){ toast('备份来自更新版本，请先升级 App'); return; }
+    var cnt = {}, n = 0;
+    for(var k in d.keys){
+      if(k.indexOf('ps-platinum-') === 0 && k !== UNDOKEY && typeof d.keys[k] === 'string'){
+        cnt[k] = d.keys[k]; n++;
+      }
+    }
+    if(!n){ toast('备份里没有可用数据'); return; }
+    var gi = 0, pl = 0, cb = 0, hasPsn = false, hasId = false;
+    try{ var arr = JSON.parse(cnt[KEY] || '[]'); if(arr && arr.length !== undefined) gi = arr.length; }catch(e){}
+    try{ var pc = JSON.parse(cnt['ps-platinum-plat-v1'] || 'null'); if(pc && pc.items) pl = pc.items.length; }catch(e){}
+    try{ var cc = JSON.parse(cnt[CABKEY] || '[]'); if(cc && cc.length !== undefined) cb = cc.length; }catch(e){}
+    try{ var pn = JSON.parse(cnt['ps-platinum-psn-v1'] || 'null'); hasPsn = !!(pn && pn.on); }catch(e){}
+    hasId = !!(cnt[IDKEY] || '').trim();
+    bkPending = cnt;
+    var when = '';
+    try{ when = new Date(d.exportedAt).toLocaleString(); }catch(e){}
+    $('bkBody').textContent =
+      '导出时间：' + (when || '未知') + '\n' +
+      (d.version ? 'App 版本：' + d.version + '\n' : '') +
+      '清单：' + gi + ' 款 · 已白金缓存：' + pl + ' 款 · 收藏柜：' + cb + ' 件\n' +
+      (hasId ? '含 PSN ID 设置' : '未含 PSN ID 设置') +
+      (hasPsn ? ' · 含 PSN 登录凭据' : '') + '\n' +
+      '共 ' + n + ' 项本地数据';
+    $('scrim').classList.add('on');
+    $('backupSheet').classList.add('on');
+  }
+  function restoreKeys(keys){
+    var del = [];
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if(k && k.indexOf('ps-platinum-') === 0 && k !== UNDOKEY) del.push(k);
+    }
+    del.forEach(function(k){ localStorage.removeItem(k); });
+    for(var k2 in keys){
+      if(k2 !== UNDOKEY) localStorage.setItem(k2, keys[k2]);
+    }
+  }
+  $('bkApply').addEventListener('click', function(){
+    if(!bkPending) return;
+    var pending = bkPending;
+    closeSheet();
+    try{
+      localStorage.setItem(UNDOKEY, JSON.stringify({ts: Date.now(), keys: backupNow()}));
+      restoreKeys(pending);
+      bkPending = null;
+      toast('恢复完成，正在重载…');
+      setTimeout(function(){ location.reload(); }, 500);
+    }catch(e){
+      toast('恢复失败：' + ((e && e.message) || '存储空间不足'));
+    }
+  });
+  $('bkClose').addEventListener('click', closeSheet);
+  $('bkCancel').addEventListener('click', closeSheet);
+  $('backupExport').addEventListener('click', doExportBackup);
+  $('backupImport').addEventListener('click', doPickBackup);
+  $('backupUndo').addEventListener('click', function(){
+    var u = null;
+    try{ u = JSON.parse(localStorage.getItem(UNDOKEY) || 'null'); }catch(e){}
+    if(!u || !u.keys){ toast('没有可撤销的恢复'); return; }
+    try{
+      restoreKeys(u.keys);
+      localStorage.removeItem(UNDOKEY);
+      toast('已撤销，正在重载…');
+      setTimeout(function(){ location.reload(); }, 500);
+    }catch(e){ toast('撤销失败'); }
+  });
+  function paintUndo(){
+    var el = $('backupUndo');
+    if(!el) return;
+    var has = false;
+    try{ has = !!localStorage.getItem(UNDOKEY); }catch(e){}
+    el.style.display = has ? '' : 'none';
+  }
+
+  /* ================= 游戏报告：日报 / 月报 / 年报 ================= */
+  var TRARCKEY = 'ps-platinum-trarch-v1', PLAYLOGKEY = 'ps-platinum-playlog-v1';
+  var trArcMem = null, playLogMem = null;
+  var RPTY_KEYS = ['platinum', 'gold', 'silver', 'bronze'];
+  var RPTY_NAMES = ['白金', '金', '银', '铜'];
+  var rptPeriod = 'day', rptAnchor = new Date();
+  var rptSyncBusy = false, rptSyncMsg = '';
+  var GWDIARYKEY = 'ps-platinum-gwdiary-v1';
+  var gwMem = null, gwBusy = false, gwMsg = '', gwErrCode = '', gwCbs = {}, gwSeq = 0;
+  var arcSeq = 0, arcCbs = {};
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function ymdOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  /** 从 "2024-05-06 12:30" / "2024-05-06" 等文本里取 YYYY-MM-DD */
+  function parseYmd(s){
+    var m = /(\d{4})[-\/年.](\d{1,2})[-\/月.](\d{1,2})/.exec(String(s || ''));
+    if(!m) return '';
+    return m[1] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[3]));
+  }
+
+  /* ---------- 奖杯档案：把每日获得的奖杯持久化，供日报/月报/年报统计 ---------- */
+  function trArcLoad(){
+    if(trArcMem) return trArcMem;
+    var a = null;
+    try{ a = JSON.parse(localStorage.getItem(TRARCKEY) || 'null'); }catch(e){}
+    if(!a || typeof a !== 'object') a = {};
+    if(!a.g || typeof a.g !== 'object') a.g = {};
+    if(!a.t || typeof a.t !== 'object') a.t = {};
+    trArcMem = a;
+    return a;
+  }
+  function trArcSave(){
+    try{ localStorage.setItem(TRARCKEY, JSON.stringify(trArcMem || {g:{}, t:{}})); }catch(e){}
+  }
+  /** 合并某款游戏的已获得奖杯：[pid, 类型0-3, 获得时间, 奖杯名] */
+  function trArcMerge(pid, gname, list){
+    pid = String(pid || '');
+    if(!pid || !list || !list.length) return 0;
+    var arc = trArcLoad(), added = 0, changed = false, i;
+    if(gname && arc.g[pid] !== String(gname)){ arc.g[pid] = String(gname); changed = true; }
+    for(i = 0; i < list.length; i++){
+      var t = list[i];
+      if(!t || !t.e || !t.et) continue;
+      var et = String(t.et);
+      if(et.length < 10) continue;
+      var ty = String(t.ty || 'bronze');
+      var ti = ty === 'platinum' ? 0 : ty === 'gold' ? 1 : ty === 'silver' ? 2 : 3;
+      var tid = (t.tid !== undefined && t.tid !== null && t.tid !== '') ? t.tid : (t.id || t.n || '');
+      if(tid === '') continue;
+      var nm = String(t.n || '').slice(0, 48);
+      // 优先用「游戏+类型+奖杯名」做键：PSN 官方与 PSNINE 来源的 tid 不同，避免同一座奖杯被记两次
+      var key = nm ? (pid + '|' + ti + '|' + nm) : (pid + '|' + String(tid));
+      var prev = arc.t[key];
+      if(!prev){
+        arc.t[key] = [ti, et, nm];
+        added++; changed = true;
+      }else{
+        var curEt = String(prev[1] || '');
+        // 两处来源时间精度不同（精确到分 vs 只有日期），保留带时分的那条
+        if(et.indexOf(':') > 0 && curEt.indexOf(':') < 0){ prev[1] = et; changed = true; }
+        else if(!curEt){ prev[1] = et; changed = true; }
+      }
+    }
+    if(changed) trArcSave();
+    return added;
+  }
+  /** 老缓存过的奖杯（TRKEY）回填进档案 */
+  function trArcBackfill(){
+    var all = null;
+    try{ all = JSON.parse(localStorage.getItem(TRKEY) || '{}'); }catch(e){}
+    if(!all) return 0;
+    var n = 0;
+    for(var pid in all){
+      if(!all.hasOwnProperty(pid)) continue;
+      var d = all[pid] && all[pid].data;
+      if(d && d.items && d.items.length) n += trArcMerge(pid, gameNameOfPid(pid), d.items);
+    }
+    return n;
+  }
+  /** pid → 游戏名：档案 → 已白金 → 清单 → PSN 官方奖杯组 */
+  function gameNameOfPid(pid){
+    pid = String(pid || '');
+    if(!pid) return '';
+    var arc = trArcLoad();
+    if(arc.g[pid]) return arc.g[pid];
+    var i;
+    for(i = 0; i < plats.length; i++){
+      if(String(plats[i].pid || '') === pid && plats[i].name) return plats[i].name;
+    }
+    for(i = 0; i < items.length; i++){
+      if(String(items[i].pid || '') === pid && items[i].name) return items[i].name;
+    }
+    var npc = (psnCache && psnCache.npc) || [];
+    for(i = 0; i < npc.length; i++){
+      var n = npc[i] || {};
+      var id = String(Number(String(n.k || '').replace(/\D/g, '')) || '');
+      if(id && id === pid && n.n) return n.n;
+    }
+    return '';
+  }
+  function rptCover(pid, name){
+    pid = String(pid || '');
+    var nk = name ? nmKey(name) : '';
+    var i;
+    for(i = 0; i < plats.length; i++){
+      if(plats[i].cover && ((pid && String(plats[i].pid || '') === pid) || (nk && nmKey(plats[i].name) === nk))) return plats[i].cover;
+    }
+    var npc = (psnCache && psnCache.npc) || [];
+    for(i = 0; i < npc.length; i++){
+      var n = npc[i] || {};
+      var id = String(Number(String(n.k || '').replace(/\D/g, '')) || '');
+      if(n.img && ((pid && id === pid) || (nk && nmKey(n.n) === nk))) return n.img;
+    }
+    for(i = 0; i < items.length; i++){
+      if(items[i].cover && ((pid && String(items[i].pid || '') === pid) || (nk && nmKey(items[i].name) === nk))) return items[i].cover;
+    }
+    return '';
+  }
+
+  /* ---------- 游玩时长账本：两次同步之间 PS App 累计时长的增量记到当天 ---------- */
+  function playLogLoad(){
+    if(playLogMem) return playLogMem;
+    var a = null;
+    try{ a = JSON.parse(localStorage.getItem(PLAYLOGKEY) || 'null'); }catch(e){}
+    if(!a || typeof a !== 'object') a = {};
+    if(!a.snap || typeof a.snap !== 'object') a.snap = {};
+    if(!a.days || typeof a.days !== 'object') a.days = {};
+    playLogMem = a;
+    return a;
+  }
+  function playLogSave(){
+    try{ localStorage.setItem(PLAYLOGKEY, JSON.stringify(playLogMem || {snap:{}, days:{}})); }catch(e){}
+  }
+  /* 原生账本：后台定时任务也在记增量，有它就以前端回写 + 读回为准，避免两边重复计数 */
+  var NATIVE_LEDGER = !!(typeof Android !== 'undefined' && Android.playLedger && Android.playTick);
+  function pullPlayLedger(){
+    if(!NATIVE_LEDGER) return false;
+    var raw = '';
+    try{ raw = Android.playLedger(); }catch(e){ return false; }
+    if(!raw) return false;
+    var d;
+    try{ d = JSON.parse(raw); }catch(e){ return false; }
+    if(!d || !d.days) return false;
+    var log = playLogLoad(), changed = false;
+    for(var day in d.days){
+      if(!d.days.hasOwnProperty(day)) continue;
+      var src = d.days[day] || {};
+      for(var tid in src){
+        if(!src.hasOwnProperty(tid)) continue;
+        var v = Number(src[tid]) || 0;
+        if(!(v > 0)) continue;
+        var dst = log.days[day] || (log.days[day] = {});
+        if(v > (Number(dst[tid]) || 0)){ dst[tid] = v; changed = true; }
+      }
+    }
+    if(changed){ log.ts = Date.now(); playLogMem = log; playLogSave(); }
+    return true;
+  }
+  function recordPlayLog(){
+    if(NATIVE_LEDGER){
+      try{
+        if(psnCache && psnCache.titles && psnCache.titles.length) Android.playTick(JSON.stringify({titles: psnCache.titles}));
+      }catch(e){}
+      pullPlayLedger();
+      var l0 = playLogLoad(), d0 = l0.days[ymdOf(new Date())] || {}, t0 = 0;
+      for(var k0 in d0){ if(d0.hasOwnProperty(k0)) t0 += Number(d0[k0]) || 0; }
+      return t0;
+    }
+    if(!psnCache || !psnCache.titles || !psnCache.titles.length) return 0;
+    var log = playLogLoad();
+    var today = ymdOf(new Date());
+    var day = log.days[today] || null;
+    var added = 0, dirty = false, i;
+    for(i = 0; i < psnCache.titles.length; i++){
+      var t = psnCache.titles[i] || {};
+      var tid = String(t.tid || t.n || '');
+      if(!tid) continue;
+      var min = Number(t.min) || 0;
+      var prev = log.snap[tid];
+      if(prev === undefined){
+        // 第一次见到这条记录只记基线，不把历史总时长算到今天
+        log.snap[tid] = min; dirty = true;
+        continue;
+      }
+      prev = Number(prev) || 0;
+      if(min > prev){
+        var delta = min - prev;
+        if(!day) day = log.days[today] = {};
+        day[tid] = (Number(day[tid]) || 0) + delta;
+        log.snap[tid] = min;
+        added += delta; dirty = true;
+      }else if(min < prev){
+        log.snap[tid] = min; dirty = true;   // 记录被修正，不计负时长
+      }
+    }
+    if(dirty){
+      log.ts = Date.now();
+      // 只保留最近 800 天，避免无限增长
+      var keys = Object.keys(log.days);
+      if(keys.length > 800){
+        keys.sort();
+        for(i = 0; i < keys.length - 800; i++) delete log.days[keys[i]];
+      }
+      playLogSave();
+    }
+    return added;
+  }
+
+  /** 当日 / 当月 / 当年游戏时长（PSN 游玩记录账本汇总，始终以「今天」为基准） */
+  function rptPlaySummary(){
+    var log = playLogLoad(), days = log.days || {}, now = new Date();
+    var today = ymdOf(now), mk = today.slice(0, 7), yk = today.slice(0, 4);
+    var day = 0, month = 0, year = 0, since = '';
+    for(var k in days){
+      if(!days.hasOwnProperty(k)) continue;
+      var dm = days[k] || {}, tot = 0;
+      for(var tid in dm){ if(dm.hasOwnProperty(tid)) tot += Number(dm[tid]) || 0; }
+      if(!(tot > 0)) continue;
+      if(!since || k < since) since = k;
+      if(k === today) day += tot;
+      if(k.slice(0, 7) === mk) month += tot;
+      if(k.slice(0, 4) === yk) year += tot;
+    }
+    return {day: day, month: month, year: year, since: since};
+  }
+
+  /* ---------- 游戏类型：PSN / PSNINE 都不提供类型字段，按游戏名关键词识别 ---------- */
+  var GENRE_RULES = [
+    ['格斗', ['街头霸王','铁拳','拳皇','真人快打','罪恶装备','苍翼默示录','死或生','任天堂明星大乱斗','VR战士','不义联盟','侍魂']],
+    ['音乐节奏', ['太鼓','初音','节奏','舞力全开','DJMAX','偶像大师','歌姬','吉他英雄','啪嗒砰','喵斯快跑','Muse Dash']],
+    ['体育竞速', ['FIFA','EA SPORTS','NBA','MLB','WWE','UFC','F1','GT赛车','Gran Turismo','极品飞车','尘埃','飙酷车神','极限竞速','实况足球','eFootball','2K','网球','高尔夫','滑板','托尼霍克','摩托','环法','橄榄球','棒球','足球','篮球']],
+    ['恐怖生存', ['生化危机','寂静岭','逃生','层层恐惧','小小梦魇','玩具熊','死亡空间','恶灵附身','直到黎明','黎明杀机','异形','尸潮','消逝的光芒','最后生还者','行尸走肉','深海迷航','心灵杀手','SOMA']],
+    ['肉鸽', ['哈迪斯','死亡细胞','以撒','杀戮尖塔','挺进地牢','盗贼遗产','暗黑地牢','雨中冒险','土豆兄弟','吸血鬼幸存者','暖雪','霓虹深渊','死亡回归','Returnal','无间冥寺']],
+    ['策略模拟', ['文明','三国志','信长之野望','星际争霸','红色警戒','城市天际线','模拟人生','模拟农场','双点','过山车','冰汽时代','幽浮','XCOM','火焰纹章','战场女武神','帝国时代','英雄无敌','全面战争','钢铁雄心','欧陆风云','群星','环世界','缺氧','动物园之星','戴森球','异星工厂','皇牌空战']],
+    ['解谜冒险', ['传送门','见证者','塔罗斯','纪念碑谷','脑航员','画中世界','时空幻境','未上锁的房间','逆转裁判','弹丸论破','命运石之门','底特律','奇异人生','暴雨','超凡双生','艾迪芬奇','去月球','十三机兵','极限脱出','AI梦境档案','428','混沌之子','文字冒险']],
+    ['平台跳跃', ['宇宙机器人','小小大星球','麻布仔','雷曼','索尼克','空洞骑士','奥日','蔚蓝','古惑狼','瑞奇与叮当','双人成行','胡闹厨房','糖豆人','毛线小精灵','三位一体','INSIDE','地狱边境','铲子骑士','大金刚']],
+    ['射击', ['使命召唤','战地','光环','命运','泰坦陨落','无主之地','毁灭战士','德军总部','Apex','守望先锋','彩虹六号','反恐精英','绝地求生','堡垒之夜','穿越火线','孤岛惊魂','狙击','全境封锁','求生之路','战锤40K','星际战甲','Warframe','植物大战僵尸','花园战争','无畏契约','Valorant','地铁','CSGO']],
+    ['角色扮演', ['最终幻想','勇者斗恶龙','女神异闻录','暗喻幻想','轨迹','传说','尼尔','巫师','上古卷轴','辐射','赛博朋克','博德之门','艾尔登法环','黑暗之魂','血源','只狼','仁王','怪物猎人','宝可梦','王国之心','如龙','人中之龙','伊苏','炼金工房','星之海','歧路旅人','八方旅人','霍格沃茨','星空','质量效应','龙腾世纪','天外世界','堕落之主','匹诺曹的谎言','龙之信条','圣剑传说','浪漫沙加','真女神转生','仙剑','古剑','轩辕剑','原神','崩坏','绝区零','鸣潮','黑色沙漠','魔兽世界']],
+    ['动作冒险', ['战神','鬼泣','忍龙','猎天使魔女','装甲核心','合金装备','师父','星球大战','蜘蛛侠','蝙蝠侠','刺客信条','对马岛','荒野大镖客','GTA','侠盗猎车','看门狗','控制','死亡搁浅','神秘海域','古墓丽影','地平线','塞尔达','马力欧','马里奥','正当防卫','热血无赖','审判之眼','幽灵线','死亡循环','耻辱','掠食','生化奇兵','绯红结系','噬血代码','无双','进击的巨人','龙珠','火影','海贼','JOJO','咒术','一拳','高达','剑星','星刃','黑神话','悟空','卧龙','浪人崛起','原子之心']]
+  ];
+  function genreOf(name){
+    var s = String(name || '');
+    if(!s) return '其他';
+    for(var i = 0; i < GENRE_RULES.length; i++){
+      var kws = GENRE_RULES[i][1];
+      for(var j = 0; j < kws.length; j++){
+        if(kws[j] && s.indexOf(kws[j]) >= 0) return GENRE_RULES[i][0];
+      }
+    }
+    return '其他';
+  }
+
+  /* ---------- 报告周期 ---------- */
+  function rptKeyOf(period, d){
+    if(period === 'day') return ymdOf(d);
+    if(period === 'month') return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    return String(d.getFullYear());
+  }
+  function rptShiftAnchor(period, base, delta){
+    var d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    if(period === 'day'){ d.setDate(d.getDate() + delta); }
+    else if(period === 'month'){ d.setDate(1); d.setMonth(d.getMonth() + delta); }
+    else { d.setDate(1); d.setMonth(0, 1); d.setFullYear(d.getFullYear() + delta); }
+    return d;
+  }
+  function rptRangeOf(period, a){
+    var now = new Date();
+    var key = rptKeyOf(period, a);
+    var nowKey = rptKeyOf(period, now);
+    var label;
+    if(period === 'day'){
+      var wd = ['周日','周一','周二','周三','周四','周五','周六'][a.getDay()];
+      label = a.getFullYear() + '年' + (a.getMonth() + 1) + '月' + a.getDate() + '日 · ' + wd;
+    }else if(period === 'month'){
+      label = a.getFullYear() + '年' + (a.getMonth() + 1) + '月';
+    }else{
+      label = a.getFullYear() + '年';
+    }
+    return {period: period, key: key, label: label, canNext: key < nowKey};
+  }
+  function rptRange(){ return rptRangeOf(rptPeriod, rptAnchor); }
+  function rptIn(datestr, range){
+    if(!datestr) return false;
+    var d = String(datestr).slice(0, 10);
+    if(range.period === 'day') return d === range.key;
+    return d.slice(0, range.key.length) === range.key;
+  }
+
+  /* ---------- 报告取数 ---------- */
+  function rptGather(range){
+    var g = {
+      trophies: [], byTy: [0, 0, 0, 0], min: 0,
+      play: {}, trGames: {}, trOrder: [], genreMin: {}, genreTr: {},
+      plats: [], dayKeys: {}, monthMin: {}, monthTr: {}
+    };
+    var arc = trArcLoad(), k, i;
+    // 1) 奖杯档案
+    for(k in arc.t){
+      if(!arc.t.hasOwnProperty(k)) continue;
+      var rec = arc.t[k];
+      if(!rec || !rptIn(rec[1], range)) continue;
+      var pid = k.split('|')[0];
+      var ti = Number(rec[0]) || 0;
+      if(ti < 0 || ti > 3) ti = 3;
+      var gname = arc.g[pid] || gameNameOfPid(pid) || '未知游戏';
+      var dkey = String(rec[1]).slice(0, 10);
+      if(!g.trGames[pid]){
+        g.trGames[pid] = {pid: pid, name: gname, n: 0, byTy: [0, 0, 0, 0], cover: rptCover(pid, gname)};
+        g.trOrder.push(pid);
+      }
+      g.trGames[pid].n++; g.trGames[pid].byTy[ti]++;
+      g.trophies.push({pid: pid, game: gname, ty: ti, et: String(rec[1]), n: rec[2] || ''});
+      g.byTy[ti]++;
+      var gg = genreOf(gname);
+      g.genreTr[gg] = (g.genreTr[gg] || 0) + 1;
+      var mk0 = dkey.slice(0, 7);
+      g.monthTr[mk0] = (g.monthTr[mk0] || 0) + 1;
+    }
+    // 2) 时长账本
+    var pl = playLogLoad();
+    var titles = {};
+    var tArr = (psnCache && psnCache.titles) || [];
+    for(i = 0; i < tArr.length; i++){
+      if(tArr[i] && tArr[i].tid) titles[String(tArr[i].tid)] = tArr[i];
+    }
+    var days = pl.days || {};
+    for(k in days){
+      if(!days.hasOwnProperty(k) || !rptIn(k, range)) continue;
+      var dm = days[k] || {}, dayTot = 0;
+      for(var tid in dm){
+        if(!dm.hasOwnProperty(tid)) continue;
+        var mins = Number(dm[tid]) || 0;
+        if(!(mins > 0)) continue;
+        var tt = titles[tid] || {};
+        var nm = tt.ln || tt.n || tid;
+        var key = 'p' + tid;
+        if(!g.play[key]) g.play[key] = {id: tid, name: nm, min: 0, gen: genreOf(nm), img: tt.img || ''};
+        g.play[key].min += mins;
+        dayTot += mins;
+        var gn = genreOf(nm);
+        g.genreMin[gn] = (g.genreMin[gn] || 0) + mins;
+      }
+      if(dayTot > 0){
+        g.min += dayTot;
+        g.dayKeys[k] = dayTot;
+        var mk = k.slice(0, 7);
+        g.monthMin[mk] = (g.monthMin[mk] || 0) + dayTot;
+      }
+    }
+    // 2b) PSN 最后游玩时间兜底：本期有游玩记录但时长增量还没累计的游戏也列出来
+    for(i = 0; i < tArr.length; i++){
+      var t2 = tArr[i];
+      if(!t2 || !t2.tid) continue;
+      var lp = parseYmd(t2.lp || '');
+      if(!rptIn(lp, range)) continue;
+      var k2 = 'p' + String(t2.tid);
+      if(!g.play[k2]){
+        var nm2 = t2.ln || t2.n || String(t2.tid);
+        g.play[k2] = {id: String(t2.tid), name: nm2, min: 0, gen: genreOf(nm2), img: t2.img || ''};
+      }
+    }
+    // 3) 白金：PSNINE 有准确日期；纯 PSN 来源用奖杯组最后更新时间兜底
+    var seenPlat = {};
+    for(i = 0; i < plats.length; i++){
+      var p = plats[i] || {};
+      var ds = parseYmd(p.day || '');
+      if(!rptIn(ds, range)) continue;
+      var pn = p.name || '';
+      if(pn) seenPlat[nmKey(pn)] = 1;
+      g.plats.push({name: pn, date: ds, cover: p.cover || '', pid: String(p.pid || '')});
+    }
+    var npc = (psnCache && psnCache.npc) || [];
+    for(i = 0; i < npc.length; i++){
+      var n = npc[i] || {};
+      var w = (n.w === undefined || n.w === null) ? (Number(n.p) >= 100 ? 1 : 0) : Number(n.w);
+      if(!(w > 0)) continue;
+      var dsn = parseYmd(n.lu || '');
+      if(!rptIn(dsn, range)) continue;
+      var nn = n.n || '';
+      if(nn && seenPlat[nmKey(nn)]) continue;
+      if(nn) seenPlat[nmKey(nn)] = 1;
+      g.plats.push({name: nn, date: dsn, cover: n.img || '',
+        pid: String(Number(String(n.k || '').replace(/\D/g, '')) || '')});
+    }
+    g.plats.sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+    return g;
+  }
+
+  /* ---------- 报告格式化 ---------- */
+  function rptMinTxt(min){
+    min = Math.round(Number(min) || 0);
+    if(min <= 0) return '—';
+    if(min < 60) return min + ' 分钟';
+    var h = min / 60;
+    if(h >= 100) return Math.round(h) + ' 小时';
+    return String(Math.round(h * 10) / 10).replace(/\.0$/, '') + ' 小时';
+  }
+  function rptHourNum(min){
+    var h = (Number(min) || 0) / 60;
+    if(h <= 0) return '0';
+    if(h >= 100) return String(Math.round(h));
+    return String(Math.round(h * 10) / 10).replace(/\.0$/, '');
+  }
+  function rptDelta(cur, prev, unit){
+    var d = cur - prev;
+    if(!cur && !prev) return '';
+    if(d === 0) return '<em>与上期持平</em>';
+    return '<em class="' + (d > 0 ? 'up' : 'down') + '">较上期 ' + (d > 0 ? '+' : '') + d + ' ' + unit + '</em>';
+  }
+  function rptMinDelta(cur, prev){
+    var d = Math.round((Number(cur) || 0) - (Number(prev) || 0));
+    if(!cur && !prev) return '';
+    if(d === 0) return '<em>与上期持平</em>';
+    return '<em class="' + (d > 0 ? 'up' : 'down') + '">较上期 ' + (d > 0 ? '+' : '-') + rptMinTxt(Math.abs(d)) + '</em>';
+  }
+  function rptSec(title, extra){
+    return '<div class="rptsec">' + esc(title) + (extra ? '<em>' + esc(extra) + '</em>' : '') + '</div>';
+  }
+  function rptCell(val, unit, label){
+    return '<div class="rptcell"><b>' + val + (unit ? '<i>' + unit + '</i>' : '') + '</b><span>' + esc(label) + '</span></div>';
+  }
+  function rptBars(arr){
+    var h = '<div class="rptbars">';
+    for(var i = 0; i < arr.length; i++){
+      var x = arr[i];
+      var hh = x.z ? 3 : Math.max(8, Math.round(x.h * 0.72));
+      h += '<div class="rptbar" title="' + esc(x.tip || '') + '"><i class="' + (x.z ? 'z' : '') + '" style="height:' + hh + '%"></i><em>' + (x.l ? esc(x.l) : '&nbsp;') + '</em></div>';
+    }
+    return h + '</div>';
+  }
+  function setRptMsg(msg){
+    rptSyncMsg = msg || '';
+    var el = $('rptFresh');
+    if(el) el.textContent = rptSyncMsg || gwMsg || '来自拾光游记 · 游玩日记（仅 PS 端）';
+  }
+
+  /* ---------- 拾光游记（gamewite）游玩日记：拉取 / 缓存 / 展示 ---------- */
+  function gwLoad(){
+    if(gwMem) return gwMem;
+    var a = null;
+    try{ a = JSON.parse(localStorage.getItem(GWDIARYKEY) || 'null'); }catch(e){}
+    if(!a || typeof a !== 'object') a = {};
+    if(!a.days || typeof a.days !== 'object') a.days = {};
+    gwMem = a;
+    return a;
+  }
+  function gwSave(){
+    try{ localStorage.setItem(GWDIARYKEY, JSON.stringify(gwMem || {days: {}})); }catch(e){}
+  }
+  function gwGetDay(day){ var a = gwLoad(); return a.days[day] || null; }
+  function gwPutDay(day, rec){
+    var a = gwLoad();
+    a.days[day] = rec;
+    a.ts = Date.now();
+    var ks = Object.keys(a.days);
+    if(ks.length > 90){ ks.sort(); for(var i = 0; i < ks.length - 90; i++) delete a.days[ks[i]]; }
+    gwSave();
+  }
+  function gwWeekStart(day){
+    var p = String(day || '').split('-');
+    var d = new Date(Number(p[0]) || 1970, (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return ymdOf(d);
+  }
+  function gwHm(ms){
+    var d = new Date(Number(ms) || 0);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function gwSessText(ss){
+    if(!ss) return '';
+    var a = gwHm(ss.startedAt);
+    if(ss.active) return a + ' 进行中';
+    var b = gwHm(ss.endedAt);
+    return a === b ? a : (a + '–' + b);
+  }
+  function gwDurShort(sec){
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.round(sec / 60);
+    if(m < 60) return m + ' 分钟';
+    var h = Math.floor(m / 60), mm = m % 60;
+    return mm ? (h + ' 小时 ' + mm + ' 分') : (h + ' 小时');
+  }
+  function gwDurHtml(sec){
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.round(sec / 60);
+    if(m < 60) return m + '<i>分钟</i>';
+    var h = Math.floor(m / 60), mm = m % 60;
+    return h + '<i>小时</i>' + (mm ? (mm + '<i>分钟</i>') : '');
+  }
+  function gwSessCount(games){
+    var n = 0, any = false;
+    for(var i = 0; i < (games || []).length; i++){
+      var ss = games[i].sessions || [];
+      if(ss.length){ any = true; n += ss.length; }
+    }
+    return any ? n : ((games || []).length);
+  }
+  /** 只保留 PlayStation 端；统一成稳定的字段结构 */
+  function gwPsGames(rec){
+    var out = [], arr = (rec && rec.games) || [];
+    for(var i = 0; i < arr.length; i++){
+      var g0 = arr[i] || {};
+      if(g0.platform && g0.platform !== 'psn') continue;
+      out.push({
+        titleId: String(g0.titleId || ''),
+        name: String(g0.name || '未知游戏'),
+        imageUrl: String(g0.imageUrl || ''),
+        platform: 'psn',
+        psnCategory: String(g0.psnCategory || ''),
+        seconds: Number(g0.seconds) || 0,
+        sessions: g0.sessions || []
+      });
+    }
+    out.sort(function(a, b){ return b.seconds - a.seconds; });
+    return out;
+  }
+  function gwDiarySync(manual){
+    var day = rptKeyOf('day', rptAnchor);
+    if(typeof Android === 'undefined' || !Android.gwDiary){
+      gwMsg = '请在 App 内同步拾光游记游玩日记';
+      gwErrCode = '';
+      paintReport();
+      if(manual) toast(gwMsg);
+      return;
+    }
+    if(gwBusy) return;
+    gwBusy = true; gwMsg = ''; gwErrCode = ''; rptSyncMsg = '';
+    paintReport();
+    var cid = 'gwd' + (++gwSeq);
+    gwCbs[cid] = function(d){
+      gwBusy = false;
+      if(!d || !d.ok){
+        gwErrCode = (d && d.code) || 'ERR';
+        gwMsg = (d && d.msg) || '同步失败，请稍后重试';
+        paintReport();
+        if(manual) toast(gwMsg);
+        return;
+      }
+      gwErrCode = '';
+      var out = [];
+      var arr = d.games || [];
+      for(var i = 0; i < arr.length; i++){
+        var g = arr[i] || {};
+        if(g.platform && g.platform !== 'psn') continue;   // 只留 PlayStation 端
+        out.push({
+          titleId: String(g.titleId || ''),
+          name: String(g.name || '未知游戏'),
+          imageUrl: String(g.imageUrl || ''),
+          platform: 'psn',
+          psnCategory: String(g.psnCategory || ''),
+          seconds: Number(g.seconds) || 0,
+          sessions: g.sessions || []
+        });
+      }
+      out.sort(function(a, b){ return b.seconds - a.seconds; });
+      var total = Number(d.totalSeconds) || 0;
+      if(!(total > 0)){
+        for(var j = 0; j < out.length; j++) total += out[j].seconds;
+      }
+      gwPutDay(day, {day: day, totalSeconds: total, games: out, ts: Date.now()});
+      gwMsg = '已同步 · ' + gwHm(Date.now());
+      paintReport();
+    };
+    try{
+      Android.gwDiary(day, gwWeekStart(day), ymdOf(new Date()), cid);
+    }catch(e){
+      gwBusy = false; delete gwCbs[cid];
+      gwErrCode = 'ERR';
+      gwMsg = '同步失败：' + ((e && e.message) || '未知错误');
+      paintReport();
+      if(manual) toast(gwMsg);
+    }
+  }
+  window.__onGwDiary = function(cid, raw){
+    var cb = gwCbs[cid];
+    if(!cb) return;
+    delete gwCbs[cid];
+    var d = null;
+    try{ d = JSON.parse(raw); }catch(e){}
+    cb(d || {ok: false, msg: '数据解析失败'});
+  };
+
+  function paintReport(){
+    var body = $('rptBody');
+    if(!body) return;
+    var day = rptKeyOf('day', rptAnchor);
+    var range = rptRange();
+    $('rptPeriod').textContent = range.label;
+    $('rptNext').disabled = !range.canNext;
+    var rec = gwGetDay(day);
+    var g = rptGather(range);
+    var tot = g.trophies.length;
+    var html = '';
+    var srcNote = gwBusy ? '正在从拾光游记同步…'
+      : (gwMsg || rptSyncMsg || (rec ? ('已同步 · ' + gwHm(rec.ts)) : '来自拾光游记 · 游玩日记（仅 PS 端）'));
+    html += '<div class="rpttools">' +
+      '<span class="rptsync' + (gwBusy ? ' off' : '') + '" id="rptSync">' + (gwBusy ? '同步中…' : '重新同步') + '</span>' +
+      '<span class="rptfresh" id="rptFresh">' + esc(srcNote) + '</span></div>';
+
+    if(!rec){
+      if(gwBusy){
+        html += '<div class="rptempty">正在从拾光游记同步游玩日记…<br><span>仅读取 PlayStation 端当日记录</span></div>';
+      }else if(gwErrCode === 'NO_LOGIN'){
+        html += '<div class="rptempty">还没有登录拾光游记<br><span>在「游戏生涯」里登录并绑定 PSN，游玩日记会自动同步过来</span>' +
+          '<br><button class="rptgo" id="rptGoCareer">去游戏生涯登录</button></div>';
+      }else{
+        html += '<div class="rptempty">还没同步到这一天的游玩日记<br><span>' + esc(gwMsg || '点下方按钮从拾光游记读取 PlayStation 端记录') + '</span>' +
+          '<br><button class="rptgo ghost" id="rptSyncBig">重新同步</button></div>';
+      }
+      body.innerHTML = html;
+      return;
+    }
+
+    var games = gwPsGames(rec);
+    var total = Number(rec.totalSeconds) || 0;
+    if(!(total > 0)){
+      for(var i1 = 0; i1 < games.length; i1++) total += games[i1].seconds;
+    }
+    var sessN = gwSessCount(games);
+
+    // 当日时长主卡
+    html += '<div class="rpthero"><div class="rh">' +
+      '<span>当日游玩时长 · PlayStation</span>' +
+      '<b>' + gwDurHtml(total) + '</b>' +
+      '<em>' + (games.length ? (games.length + ' 款游戏 · ' + sessN + ' 段游玩') : '当天没有 PlayStation 端游玩记录') + '</em>' +
+      '</div></div>';
+
+    html += '<div class="rptgrid">' +
+      rptCell(games.length, '款', '玩过的游戏') +
+      rptCell(sessN, '段', '游玩时段') +
+      rptCell(tot, '座', '今日获得奖杯') +
+      rptCell(g.plats.length, '座', '今日白金') +
+      '</div>';
+
+    // 游玩日记（拾光游记当日游戏明细，按时长排序）
+    if(games.length){
+      var lh = '';
+      for(var x = 0; x < games.length; x++){
+        var it = games[x] || {};
+        var pic = it.imageUrl
+          ? '<img src="' + esc(it.imageUrl) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+          : ('<em style="background:' + GRADS[(it.name || '').length % GRADS.length] + '">' + esc(initial(it.name)) + '</em>');
+        var ss = it.sessions || [], sh = '';
+        for(var si = 0; si < ss.length && si < 3; si++){
+          sh += '<span class="gwsess' + (ss[si] && ss[si].active ? ' live' : '') + '">' + esc(gwSessText(ss[si])) + '</span>';
+        }
+        if(ss.length > 3) sh += '<span class="gwsess">+' + (ss.length - 3) + ' 段</span>';
+        var ptag = /ps5/i.test(it.psnCategory || '') ? 'PS5' : (/ps4/i.test(it.psnCategory || '') ? 'PS4' : 'PS');
+        lh += '<div class="gwrow">' +
+          '<div class="gcover">' + pic + '</div>' +
+          '<div class="gmain"><b>' + esc(it.name || '未知游戏') + '</b>' +
+          '<div class="gsub"><span class="gwps">' + ptag + '</span>' + sh + '</div></div>' +
+          '<div class="gtail"><b>' + esc(gwDurShort(it.seconds)) + '</b></div>' +
+          '</div>';
+      }
+      html += rptSec('游玩日记', games.length + ' 款') + '<div class="gwlist">' + lh + '</div>';
+    }else{
+      html += rptSec('游玩日记', '') + '<div class="rptempty">这一天没有 PlayStation 端游玩记录<br><span>在 PS 上玩过之后，拾光游记会自动记录并同步到这里</span></div>';
+    }
+
+    // 今日玩了什么类型（按当日时长加权）
+    var genMap = {}, gi, gk;
+    for(gi = 0; gi < games.length; gi++){
+      var gn = genreOf(games[gi].name || '');
+      genMap[gn] = (genMap[gn] || 0) + games[gi].seconds;
+    }
+    var genArr = [];
+    for(gk in genMap){ if(genMap.hasOwnProperty(gk) && genMap[gk] > 0) genArr.push({g: gk, v: genMap[gk]}); }
+    genArr.sort(function(a, b){ return b.v - a.v; });
+    if(genArr.length){
+      var genTot = 0;
+      for(gi = 0; gi < genArr.length; gi++) genTot += genArr[gi].v;
+      var gh = '<div class="rptgenres">';
+      for(gi = 0; gi < genArr.length; gi++){
+        var gpct = genTot ? Math.round(genArr[gi].v / genTot * 100) : 0;
+        gh += '<div class="rptg"><span class="gn">' + esc(genArr[gi].g) + '</span>' +
+          '<span class="gb"><i style="width:' + Math.max(4, gpct) + '%"></i></span>' +
+          '<span class="gv">' + esc(gwDurShort(genArr[gi].v)) + ' · ' + gpct + '%</span></div>';
+      }
+      gh += '</div>';
+      html += rptSec('今日玩了什么类型', '按游玩时长') + gh;
+    }
+
+    // 今日奖杯明细（PlayStation 奖杯来自本机奖杯档案）
+    if(tot){
+      var tl = g.trophies.slice().sort(function(a, b){ return String(b.et).localeCompare(String(a.et)); });
+      var th = '<div class="rptrows">';
+      for(var ti = 0; ti < tl.length && ti < 15; ti++){
+        var t = tl[ti];
+        th += '<div class="rptrow">' +
+          '<div class="rpic tri">' + troIc(RPTY_KEYS[t.ty], 22) + '</div>' +
+          '<div class="rm"><b>' + esc(t.n || (RPTY_NAMES[t.ty] + '杯')) + '</b><span>' + esc(t.game) + ' · ' + esc(String(t.et).slice(11, 16)) + '</span></div>' +
+          '<div class="rv">' + RPTY_NAMES[t.ty] + '</div></div>';
+      }
+      th += '</div>';
+      if(tl.length > 15) th += '<div class="rptmore">等 ' + tl.length + ' 座奖杯</div>';
+      html += rptSec('今日奖杯明细', tl.length + ' 座') + th;
+    }
+
+    // 今日白金
+    if(g.plats.length){
+      var ph = '<div class="rptplats">';
+      for(var pi = 0; pi < g.plats.length; pi++){
+        var pl2 = g.plats[pi];
+        var pcv = pl2.cover || rptCover(pl2.pid, pl2.name);
+        ph += '<div class="rptplat"><div class="pp">' +
+          (pcv ? '<img src="' + esc(pcv) + '" alt="" loading="lazy">'
+               : '<em style="background:' + GRADS[(pl2.name || '').length % GRADS.length] + '">' + esc(initial(pl2.name)) + '</em>') +
+          '<b>' + troIc('platinum', 9) + '白金</b></div>' +
+          '<span>' + esc(pl2.name) + '</span></div>';
+      }
+      ph += '</div>';
+      html += rptSec('今日白金', g.plats.length + ' 座') + ph;
+    }
+
+    html += '<div class="rptnote">游玩日记来自拾光游记（gamewite.com），仅同步 PlayStation 端记录，时长为拾光游记估算；奖杯来自 PSN / PSNINE；游戏类型按游戏名识别，仅供参考。</div>';
+    body.innerHTML = html;
+  }
+
+  /* ---------- 报告页：按 PSN 奖杯组补全本期的奖杯记录 ---------- */
+  function fetchTrophyForArchive(pid, name, cb){
+    var cid = 'arc' + (++arcSeq), done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true; delete arcCbs[cid]; cb(null);
+    }, 22000);
+    arcCbs[cid] = function(data){
+      if(done) return;
+      done = true; clearTimeout(timer); delete arcCbs[cid];
+      if(data && data.ok) trArcMerge(pid, name || gameNameOfPid(pid), data.items || []);
+      cb(data);
+    };
+    try{ Android.trophies(pid, p9id(), cid); }
+    catch(e){
+      if(!done){ done = true; clearTimeout(timer); delete arcCbs[cid]; cb(null); }
+    }
+  }
+  function rptSyncTrophies(auto){
+    if(rptSyncBusy) return;
+    if(typeof Android === 'undefined' || !Android.trophies){ toast('请在 App 内同步奖杯'); return; }
+    var range = rptRange();
+    var cands = [], have = {}, i;
+    var npc = (psnCache && psnCache.npc) || [];
+    for(i = 0; i < npc.length; i++){
+      var n = npc[i] || {};
+      var pid = String(Number(String(n.k || '').replace(/\D/g, '')) || '');
+      if(!pid || have[pid]) continue;
+      // 奖杯组最后更新时间属于本期才拉，避免无谓请求
+      if(!rptIn(parseYmd(n.lu || ''), range)) continue;
+      have[pid] = 1;
+      cands.push({pid: pid, name: n.n || '', lu: String(n.lu || '')});
+    }
+    for(i = 0; i < plats.length; i++){
+      var p = plats[i] || {};
+      var id = String(p.pid || '');
+      if(!id || have[id] || !/^\d+$/.test(id)) continue;
+      if(!rptIn(parseYmd(p.day || ''), range)) continue;
+      have[id] = 1;
+      cands.push({pid: id, name: p.name || '', lu: String(p.day || '')});
+    }
+    if(!cands.length){ setRptMsg(auto ? '' : '本期没有可补全的奖杯组'); return; }
+    // 最近的优先，单次最多 12 款，避免触发 PSN 频繁请求
+    cands.sort(function(a, b){ return String(b.lu).localeCompare(String(a.lu)); });
+    var list = cands.slice(0, 12);
+    rptSyncBusy = true;
+    var idx = 0, ok = 0;
+    setRptMsg('准备读取 ' + list.length + ' 个奖杯组…');
+    (function step(){
+      if(idx >= list.length){
+        rptSyncBusy = false;
+        setRptMsg((auto ? '已自动补全 ' : '已补全 ') + ok + ' 款' + (list.length - ok ? '，' + (list.length - ok) + ' 款失败或超时' : '') +
+          (cands.length > list.length ? '（本期共 ' + cands.length + ' 款，可再点一次继续）' : ''));
+        paintReport();
+        return;
+      }
+      var c = list[idx++];
+      setRptMsg('正在读取 ' + idx + '/' + list.length + ' · ' + (c.name || c.pid));
+      fetchTrophyForArchive(c.pid, c.name, function(res){
+        if(res && res.ok) ok++;
+        setTimeout(step, 260);
+      });
+    })();
+  }
+
+  /* 打开报告自动更新：同步拾光游记当日游玩日记 + PSN 时长静默刷新 + 当日奖杯组补全 */
+  var rptAutoKeys = {};
+  function rptAutoRefresh(){
+    try{ recordPlayLog(); }catch(e){}
+    if(psnCache && psnCache.on && !psnBusy && Date.now() - (psnCache.ts || 0) > 5 * 60 * 1000){
+      psnSync('', true);
+    }
+    if(!gwBusy) gwDiarySync(false);
+    var rk = rptKeyOf('day', rptAnchor);
+    if(!rptSyncBusy && !rptAutoKeys[rk] && typeof Android !== 'undefined' && Android.trophies && psnCache && psnCache.on){
+      rptAutoKeys[rk] = 1;
+      setTimeout(function(){
+        if($('reportSheet') && $('reportSheet').classList.contains('on')) rptSyncTrophies(true);
+      }, 420);
+    }
+  }
+  window.__onAppResume = function(){
+    try{ recordPlayLog(); }catch(e){}
+    if(psnCache && psnCache.on && !psnBusy && !psnFresh()) psnSync('', true);
+    if($('reportSheet') && $('reportSheet').classList.contains('on')){
+      try{ paintReport(); rptAutoRefresh(); }catch(e){}
+    }
+  };
+
+  $('reportOpen').addEventListener('click', function(){
+    try{ recordPlayLog(); }catch(e){}
+    rptAnchor = new Date(); gwMsg = ''; gwErrCode = ''; rptSyncMsg = '';
+    $('scrim').classList.add('on');
+    $('reportSheet').classList.add('on');
+    paintReport();
+    rptAutoRefresh();
+  });
+  $('rptClose').addEventListener('click', closeSheet);
+  $('rptPrev').addEventListener('click', function(){
+    if(gwBusy) return;
+    rptAnchor = rptShiftAnchor('day', rptAnchor, -1);
+    gwMsg = ''; gwErrCode = ''; rptSyncMsg = ''; paintReport();
+    rptAutoRefresh();
+  });
+  $('rptNext').addEventListener('click', function(){
+    if(gwBusy) return;
+    var r = rptRange();
+    if(!r.canNext) return;
+    var na = rptShiftAnchor('day', rptAnchor, 1);
+    if(rptKeyOf('day', na) > rptKeyOf('day', new Date())) na = new Date();
+    rptAnchor = na; gwMsg = ''; gwErrCode = ''; rptSyncMsg = ''; paintReport();
+    rptAutoRefresh();
+  });
+  $('rptBody').addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('#rptSync') || t.closest('#rptSyncBig')){ gwDiarySync(true); return; }
+    if(t.closest('#rptGoCareer')){ closeSheet(); goPage('career'); return; }
+  });
+
+  /* ================= 游戏报告 · 导出当日游玩日记海报（拾光游记日记样式，仅 PlayStation 端） ================= */
+  var rptExportBusy = false, rptImgCid = '', rptCoverMem = {};
+  function rptLoadDataImg(src){
+    return new Promise(function(resolve){
+      if(!src){ resolve(null); return; }
+      var im = new Image(), done = false;
+      var tm = setTimeout(function(){ if(!done){ done = true; resolve(null); } }, 4000);
+      im.onload = function(){ if(!done){ done = true; clearTimeout(tm); resolve(im); } };
+      im.onerror = function(){ if(!done){ done = true; clearTimeout(tm); resolve(null); } };
+      im.src = src;
+    });
+  }
+  /** 封面预载：App 内走原生桥（dataURL，不污染 Canvas）；预览环境退回跨域加载，失败返回 null 用渐变兜底 */
+  function rptCoverImg(url){
+    if(!url) return Promise.resolve(null);
+    if(rptCoverMem.hasOwnProperty(url)) return rptCoverMem[url];
+    var p;
+    if(typeof Android !== 'undefined' && Android.gwImage){
+      var d = '';
+      try{ d = Android.gwImage(url) || ''; }catch(e){ d = ''; }
+      p = rptLoadDataImg(d);
+    }else{
+      p = new Promise(function(resolve){
+        var im = new Image(), done = false;
+        im.crossOrigin = 'anonymous';
+        var tm = setTimeout(function(){ if(!done){ done = true; resolve(null); } }, 3000);
+        im.onload = function(){ if(!done){ done = true; clearTimeout(tm); resolve(im); } };
+        im.onerror = function(){ if(!done){ done = true; clearTimeout(tm); resolve(null); } };
+        im.src = url;
+      });
+    }
+    rptCoverMem[url] = p;
+    return p;
+  }
+  function rptRoundRect(c, x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function rptTroColors(ti){
+    return ti === 0 ? ['#E6F2FF', '#4E8FDE']
+         : ti === 1 ? ['#F1CB62', '#B07F1E']
+         : ti === 2 ? ['#D4DAE1', '#8B96A3']
+         : ['#D69C70', '#8A5028'];
+  }
+  function rptGradPair(grad){
+    var m = /#([0-9a-fA-F]{6})[^#]*(?:#([0-9a-fA-F]{6}))?/.exec(String(grad || ''));
+    if(!m) return ['#334155', '#0F172A'];
+    return ['#' + m[1], '#' + (m[2] || m[1])];
+  }
+  /** 奖杯图形：只用杯形 + 颜色区分等级（白金 / 金 / 银 / 铜），不写文字 */
+  function rptDrawTro(c, cx, cy, r, ti){
+    var col = rptTroColors(ti);
+    var gr = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]);
+    c.save();
+    // 双耳
+    c.strokeStyle = gr; c.lineWidth = Math.max(1.6, r * 0.17); c.lineCap = 'round';
+    c.beginPath(); c.arc(cx - r * 0.62, cy - r * 0.36, r * 0.34, Math.PI * 0.5, Math.PI * 1.5, false); c.stroke();
+    c.beginPath(); c.arc(cx + r * 0.62, cy - r * 0.36, r * 0.34, -Math.PI * 0.5, Math.PI * 0.5, false); c.stroke();
+    // 杯身
+    c.fillStyle = gr;
+    c.beginPath();
+    c.moveTo(cx - r * 0.6, cy - r * 0.8);
+    c.lineTo(cx + r * 0.6, cy - r * 0.8);
+    c.lineTo(cx + r * 0.56, cy - r * 0.2);
+    c.bezierCurveTo(cx + r * 0.52, cy + r * 0.12, cx + r * 0.24, cy + r * 0.26, cx, cy + r * 0.28);
+    c.bezierCurveTo(cx - r * 0.24, cy + r * 0.26, cx - r * 0.52, cy + r * 0.12, cx - r * 0.56, cy - r * 0.2);
+    c.closePath(); c.fill();
+    // 杯沿高光
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    rptRoundRect(c, cx - r * 0.66, cy - r * 0.9, r * 1.32, r * 0.16, r * 0.08); c.fill();
+    // 杯柱与底座
+    c.fillStyle = gr;
+    c.fillRect(cx - r * 0.13, cy + r * 0.26, r * 0.26, r * 0.34);
+    rptRoundRect(c, cx - r * 0.34, cy + r * 0.56, r * 0.68, r * 0.2, r * 0.06); c.fill();
+    rptRoundRect(c, cx - r * 0.5, cy + r * 0.74, r * 1.0, r * 0.18, r * 0.07); c.fill();
+    c.restore();
+  }
+
+  async function rptDrawPoster(){
+    var day = rptKeyOf('day', rptAnchor);
+    var range = rptRange();
+    var rec = gwGetDay(day) || {games: [], totalSeconds: 0};
+    var games = gwPsGames(rec);
+    var total = Number(rec.totalSeconds) || 0;
+    if(!(total > 0)){
+      for(var i0 = 0; i0 < games.length; i0++) total += games[i0].seconds;
+    }
+    var g = rptGather(range);
+    var showGames = games.slice(0, 12);
+    var imgs = await Promise.all(showGames.map(function(it){ return rptCoverImg(it.imageUrl); }));
+
+    var W = 750, PAD = 36, CW = W - PAD * 2;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = 4400;
+    var c = cv.getContext('2d');
+    var FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+    function fn(size, weight){ return (weight || 400) + ' ' + size + 'px ' + FONT; }
+    function text(str, x, y2, size, weight, color, align){
+      c.font = fn(size, weight); c.fillStyle = color || '#111827';
+      c.textAlign = align || 'left'; c.textBaseline = 'alphabetic';
+      c.fillText(String(str), x, y2);
+      c.textAlign = 'left';
+    }
+    function ellipsis(str, maxW, size, weight){
+      c.font = fn(size, weight);
+      str = String(str == null ? '' : str);
+      if(c.measureText(str).width <= maxW) return str;
+      var out = str;
+      while(out.length > 1 && c.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+      return out + '…';
+    }
+    function card(x, y2, w, h, fill, stroke){
+      rptRoundRect(c, x, y2, w, h, 18);
+      c.fillStyle = fill || '#FFFFFF'; c.fill();
+      if(stroke){ c.strokeStyle = stroke; c.lineWidth = 1.5; c.stroke(); }
+    }
+    function pill(str, xRight, cy, size, weight, fg, bg, padX, ph){
+      c.font = fn(size, weight);
+      var tw = c.measureText(String(str)).width;
+      var pw = tw + padX * 2;
+      var px = xRight - pw, py = cy - ph / 2;
+      rptRoundRect(c, px, py, pw, ph, ph / 2); c.fillStyle = bg; c.fill();
+      text(str, px + pw / 2, cy + size * 0.36, size, weight, fg, 'center');
+      return px;
+    }
+    function drawCover(im, x, y2, w, h, name){
+      rptRoundRect(c, x, y2, w, h, 10);
+      c.save(); c.clip();
+      if(im && im.width > 0 && im.height > 0){
+        var ir = im.width / im.height, br = w / h, sw, sh, sx, sy;
+        if(ir > br){ sh = im.height; sw = sh * br; sx = (im.width - sw) / 2; sy = 0; }
+        else { sw = im.width; sh = sw / br; sx = 0; sy = (im.height - sh) / 2; }
+        c.drawImage(im, sx, sy, sw, sh, x, y2, w, h);
+      }else{
+        var gp = rptGradPair(GRADS[(name || '').length % GRADS.length]);
+        var lg = c.createLinearGradient(0, y2, 0, y2 + h);
+        lg.addColorStop(0, gp[0]); lg.addColorStop(1, gp[1]);
+        c.fillStyle = lg; c.fillRect(x, y2, w, h);
+        text(initial(name), x + w / 2, y2 + h / 2 + 10, 28, 800, '#FFFFFF', 'center');
+      }
+      c.restore();
+    }
+
+    // 背景（拾光游记浅色纸面）
+    c.fillStyle = '#F4F6FB'; c.fillRect(0, 0, W, cv.height);
+    // 顶部细色带
+    var tg = c.createLinearGradient(0, 0, W, 0);
+    tg.addColorStop(0, '#0070D1'); tg.addColorStop(1, '#38A8F5');
+    c.fillStyle = tg; c.fillRect(0, 0, W, 6);
+
+    var y = 56;
+    text('白金鹅', PAD, y, 18, 800, '#0070D1');
+    text('每日游戏报告', PAD + 64, y, 13, 600, '#9AA5B4');
+    text('PLAYSTATION DIARY', W - PAD, y, 12, 700, '#9AA5B4', 'right');
+    y += 22;
+
+    // 日记头卡：标题 + 日期 + 当日总时长
+    var headH = 164;
+    card(PAD, y, CW, headH, '#FFFFFF', '#E3E9F1');
+    text('游玩日记', PAD + 24, y + 48, 30, 800, '#0F172A');
+    pill('PlayStation', W - PAD - 24, y + 38, 12.5, 700, '#FFFFFF', '#0070D1', 12, 26);
+    text(range.label, PAD + 24, y + 76, 14.5, 500, '#8791A0');
+    text('当日游玩时长', PAD + 24, y + 108, 12.5, 500, '#8791A0');
+    var durStr = gwDurShort(total);
+    text(durStr, PAD + 24, y + 146, 34, 800, total > 0 ? '#0F172A' : '#B9C0C9');
+    c.font = fn(34, 800);
+    var dw = c.measureText(durStr).width;
+    var rightTxt = games.length ? (games.length + ' 款游戏 · ' + gwSessCount(games) + ' 段游玩') : '当天没有 PlayStation 游玩记录';
+    var availR = W - PAD - 24 - (PAD + 24 + dw + 20);
+    if(availR > 40) text(ellipsis(rightTxt, availR, 13.5, 600), W - PAD - 24, y + 142, 13.5, 600, '#6B7280', 'right');
+    y += headH + 26;
+
+    function sec(title, extra){
+      rptRoundRect(c, PAD, y + 2, 5, 18, 2.5); c.fillStyle = '#0070D1'; c.fill();
+      text(title, PAD + 14, y + 17, 19, 750, '#0F172A');
+      if(extra) text(extra, W - PAD, y + 16, 13, 500, '#9AA5B4', 'right');
+      y += 30;
+    }
+
+    // 今日游戏（每款一张圆角卡：16:10 封面 + 名称 + PS 徽标 + 时段胶囊 + 时长胶囊）
+    if(showGames.length){
+      sec('今日游戏', games.length + ' 款');
+      for(var gi = 0; gi < showGames.length; gi++){
+        var it = showGames[gi];
+        var rowH = 100;
+        rptRoundRect(c, PAD, y, CW, rowH, 16);
+        c.fillStyle = '#FFFFFF'; c.fill();
+        c.strokeStyle = '#E3E9F1'; c.lineWidth = 1.5; c.stroke();
+        drawCover(imgs[gi], PAD + 14, y + 12, 120, 75, it.name);
+        var durTxt = gwDurShort(it.seconds);
+        var pillLeft = pill(durTxt, W - PAD - 14, y + 30, 13, 700, '#0F172A', '#E8F1FB', 12, 28);
+        var nameX = PAD + 14 + 120 + 14;
+        var nameMax = pillLeft - 12 - nameX;
+        text(ellipsis(it.name, nameMax, 18, 650), nameX, y + 42, 18, 650, '#111827');
+        // 第二行：PS 徽标 + 时段胶囊
+        var bx = nameX, by2 = y + 56;
+        var ptag = /ps5/i.test(it.psnCategory || '') ? 'PS5' : (/ps4/i.test(it.psnCategory || '') ? 'PS4' : 'PS');
+        c.font = fn(10, 800);
+        var ptw = c.measureText(ptag).width + 10;
+        rptRoundRect(c, bx, by2, ptw, 18, 5); c.fillStyle = '#E8F1FB'; c.fill();
+        text(ptag, bx + ptw / 2, by2 + 13, 10, 800, '#0070D1', 'center');
+        bx += ptw + 6;
+        var ss = it.sessions || [], drawn = 0;
+        for(var sj = 0; sj < ss.length && drawn < 3; sj++){
+          var stxt = gwSessText(ss[sj]);
+          c.font = fn(10.5, 600);
+          var cw2 = c.measureText(stxt).width + 14;
+          if(bx + cw2 > W - PAD - 14) break;
+          rptRoundRect(c, bx, by2, cw2, 18, 9);
+          c.fillStyle = (ss[sj] && ss[sj].active) ? '#E6F6EF' : '#F4F6F9'; c.fill();
+          c.strokeStyle = '#E3E8EF'; c.lineWidth = 1; c.stroke();
+          text(stxt, bx + cw2 / 2, by2 + 13, 10.5, 600, (ss[sj] && ss[sj].active) ? '#14996A' : '#6B7280', 'center');
+          bx += cw2 + 5; drawn++;
+        }
+        if(ss.length > drawn && bx + 38 < W - PAD - 14){
+          text('+' + (ss.length - drawn) + ' 段', bx + 2, by2 + 13, 10.5, 600, '#9AA5B4');
+        }
+        y += rowH + 10;
+      }
+      if(games.length > showGames.length){
+        text('等 ' + games.length + ' 款游戏', W - PAD, y + 6, 12.5, 500, '#9AA5B4', 'right');
+        y += 16;
+      }
+      y += 16;
+    }else{
+      sec('今日游戏', '');
+      card(PAD, y, CW, 74, '#FFFFFF', '#E3E9F1');
+      text('这一天没有 PlayStation 端游玩记录', PAD + 24, y + 44, 16, 600, '#8791A0');
+      y += 74 + 26;
+    }
+
+    // 类型分布
+    var genMap = {}, gk;
+    for(var gi2 = 0; gi2 < games.length; gi2++){
+      var gn = genreOf(games[gi2].name || '');
+      genMap[gn] = (genMap[gn] || 0) + games[gi2].seconds;
+    }
+    var genArr = [];
+    for(gk in genMap){ if(genMap.hasOwnProperty(gk) && genMap[gk] > 0) genArr.push({g: gk, v: genMap[gk]}); }
+    genArr.sort(function(a, b){ return b.v - a.v; });
+    if(genArr.length){
+      sec('玩了什么类型', '按游玩时长');
+      var gRows = genArr.slice(0, 5);
+      var gh2 = gRows.length * 36 + 24;
+      card(PAD, y, CW, gh2, '#FFFFFF', '#E3E9F1');
+      var genTot2 = 0;
+      for(var gi3 = 0; gi3 < genArr.length; gi3++) genTot2 += genArr[gi3].v;
+      for(var gi4 = 0; gi4 < gRows.length; gi4++){
+        var gy2 = y + 30 + gi4 * 36, pctg2 = genTot2 ? gRows[gi4].v / genTot2 : 0;
+        text(ellipsis(gRows[gi4].g, 110, 15, 650), PAD + 22, gy2 + 4, 15, 650, '#1F2937');
+        var barX = PAD + 148, barW = CW - 148 - 190;
+        rptRoundRect(c, barX, gy2 - 8, barW, 11, 5.5); c.fillStyle = '#EDF1F6'; c.fill();
+        rptRoundRect(c, barX, gy2 - 8, Math.max(10, Math.round(barW * pctg2)), 11, 5.5); c.fillStyle = '#0070D1'; c.fill();
+        text(Math.round(pctg2 * 100) + '% · ' + gwDurShort(gRows[gi4].v), W - PAD - 22, gy2 + 3, 12.5, 600, '#6B7280', 'right');
+      }
+      y += gh2 + 26;
+    }
+
+    // 今日奖杯（PlayStation）
+    var tot = g.trophies.length;
+    if(tot || g.plats.length){
+      sec('今日奖杯', tot + ' 座');
+      card(PAD, y, CW, 82, '#FFFFFF', '#E3E9F1');
+      var cwT = CW / 4;
+      for(var tyi = 0; tyi < 4; tyi++){
+        var cx0 = PAD + cwT * tyi + cwT / 2;
+        rptDrawTro(c, cx0 - 26, y + 42, 16, tyi);
+        text(String(g.byTy[tyi]), cx0 - 4, y + 51, 25, 750, '#0F172A');
+      }
+      y += 82 + 14;
+      // 今日奖杯明细（名称 + 游戏 · 时间 + 等级），与页面日报一致
+      if(tot){
+        var tl = g.trophies.slice().sort(function(a, b){ return String(b.et).localeCompare(String(a.et)); });
+        var tShow = tl.slice(0, 12);
+        var lh2 = tShow.length * 50 + 14;
+        card(PAD, y, CW, lh2, '#FFFFFF', '#E3E9F1');
+        for(var tx = 0; tx < tShow.length; tx++){
+          var t = tShow[tx], ty2 = y + 14 + tx * 50;
+          rptDrawTro(c, PAD + 34, ty2 + 24, 14, t.ty);
+          text(ellipsis(t.n || '奖杯', CW - 126, 16, 650), PAD + 62, ty2 + 20, 16, 650, '#111827');
+          text(ellipsis((t.game || '') + ' · ' + String(t.et).slice(11, 16), CW - 126, 12, 500), PAD + 62, ty2 + 40, 12, 500, '#8791A0');
+          rptDrawTro(c, W - PAD - 32, ty2 + 24, 14, t.ty);
+        }
+        y += lh2 + 14;
+        if(tl.length > tShow.length){
+          text('等 ' + tl.length + ' 座奖杯', W - PAD, y + 4, 12.5, 600, '#9AA5B4', 'right');
+          y += 18;
+        }
+      }
+      if(g.plats.length){
+        var plsTxt = [];
+        for(var pi2 = 0; pi2 < g.plats.length && pi2 < 4; pi2++) plsTxt.push(g.plats[pi2].name);
+        card(PAD, y, CW, 46, '#FFFFFF', '#E3E9F1');
+        rptDrawTro(c, PAD + 30, y + 23, 13, 0);
+        text('今日白金', PAD + 52, y + 28, 14.5, 700, '#0F172A');
+        text(ellipsis(plsTxt.join('、') + (g.plats.length > 4 ? ' 等' : ''), CW - 200, 13.5, 500), W - PAD - 18, y + 28, 13.5, 500, '#6B7280', 'right');
+        y += 46 + 14;
+      }
+      y += 12;
+    }
+
+    // 页脚
+    y += 2;
+    c.fillStyle = '#DDE4EE'; c.fillRect(PAD, y, CW, 1.5);
+    y += 30;
+    text('游玩日记来自拾光游记 gamewite.com · 仅含 PlayStation 端记录', PAD, y, 12.5, 500, '#9AA5B4');
+    var now2 = new Date();
+    text('白金鹅 · 生成于 ' + ymdOf(now2) + ' ' + pad2(now2.getHours()) + ':' + pad2(now2.getMinutes()), PAD, y + 22, 12.5, 500, '#B3BCC8');
+    y += 56;
+
+    var H = Math.max(480, Math.ceil(y));
+    var out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    out.getContext('2d').drawImage(cv, 0, 0);
+    return out;
+  }
+
+  var rptPvUrl = '', rptPvName = '';
+  function closePosterPrev(){
+    var pv = $('posterPrev'); if(pv) pv.classList.remove('on');
+  }
+  async function exportRptImage(){
+    if(rptExportBusy) return;
+    var btn = $('rptExport');
+    var restore = function(){ rptExportBusy = false; if(btn){ btn.disabled = false; btn.textContent = '导出海报'; } };
+    var day0 = rptKeyOf('day', rptAnchor);
+    var rec0 = gwGetDay(day0);
+    if(!rec0){
+      toast(gwErrCode === 'NO_LOGIN' ? '请先在「游戏生涯」里登录拾光游记' : '当天还没有同步到游玩日记');
+      return;
+    }
+    var psG = gwPsGames(rec0);
+    if(!psG.length && !(Number(rec0.totalSeconds) > 0)){
+      toast('当天没有 PlayStation 端游戏记录');
+      return;
+    }
+    rptExportBusy = true;
+    if(btn){ btn.disabled = true; btn.textContent = '生成中…'; }
+    var cv = null;
+    try{ cv = await rptDrawPoster(); }
+    catch(e){ restore(); toast('生成海报失败：' + ((e && e.message) || '未知错误')); return; }
+    var url;
+    try{ url = cv.toDataURL('image/png'); }
+    catch(e){ restore(); toast('图片生成失败，请重试'); return; }
+    restore();
+    // 先预览，确认合适再保存到相册
+    rptPvUrl = url;
+    rptPvName = 'PlatinumWishlist-diary-' + day0 + '.png';
+    var pb = $('pvBody');
+    if(pb) pb.innerHTML = '<img src="' + url + '" alt="海报预览">';
+    var pvs = $('pvSave'); if(pvs){ pvs.disabled = false; pvs.textContent = '保存到相册'; }
+    var pv = $('posterPrev');
+    if(pv) pv.classList.add('on');
+  }
+  function savePosterPv(){
+    if(!rptPvUrl || rptExportBusy) return;
+    var btn = $('pvSave');
+    if(typeof Android !== 'undefined' && Android.saveImage){
+      rptExportBusy = true;
+      if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
+      var cid = 'img' + Date.now();
+      rptImgCid = cid;
+      try{ Android.saveImage(rptPvUrl, rptPvName, cid); }
+      catch(e){ rptExportBusy = false; if(btn){ btn.disabled = false; btn.textContent = '保存到相册'; } toast('保存失败：' + ((e && e.message) || '未知错误')); return; }
+      setTimeout(function(){
+        if(rptExportBusy && rptImgCid === cid){ rptExportBusy = false; if(btn){ btn.disabled = false; btn.textContent = '保存到相册'; } toast('保存超时，请重试'); }
+      }, 20000);
+    }else{
+      try{
+        var a = document.createElement('a');
+        a.href = rptPvUrl; a.download = rptPvName;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} }, 300);
+        toast('海报已下载');
+      }catch(e){ toast('当前环境不支持导出海报'); }
+    }
+  }
+  window.__onImageSaved = function(cid, ok, msg){
+    if(cid && rptImgCid && cid !== rptImgCid) return;
+    rptExportBusy = false;
+    var pvbtn = $('pvSave');
+    if(pvbtn){ pvbtn.disabled = false; pvbtn.textContent = '保存到相册'; }
+    if(ok){ closePosterPrev(); toast('海报已保存到相册'); }
+    else if(msg) toast(msg);
+  };
+  var rptExpBtn = $('rptExport');
+  if(rptExpBtn) rptExpBtn.addEventListener('click', exportRptImage);
+  var pvClose0 = $('pvClose'); if(pvClose0) pvClose0.addEventListener('click', closePosterPrev);
+  var pvCancel0 = $('pvCancel'); if(pvCancel0) pvCancel0.addEventListener('click', closePosterPrev);
+  var pvSave0 = $('pvSave'); if(pvSave0) pvSave0.addEventListener('click', savePosterPv);
+  var pvBox0 = $('posterPrev');
+  if(pvBox0) pvBox0.addEventListener('click', function(e){ if(e.target === pvBox0) closePosterPrev(); });
+
+  /* 旧的导出/清空按钮补上事件 */
+  var eb0 = $('exportBtn');
+  if(eb0) eb0.addEventListener('click', function(){
+    var txt = JSON.stringify(items, null, 2);
+    try{
+      if(typeof Android !== 'undefined' && Android.copy){ Android.copy(txt); }
+      else if(navigator.clipboard){ navigator.clipboard.writeText(txt); }
+    }catch(e){}
+    toast('清单 JSON 已复制');
+  });
+  var cb0 = $('clearBtn');
+  if(cb0) cb0.addEventListener('click', function(){
+    if(!window.confirm || !window.confirm('确定清空清单？建议先导出备份。')) return;
+    items = [];
+    try{ localStorage.setItem(KEY, '[]'); }catch(e){}
+    render(); toast('清单已清空');
+  });
+
   progMap = loadProgCache();
-  recoData = loadRecoCache();
   psnCache = loadPsn();
   platCache = loadPlatCache();
   psnIdx = null; titlesForCache = {}; looseIdx = null;
@@ -5010,12 +7190,17 @@
       ((psnCache && psnCache.titles) ? psnCache.titles.length : 0) + ' 条');
   var __t0 = (window.performance && performance.now) ? performance.now() : 0;
   render();
+  // render() 里 buildPlats() 之后 plats 才齐，推荐缓存的签名才对得上
+  recoData = loadRecoCache();
+  try{ trArcBackfill(); }catch(e){}
+  try{ recordPlayLog(); }catch(e){}
   cabItems = loadCab();
   renderCab();
   if(__t0) log('首屏渲染 ' + Math.round(performance.now() - __t0) + 'ms');
   window.__ready = true;
   var __lc = $('logCount'); if(__lc) __lc.textContent = logLoad().length + ' 条 · 导出';
   renderProfile();
+  paintUndo();
   // 首次安装弹出新手引导；「不再提示」后只留清单页常驻入口
   try{
     if(!localStorage.getItem(GKEY)) $('guideDlg').classList.add('on');
@@ -5027,7 +7212,8 @@
     if(plats.length) platAliasFill();
     var cached = recoData;
     if(!cached) buildRecos();
-    if(psnCache && psnCache.on && !psnFresh()) psnSync('');
+    if(psnCache && psnCache.on && !psnFresh()) psnSync('', true);
+    try{ recoMaybeRebuild(); }catch(e){}
   }, 500);
 })();
 </script>
